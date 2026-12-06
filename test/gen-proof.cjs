@@ -1,6 +1,7 @@
-// Generates a real Groth16 80% proof and writes the ABI-encoded
-// (uint256[2], uint256[2][2], uint256[2], uint256[9]) tuple as RAW BYTES
-// to stdout, for consumption by forge `vm.ffi` in test/InvoiceCloseCelo.t.sol.
+// Generates a real Groth16 80% proof and prints the ABI-encoded
+// (uint256[2], uint256[2][2], uint256[2], uint256[9]) tuple as HEX TEXT
+// to stdout, for consumption by forge `vm.ffi` in test/InvoiceCloseCelo.t.sol
+// (forge ffi requires valid UTF-8 stdout, so raw bytes are not an option).
 //
 // Usage:
 //   node test/gen-proof.cjs <face> <business> <asset> <advance> <quoteHex>
@@ -30,7 +31,8 @@ const {encodeAbiParameters, parseAbiParameters} = require('viem');
     parseAbiParameters('uint256[2],uint256[2][2],uint256[2],uint256[9]'),
     [p.a.map(BigInt), p.b.map((row) => row.map(BigInt)), p.c.map(BigInt),
       p.signals.map(BigInt)]);
-  process.stdout.write(Buffer.from(encoded.slice(2), 'hex'));
+  // Print hex text (not raw bytes): forge vm.ffi requires valid UTF-8 stdout.
+  console.log(encoded);
   await globalThis.curve_bn128?.terminate();
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

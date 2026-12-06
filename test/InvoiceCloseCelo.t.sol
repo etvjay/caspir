@@ -14,16 +14,14 @@ pragma solidity 0.8.24;
 //
 // What the fork test proves: close() settles correctly GIVEN converted
 // balances already in the contract (funded here directly with fork
-// USDT/cNGN via vm.deal). It does NOT prove the live Textile swap —
+// USDT/cNGN via the _dealToken storage-slot helper). It does NOT prove
 // that is Task 4.2's job (the full settlement flow). The recipient here is
 // an Anvil test account, NOT an independent recipient and NOT RECIPIENT-DEV.
 
 import "../src/contracts/InvoiceCloseCelo.sol";
 import "../src/proof/Groth16Verifier.sol";
 
-interface IERC20 {
-    function balanceOf(address account) external view returns (uint256);
-}
+// IERC20 is declared at file level in InvoiceCloseCelo.sol and reused here.
 
 // Minimal cheatcode interface (no forge-std in this repo; libs are
 // node_modules only). Only the cheatcodes this test uses.
@@ -34,6 +32,10 @@ interface Vm {
     function ffi(string[] calldata commandInput) external returns (bytes memory result);
     function prank(address msgSender) external;
     function expectRevert(bytes4 revertData) external;
+    function record() external;
+    function accesses(address target) external returns (bytes32[] memory readSlots, bytes32[] memory writeSlots);
+    function store(address target, bytes32 slot, bytes32 value) external;
+    function load(address target, bytes32 slot) external returns (bytes32 value);
 }
 
 Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
@@ -150,8 +152,29 @@ contract InvoiceCloseCeloTest {
     }
 
     function _fund(uint256 cngnAmount, uint256 usdtAmount) internal {
-        vm.deal(CNGN, address(settlement), cngnAmount);
-        vm.deal(USDT, address(settlement), usdtAmount);
+        _dealToken(CNGN, address(settlement), cngnAmount);
+        _dealToken(USDT, address(settlement), usdtAmount);
+    }
+
+    // ERC20 deal (forge has no native deal(address,address,uint256)
+    // cheatcode in 1.10.1): find the balanceOf slot by recording the storage
+    // reads of a balanceOf call, then overwrite it. A candidate slot is only
+    // tried if it currently holds the balance value, and is restored if
+    // writing it does not move the balance — so no other storage is disturbed.
+    function _dealToken(address token, address to, uint256 amount) internal {
+        uint256 before = IERC20(token).balanceOf(to);
+        vm.record();
+        IERC20(token).balanceOf(to);
+        (bytes32[] memory reads,) = vm.accesses(token);
+        for (uint256 i = reads.length; i > 0; i--) {
+            bytes32 slot = reads[i - 1];
+            if (vm.load(token, slot) != bytes32(before)) continue;
+            bytes32 prev = vm.load(token, slot);
+            vm.store(token, slot, bytes32(amount));
+            if (IERC20(token).balanceOf(to) == amount) return;
+            vm.store(token, slot, prev);
+        }
+        revert("deal: balance slot not found");
     }
 
     // Generate a real Groth16 proof for (face, business, asset, advance, quote)
@@ -170,6 +193,8 @@ contract InvoiceCloseCeloTest {
         cmd[5] = _toString(advance);
         cmd[6] = _toHex(quote);
         bytes memory out = vm.ffi(cmd);
+        // forge hex-decodes 0x-prefixed ffi stdout, so `out` is already the
+        // raw 544-byte ABI encoding (verified: out.length == 544).
         (uint256[2] memory a, uint256[2][2] memory b, uint256[2] memory c, uint256[9] memory signals) =
             abi.decode(out, (uint256[2], uint256[2][2], uint256[2], uint256[9]));
         p = InvoiceCloseCelo.Proof(a, b, c, signals);

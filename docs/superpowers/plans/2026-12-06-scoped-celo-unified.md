@@ -157,12 +157,21 @@ git add foundry.toml package.json contracts src scripts tests evidence && git co
 
 ```js
 // tests/proof.test.cjs
+// NOTE (review F1, 2026-12-06): real Groth16 cannot produce a proof for a
+// constraint-violating assignment — witness generation rejects first. So the
+// 81% case asserts rejection at prove() time, and a tamper case exercises
+// verify() returning false. Do NOT write a test that expects prove() to
+// return a proof for 81%; that would require fabricating a proof.
 test('proof verifies when advance is 80% of face', async () => {
   const { proof, publicSignals } = await prove(fixture({ face: 100n, advance: 80n }));
   assert(await verify(proof, publicSignals) === true);
 });
 test('proof fails when advance is 81% of face', async () => {
-  const { proof, publicSignals } = await prove(fixture({ face: 100n, advance: 81n }));
+  await assert.rejects(() => prove(fixture({ face: 100n, advance: 81n })));
+});
+test('verify returns false for tampered public signals', async () => {
+  const { proof, publicSignals } = await prove(fixture({ face: 100n, advance: 80n }));
+  publicSignals[4] = (BigInt(publicSignals[4]) + 1n).toString();
   assert(await verify(proof, publicSignals) === false);
 });
 ```

@@ -4,6 +4,12 @@ pragma solidity 0.8.24;
 // Deployment script for InvoiceCloseCelo (Phase 4, Task 4.1).
 // Anvil fork only; no mainnet, no real funds, no real keys.
 //
+// Funding model (review Important 1, fix round 1): close() refunds the
+// contract's WHOLE USDT balance as the unspent excess — correct only if
+// the session key forwards just unspent USDT with the converted cNGN.
+// See src/contracts/FUNDING_MODEL.md for the invariant, the
+// over-refund failure mode, and the Task 4.2 acceptance gate.
+//
 // Usage (from the repo root):
 //   forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
 //     --rpc-url http://127.0.0.1:8545 --unlocked \

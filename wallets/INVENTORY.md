@@ -23,6 +23,15 @@ Public record only. No private keys, no mnemonics.
 | Agent signing key | `agent.key` | `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` |
 | x402 seller PayTo EOA | `seller-x402.key` | `0x4E9D977f5c38ed3725Cd3eE2Ccd9653d9c52ec37` |
 | Throwaway taker key | `taker.key` | `0xC964aDd6Bd284CFF20A9dB6643e3eE65377092cd` |
+| **RECIPIENT-DEV (team-generated test recipient, NOT independent)** | `recipient-dev.key` | `0xC933D26230F9D2124b315b037c71d7DC7271EFBF` |
+
+Generated 2026-12-06 22:46 UTC (23:46 WAT) by Jason override ("generate another
+wallet even if it does disqualify us"), same offline method
+(`cast wallet new --json`, private key straight to `recipient-dev.key`,
+chmod 600). Use: fork/Sepolia flow testing ONLY. A payout to it does NOT
+satisfy the Loops independent-user rule and risks Track 1 disqualification /
+zero for self-dealing if used as the counted payout. Real independent
+recipient remains TBD.
 
 ## What was NOT generated
 
@@ -35,7 +44,9 @@ Public record only. No private keys, no mnemonics.
 ## Balance check (read-only, Anvil fork :8545, 2026-12-06 23:44 WAT)
 
 `cast balance` (CELO) and `cast call balanceOf` (USDT
-`0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`) for all six addresses: **0 and 0**.
+`0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`) for all six addresses: **0 and 0**
+(23:44 WAT). RECIPIENT-DEV `0xC933D26230F9D2124b315b037c71d7DC7271EFBF` checked
+separately 23:46 WAT: **0 CELO, 0 USDT**.
 
 ## Faucet claims
 

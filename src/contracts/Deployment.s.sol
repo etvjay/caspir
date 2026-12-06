@@ -13,7 +13,7 @@ pragma solidity 0.8.24;
 // Usage (from the repo root):
 //   forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
 //     --rpc-url http://127.0.0.1:8545 --unlocked \
-//     --from 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast
+//     --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast
 //
 // Env overrides (all optional; defaults are the Anvil-fork values):
 //   VERIFIER       Phase 1 Groth16Verifier address

@@ -6,11 +6,12 @@ pragma solidity 0.8.24;
 //
 // Fork test: run from the repo root against the Anvil fork of Celo mainnet
 // (chain 42220), which carries the real USDT/cNGN token contracts:
-//   forge test --match-contract InvoiceCloseCeloTest --ffi \
+//   forge test --match-contract InvoiceCloseCeloTest \
 //     --fork-url http://127.0.0.1:8545
-// --ffi is required: each test generates a fresh real Groth16 proof via
-// test/gen-proof.cjs (node + snarkjs), because the proof binds the EIP-712
-// quote digest, which depends on the deployed contract address.
+// FFI is on via foundry.toml (ffi = true): each test generates a fresh
+// real Groth16 proof via test/gen-proof.cjs (node + snarkjs), because
+// the proof binds the EIP-712 quote digest, which depends on the
+// deployed contract address. No --ffi flag is needed on the command.
 //
 // What the fork test proves: close() settles correctly GIVEN converted
 // balances already in the contract (funded here directly with fork
@@ -28,7 +29,6 @@ import "../src/proof/Groth16Verifier.sol";
 interface Vm {
     function addr(uint256 privateKey) external returns (address);
     function sign(uint256 privateKey, bytes32 digest) external returns (uint8 v, bytes32 r, bytes32 s);
-    function deal(address token, address to, uint256 give) external;
     function ffi(string[] calldata commandInput) external returns (bytes memory result);
     function prank(address msgSender) external;
     function expectRevert(bytes4 revertData) external;

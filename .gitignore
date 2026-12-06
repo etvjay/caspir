@@ -4,3 +4,5 @@ node_modules/
 resources/scoped/repo/
 resources/celo-skills/repo/
 resources/loops/attribution-tags/
+.superpowers/
+anvil/*.log

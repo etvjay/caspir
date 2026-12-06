@@ -20,3 +20,9 @@ out/
 # Wallets — private key material, NEVER commit
 wallets/
 *.env
+
+# Self Agent ID session files — contain the session agent private key
+.self/
+
+# ERC-8004 fork registration state (derived; REGISTRATION.md is the record)
+src/identity/.registration.json

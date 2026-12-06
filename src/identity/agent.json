@@ -1,0 +1,19 @@
+{
+  "description": "Agent for the Scoped-on-Celo Loops entry: invoice financing on Celo mainnet — Groth16 80% advance proof, lender-signed quote, Altana-scoped close, Textile FX USDT->cNGN settlement. Identity only: no live HTTP service exists yet, so the only endpoint is the agent wallet.",
+  "name": "Scoped — Celo invoice-financing agent",
+  "registrations": [
+    {
+      "chainId": 42220,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": 10308
+    }
+  ],
+  "services": [
+    {
+      "address": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+      "chainId": 42220,
+      "type": "wallet"
+    }
+  ],
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1"
+}

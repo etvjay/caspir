@@ -2,19 +2,18 @@
 
 Local simulation only. No real keys, no mainnet broadcast, no spending, no deploy.
 
-## Status: RUNNING
+## Status: RUNNING (restarted)
 
 | Item | Value |
 |---|---|
 | Command | `anvil --fork-url https://forno.celo.org --chain-id 42220 --host 127.0.0.1 --port 8545` |
 | Full binary path | `~/.foundry/bin/anvil` (Foundry 1.10.1; NOT on PATH — `export PATH="$HOME/.foundry/bin:$PATH"`) |
-| Anvil PID | **9553** |
-| Shell wrapper PID | 9552 (the `nohup … &` bash parent; killing this alone does NOT stop Anvil) |
+| Anvil PID | **3367** (previous run PID 9553 died before 23:31 WAT; restarted 23:32 WAT) |
 | Port | 8545 on 127.0.0.1 |
-| Log | `~/workspace/scoped-celo/anvil/anvil.log` |
-| Fork point | Block **84691446**, hash `0x07d94eeb7c6d80ea5811e9c6be7bfb3ca0fbfb1c53a3f1a1778bbe604cfeaa35` |
+| Log | `~/workspace/scoped-celo/anvil/anvil.log` (gitignored runtime log) |
+| Fork point | Block **84691721** (`0x50c5a09`), verified 23:32 WAT: `eth_chainId` → `0xa4ec`, ERC-8004 Identity Registry returns code |
 | Chain ID | 42220 |
-| Started | 2026-12-06 ~22:24 WAT |
+| Started | 2026-12-06 23:32 WAT (first run ~22:24 WAT, fork block 84691446) |
 
 ## How it was started
 

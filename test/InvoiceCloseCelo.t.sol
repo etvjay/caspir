@@ -43,8 +43,8 @@ Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 contract InvoiceCloseCeloTest {
     // Anvil default test keys — well-known, public, fork-only. Never real funds.
     uint256 constant LENDER_PK = 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d;
-    uint256 constant AGENT_PK = 0x7c852118294e51e653712a81e05800f419141751b5aea7a76a94e2aa7cdd0ee9;
-    uint256 constant RECIPIENT_PK = 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca0aeb31b40a24c34b1e9a0;
+    uint256 constant AGENT_PK = 0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6;
+    uint256 constant RECIPIENT_PK = 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a;
 
     address constant USDT = 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e;
     address constant CNGN = 0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f;

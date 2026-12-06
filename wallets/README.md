@@ -51,10 +51,10 @@ the claim itself cannot be done from here. The URLs resolve (page titles
 confirm "Celo Agentic Hackathons - CELO/USDT | FaucetDrops Faucet") and the
 codes come from the Loops page (`resources/loops/page.md`).
 
-| Faucet | Claim URL | Code | Claim for |
+| Faucet | Claim URL | Code | Claim for | Amount (Loops FAQ) |
 |---|---|---|---|
-| CELO | https://app.faucetdrops.io/faucet/celo-agentic-hackathons-celo-3585 | `PM2M4C` | Owner + lender (gas) |
-| USDT | https://app.faucetdrops.io/faucet/celo-agentic-hackathons-usdt-c654 | `QXO4ND` | Lender (advance funds) + taker (firm quote, at run time) |
+| CELO | https://app.faucetdrops.io/faucet/celo-agentic-hackathons-celo-3585 | `PM2M4C` | Owner + lender (gas) | 0.25 CELO per claim, open until 7 Dec, first come first served (Loops FAQ) |
+| USDT | https://app.faucetdrops.io/faucet/celo-agentic-hackathons-usdt-c654 | `QXO4ND` | Lender (advance funds) + taker (firm quote, at run time) | 0.10 USD₮ per claim, open until 7 Dec, first come first served (Loops FAQ) |
 
 Click instructions: open the URL, paste the public address above (never a
 private key), enter the code, complete any captcha, and claim. Then verify

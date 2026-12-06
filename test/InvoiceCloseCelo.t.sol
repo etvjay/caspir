@@ -98,14 +98,7 @@ contract InvoiceCloseCeloTest {
             deadline: uint64(block.timestamp + 1 days),
             nonce: 1
         });
-        bytes32 quote = settlement.quoteDigest(terms);
-        proof = _prove(FACE, BUSINESS, uint256(uint160(CNGN)), ADVANCE, quote);
-        tag = proof.signals[0];
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(LENDER_PK, quote);
-        lenderSig = InvoiceCloseCelo.Signature(v, r, s);
-        bytes32 acc = settlement.acceptanceDigest(quote, tag);
-        (v, r, s) = vm.sign(AGENT_PK, acc);
-        agentSig = InvoiceCloseCelo.Signature(v, r, s);
+        _refreshQuote();
     }
 
     function testClosePaysExactAdvanceAndReturnsExcess() public {
@@ -149,6 +142,96 @@ contract InvoiceCloseCeloTest {
         vm.expectRevert(InvoiceCloseCelo.Denied.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
+    }
+
+    function testCloseRevertsWithWrongLenderSignature() public {
+        // A quote signed by anyone other than lenderSigner (here: the agent)
+        // must not authorise a close.
+        bytes32 quote = settlement.quoteDigest(terms);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(AGENT_PK, quote);
+        lenderSig = InvoiceCloseCelo.Signature(v, r, s);
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertTrue(!settlement.financed(tag), "failed close consumed tag");
+        assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseRevertsWithTamperedProof() public {
+        // Flipping one Groth16 proof element must fail verification.
+        proof.a[0] = proof.a[0] + 1;
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertTrue(!settlement.financed(tag), "failed close consumed tag");
+        assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseRevertsWhenAdvanceDisagreesWithProof() public {
+        // Terms advance changed after the proof was generated (the proof
+        // binds advance 160 cNGN via signals[6] and the quote hi/lo
+        // halves): re-sign the changed terms so the signature check passes
+        // and only the proof binding can reject the close.
+        terms.advance = ADVANCE + 1;
+        _resignLender();
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertTrue(!settlement.financed(tag), "failed close consumed tag");
+        assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseRevertsForNonGovernedCaller() public {
+        // Only the governed lender may call close(); any other caller
+        // (here: the agent) is denied even with valid signatures/proof.
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.prank(agent);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertTrue(!settlement.financed(tag), "failed close consumed tag");
+        assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseRevertsWhenAmountInExceedsMaxInput() public {
+        // amountIn above maxInput (1,000,000,000 raw USDT) reverts. The
+        // proof is regenerated for the changed terms and the quote
+        // re-signed, so only the cap can reject the close — if the cap
+        // were missing, this close would succeed.
+        terms.amountIn = 1_000_000_001;
+        _refreshQuote();
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertTrue(!settlement.financed(tag), "failed close consumed tag");
+        assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    // Recompute the quote digest for the current terms, generate a fresh
+    // proof bound to it, and re-sign quote + acceptance with the lender /
+    // agent keys. Used when a test changes `terms` and needs everything
+    // else valid, so only the check under test can reject the close.
+    function _refreshQuote() internal {
+        bytes32 quote = settlement.quoteDigest(terms);
+        proof = _prove(FACE, BUSINESS, uint256(uint160(CNGN)), terms.advance, quote);
+        tag = proof.signals[0];
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(LENDER_PK, quote);
+        lenderSig = InvoiceCloseCelo.Signature(v, r, s);
+        bytes32 acc = settlement.acceptanceDigest(quote, tag);
+        (v, r, s) = vm.sign(AGENT_PK, acc);
+        agentSig = InvoiceCloseCelo.Signature(v, r, s);
+    }
+
+    // Re-sign the current terms with the lender key only (proof untouched).
+    // Used when a test changes `terms` after proof generation so the
+    // signature check passes and only the proof binding can reject.
+    function _resignLender() internal {
+        bytes32 quote = settlement.quoteDigest(terms);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(LENDER_PK, quote);
+        lenderSig = InvoiceCloseCelo.Signature(v, r, s);
     }
 
     function _fund(uint256 cngnAmount, uint256 usdtAmount) internal {

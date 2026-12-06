@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.24;
+
+// Deployment script for InvoiceCloseCelo (Phase 4, Task 4.1).
+// Anvil fork only; no mainnet, no real funds, no real keys.
+//
+// Usage (from the repo root):
+//   forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
+//     --rpc-url http://127.0.0.1:8545 --unlocked \
+//     --from 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast
+//
+// Env overrides (all optional; defaults are the Anvil-fork values):
+//   VERIFIER       Phase 1 Groth16Verifier address
+//                  (default: the fork deployment 0x9c65f85425c619A6cB6D29fF8d57ef696323d188)
+//   GOVERNED       lender address that may call close() (default: Anvil account 1)
+//   PAYOUT         recipient address close() pays (default: Anvil account 2)
+//   LENDER_SIGNER  EIP-712 quote signer (default: GOVERNED)
+//   BUSINESS       business value the issuer attested to (default: 7, the fixture)
+//   MAX_INPUT      max USDT amountIn per close, raw units (default: 1_000_000_000 = 1000 USDT)
+//
+// Issuer X/Y default to the fixture test-vector issuer from
+// src/proof/proof.cjs (secret = Buffer.alloc(32, 12)). A production
+// deployment must use the real issuer's key and its business value.
+// The verifier is built from a fixture-only zkey (single-operator setup),
+// not a trusted setup — never use this deployment for real financing.
+import "./InvoiceCloseCelo.sol";
+
+interface VmScript {
+    function startBroadcast() external;
+    function stopBroadcast() external;
+    function envOr(string calldata name, address defaultValue) external returns (address);
+    function envOr(string calldata name, uint256 defaultValue) external returns (uint256);
+}
+
+VmScript constant vm = VmScript(address(uint160(uint256(keccak256("hevm cheat code")))));
+
+contract DeployInvoiceCloseCelo {
+    address constant USDT = 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e;
+    address constant CNGN = 0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f;
+    address constant VERIFIER_DEFAULT = 0x9c65f85425c619A6cB6D29fF8d57ef696323d188;
+    address constant GOVERNED_DEFAULT = 0x70997970C51812dc3A010C7d01b50e0d17dc79C8;
+    address constant PAYOUT_DEFAULT = 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC;
+    uint256 constant ISSUER_X = 14055244305785228081133285362552340461524792130245357136176820361743972525916;
+    uint256 constant ISSUER_Y = 303932848471108007452083691844520979836913019261148595334393175411257875235;
+
+    function run() external returns (InvoiceCloseCelo deployed) {
+        address governed = vm.envOr("GOVERNED", GOVERNED_DEFAULT);
+        InvoiceCloseCelo.Config memory cfg = InvoiceCloseCelo.Config({
+            governed: governed,
+            payout: vm.envOr("PAYOUT", PAYOUT_DEFAULT),
+            lenderSigner: vm.envOr("LENDER_SIGNER", governed),
+            verifier: vm.envOr("VERIFIER", VERIFIER_DEFAULT),
+            usdt: USDT,
+            cngn: CNGN,
+            issuerX: ISSUER_X,
+            issuerY: ISSUER_Y,
+            business: vm.envOr("BUSINESS", uint256(7)),
+            maxInput: vm.envOr("MAX_INPUT", uint256(1_000_000_000))
+        });
+        vm.startBroadcast();
+        deployed = new InvoiceCloseCelo(cfg);
+        vm.stopBroadcast();
+    }
+}

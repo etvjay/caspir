@@ -8,6 +8,9 @@ solc = "0.8.24"
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
+# FFI is required by the forge tests: test/gen-proof.cjs generates a real
+# Groth16 proof per test via node + snarkjs (see test/README.md).
+ffi = true
 
 # Fork for tests: Anvil fork of Celo mainnet on 127.0.0.1:8545 (chain 42220).
 # Never point forge at a mainnet RPC with a real key in this repo.

@@ -1,0 +1,6 @@
+node_modules/
+.venv/
+.local/
+resources/scoped/repo/
+resources/celo-skills/repo/
+resources/loops/attribution-tags/

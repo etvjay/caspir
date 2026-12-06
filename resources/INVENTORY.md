@@ -94,3 +94,43 @@ initially missing; both were installed and verified — see §D.)
   now loads the key the same way (`_parallel_key()`); verified `py_compile: OK`
   and loader returns a non-empty key. MCP server was not running at fix time;
   the fix takes effect on next start.
+
+## E. Workstream B — Parallel resource dig (2026-12-06 23:44–23:48 WAT)
+
+Digests written this pass; every fact cites its source URL or command output.
+Unverified = UNVERIFIED, unclaimed = UNCLAIMED, unfetched = UNFETCHED with
+the exact error. Wallets work from the same pass is in `wallets/` (commits
+ac17195, ac42910, f414d2c, 7ef697a, a9935fb).
+
+| Digest | Sources fetched | Key new facts |
+|---|---|---|
+| `resources/altana/DIGEST.md` | docs.altana.network (+/sdk, /sdk/setup, /concepts/networks), altana.network, explorer.altana.network, github.com/altananetwork, SDK 1.2.0 local | KeyStore Celo `0x83b3…27c` (code verified on fork); relay fee in CELO/stablecoin; MCP `bunx @altananetwork/mcp`; explorer: 5,132 keys, Celo 242; no localhost/fork mode in SDK |
+| `resources/textile/DIGEST.md` | docs.textilecredit.com/api/v2, /api/v2/authentication.html, /testnet.html, app.textilecredit.com | RFQ v2: 60 s firm-quote TTL, 4 outstanding RFQs, proof-of-control ~12 h grant, API key replaces signature; testnet only BSC 97 + Base Sepolia 84532 — NO Celo Sepolia corridor |
+| `resources/self/DIGEST.md` | docs.self.xyz overview/quickstart/rest-api/troubleshooting/supported-countries, postman.com/self-labs, self-agent-id repo (search) | Registry 42220 `0xaC3D…944`; `GET /api/agent/info/{chainId}/{agentId}`; verified = hasHumanProof && isProofFresh; Track 3 items recorded as stated-in-brief, UNVERIFIED vs live track page |
+| `resources/agent-vault/DIGEST.md` | docs.agentvault.io, /get-started/quickstart, /agents/overview, agentvault.io, app.agentvault.io/dashboard/wallet | Mock-token model, Default agent card $75/$200/$500 starter limits, pricing Free/Plus $19/Enterprise; dashboard is sign-in-gated; NO account created |
+| `resources/x402/DIGEST.md` | x402.celo.org, /skill.md (full 1,058 lines) | Full 10-asset table (USDC/USDT/USAT eip3009; wARS/wBRL/wMXN/wCOP/wPEN/wCLP/cNGN permit2); key is human-only via dashboard; 100 mainnet / 1,000 testnet free credits; gas + 0.3% after |
+| `resources/ripio/DIGEST.md` | ripio.com/es/wfiat, docs.ripio.com/ramps-api/overview/introduction, cngn.co | wFIAT 1:1 model, 8 countries, attestations; Ramps API OAuth2 + Widget; ramp link format (from Loops page); cNGN page thin (marketing only) |
+| `resources/tokens/VERIFICATION.md` | `cast code` + `symbol()`/`decimals()` on Anvil fork, block ~84,695,562 | All 8 addresses have code, no mismatches; IDRX 2 dec, wFIAT 18 dec, USDT/cNGN 6 dec; wFIAT share identical bytecode; wPEN/wCLP NOT re-checked on-chain |
+| `resources/loops/FAQ.md` | `resources/loops/page.md` (saved 22:09 WAT) | Every FAQ answer with source; rules, judging weights, independent-user rule, prizes, payout in CELO, Altana XP, faucet amounts |
+| `resources/loops/ATTRIBUTION.md` | attribution-tags repo BUILDERS.md (local clone) + `src/attribution/TAG.md` | Tag format `celo_`+12 hex; derivation re-verified (`etvjay/scoped-celo` → `6da5a2dee2e2`); BUILDERS.md assigned-code warning — if registration assigns a code it MUST be in the suffix or txs are not credited; no assigned code found in Loops materials |
+| `resources/celopedia/DIGEST.md` | celopedia.celo.org, docs.celo.org bridges, docs.celo.org 8004, 8004scan.io | 150+ verified contracts; 8 bridge providers; ERC-8004 registries + registration-file flow; 8004scan 29 chains |
+| `resources/usebuy/DIGEST.md` | usebuy.ai/docs (full) | `@celo/buy@0.8.8`, sandbox Sepolia caps, MCP 7 tools, Self verification, VM prices, Agent Vault `pay_request` link |
+| `resources/faucets/DIGEST.md` | app.faucetdrops.io ×2 (text fetch), Loops FAQ amounts | Both JS apps — claim needs browser, UNCLAIMED; CELO 0.25/claim, USDT 0.10/claim, open until 7 Dec |
+
+UNFETCHED (exact errors):
+
+- `https://github.com/celo-org/x402-facilitator` — HTTP 404 (repo does not exist
+  at that path). Facilitator is upstream x402-rs image; example repo is
+  `celo-org/x402-celo-example`.
+- `https://docs.self.xyz/docs/agent-id/supported-countries/` — HTTP 404.
+  Content lives at `/docs/self-enterprise/reference/supported-countries`.
+- `https://docs.self.xyz/docs/agent-id/mock-passports/` — HTTP 404. Mock-passport
+  content lives in the quickstart page.
+- `https://docs.agentvault.io/get-started/choose-an-integration` (literal path) —
+  not found as a distinct page; chooser content verified via
+  `/agents/overview` + quickstart.
+- Textile `/api/how-to-get-an-api-key.html` (task-listed path) — not fetched
+  as a separate page; key creation documented via `/api/v2/authentication.html`
+  (in-app, wallet sign-in). Exact subpage UNVERIFIED.
+- `https://app.agentvault.io/dashboard/wallet` — fetched, but returns only a
+  sign-in form (login-gated); no wallet content obtainable without an account.

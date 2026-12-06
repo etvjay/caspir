@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.24;
+
+// InvoiceCloseCelo tests — Phase 4, Task 4.1 (TDD: written before
+// src/contracts/InvoiceCloseCelo.sol).
+//
+// Fork test: run from the repo root against the Anvil fork of Celo mainnet
+// (chain 42220), which carries the real USDT/cNGN token contracts:
+//   forge test --match-contract InvoiceCloseCeloTest --ffi \
+//     --fork-url http://127.0.0.1:8545
+// --ffi is required: each test generates a fresh real Groth16 proof via
+// test/gen-proof.cjs (node + snarkjs), because the proof binds the EIP-712
+// quote digest, which depends on the deployed contract address.
+//
+// What the fork test proves: close() settles correctly GIVEN converted
+// balances already in the contract (funded here directly with fork
+// USDT/cNGN via vm.deal). It does NOT prove the live Textile swap —
+// that is Task 4.2's job (the full settlement flow). The recipient here is
+// an Anvil test account, NOT an independent recipient and NOT RECIPIENT-DEV.
+
+import "../src/contracts/InvoiceCloseCelo.sol";
+import "../src/proof/Groth16Verifier.sol";
+
+interface IERC20 {
+    function balanceOf(address account) external view returns (uint256);
+}
+
+// Minimal cheatcode interface (no forge-std in this repo; libs are
+// node_modules only). Only the cheatcodes this test uses.
+interface Vm {
+    function addr(uint256 privateKey) external returns (address);
+    function sign(uint256 privateKey, bytes32 digest) external returns (uint8 v, bytes32 r, bytes32 s);
+    function deal(address token, address to, uint256 give) external;
+    function ffi(string[] calldata commandInput) external returns (bytes memory result);
+    function prank(address msgSender) external;
+    function expectRevert(bytes4 revertData) external;
+}
+
+Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+
+contract InvoiceCloseCeloTest {
+    // Anvil default test keys — well-known, public, fork-only. Never real funds.
+    uint256 constant LENDER_PK = 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d;
+    uint256 constant AGENT_PK = 0x7c852118294e51e653712a81e05800f419141751b5aea7a76a94e2aa7cdd0ee9;
+    uint256 constant RECIPIENT_PK = 0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca0aeb31b40a24c34b1e9a0;
+
+    address constant USDT = 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e;
+    address constant CNGN = 0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f;
+
+    // Fixture issuer (fixed test-vector secret from src/proof/proof.cjs).
+    uint256 constant ISSUER_X = 14055244305785228081133285362552340461524792130245357136176820361743972525916;
+    uint256 constant ISSUER_Y = 303932848471108007452083691844520979836913019261148595334393175411257875235;
+    uint256 constant BUSINESS = 7;
+
+    // Proof economics: face 200 cNGN, advance 160 cNGN = exactly 80% of face
+    // (5 * 160,000,000 == 4 * 200,000,000). All token amounts are raw units
+    // (6 decimals): 100 USDT in, 170 cNGN converted, 25 USDT excess.
+    uint256 constant FACE = 200_000_000;
+    uint64 constant ADVANCE = 160_000_000;
+    uint256 constant AMOUNT_IN = 100_000_000;
+    uint256 constant CNGN_FUNDED = 170_000_000;
+    uint256 constant USDT_FUNDED = 25_000_000;
+
+    InvoiceCloseCelo settlement;
+    address lender;
+    address recipient;
+    address agent;
+    InvoiceCloseCelo.Terms terms;
+    InvoiceCloseCelo.Signature lenderSig;
+    InvoiceCloseCelo.Signature agentSig;
+    InvoiceCloseCelo.Proof proof;
+    uint256 tag;
+
+    function setUp() public {
+        lender = vm.addr(LENDER_PK);
+        recipient = vm.addr(RECIPIENT_PK);
+        agent = vm.addr(AGENT_PK);
+        Groth16Verifier verifier = new Groth16Verifier();
+        InvoiceCloseCelo.Config memory cfg = InvoiceCloseCelo.Config({
+            governed: lender,
+            payout: recipient,
+            lenderSigner: lender,
+            verifier: address(verifier),
+            usdt: USDT,
+            cngn: CNGN,
+            issuerX: ISSUER_X,
+            issuerY: ISSUER_Y,
+            business: BUSINESS,
+            maxInput: 1_000_000_000
+        });
+        settlement = new InvoiceCloseCelo(cfg);
+        terms = InvoiceCloseCelo.Terms({
+            amountIn: AMOUNT_IN,
+            advance: ADVANCE,
+            recipient: recipient,
+            deadline: uint64(block.timestamp + 1 days),
+            nonce: 1
+        });
+        bytes32 quote = settlement.quoteDigest(terms);
+        proof = _prove(FACE, BUSINESS, uint256(uint160(CNGN)), ADVANCE, quote);
+        tag = proof.signals[0];
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(LENDER_PK, quote);
+        lenderSig = InvoiceCloseCelo.Signature(v, r, s);
+        bytes32 acc = settlement.acceptanceDigest(quote, tag);
+        (v, r, s) = vm.sign(AGENT_PK, acc);
+        agentSig = InvoiceCloseCelo.Signature(v, r, s);
+    }
+
+    function testClosePaysExactAdvanceAndReturnsExcess() public {
+        // Contract holds converted cNGN + lender USDT; recipient receives
+        // exactly advance in cNGN, lender receives the USDT excess in the
+        // same flow.
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        uint256 recipientBefore = IERC20(CNGN).balanceOf(recipient);
+        uint256 lenderUsdtBefore = IERC20(USDT).balanceOf(lender);
+        uint256 contractCngnBefore = IERC20(CNGN).balanceOf(address(settlement));
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertEq(IERC20(CNGN).balanceOf(recipient) - recipientBefore, ADVANCE, "recipient cNGN != advance");
+        assertEq(IERC20(USDT).balanceOf(lender) - lenderUsdtBefore, USDT_FUNDED, "lender USDT excess not returned");
+        assertEq(
+            IERC20(CNGN).balanceOf(address(settlement)),
+            contractCngnBefore - ADVANCE,
+            "contract cNGN remainder wrong"
+        );
+        assertTrue(settlement.financed(tag), "tag not consumed");
+        assertTrue(settlement.usedQuote(1), "nonce not consumed");
+    }
+
+    function testCloseRevertsWhenConvertedCngnBelowAdvance() public {
+        // Converted cNGN below advance reverts the whole close — and must not
+        // consume the tag/nonce, so the close can be retried after topping up.
+        _fund(ADVANCE - 1, USDT_FUNDED);
+        vm.expectRevert(InvoiceCloseCelo.PayoutFailed.selector);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        assertTrue(!settlement.financed(tag), "failed close consumed tag");
+        assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseCannotReplaySameTagAndNonce() public {
+        // Tag and nonce are consumed before external calls: a second close
+        // with the same quote/proof reverts.
+        _fund(CNGN_FUNDED, USDT_FUNDED);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.prank(lender);
+        settlement.close(terms, lenderSig, agentSig, proof);
+    }
+
+    function _fund(uint256 cngnAmount, uint256 usdtAmount) internal {
+        vm.deal(CNGN, address(settlement), cngnAmount);
+        vm.deal(USDT, address(settlement), usdtAmount);
+    }
+
+    // Generate a real Groth16 proof for (face, business, asset, advance, quote)
+    // via node + snarkjs (test/gen-proof.cjs). The proof binds the EIP-712
+    // quote digest, so it must be generated after deployment, per test.
+    function _prove(uint256 face, uint256 business, uint256 asset, uint64 advance, bytes32 quote)
+        internal
+        returns (InvoiceCloseCelo.Proof memory p)
+    {
+        string[] memory cmd = new string[](7);
+        cmd[0] = "node";
+        cmd[1] = "test/gen-proof.cjs";
+        cmd[2] = _toString(face);
+        cmd[3] = _toString(business);
+        cmd[4] = _toString(asset);
+        cmd[5] = _toString(advance);
+        cmd[6] = _toHex(quote);
+        bytes memory out = vm.ffi(cmd);
+        (uint256[2] memory a, uint256[2][2] memory b, uint256[2] memory c, uint256[9] memory signals) =
+            abi.decode(out, (uint256[2], uint256[2][2], uint256[2], uint256[9]));
+        p = InvoiceCloseCelo.Proof(a, b, c, signals);
+    }
+
+    function _toHex(bytes32 v) internal pure returns (string memory) {
+        bytes16 chars = "0123456789abcdef";
+        bytes memory out = new bytes(66);
+        out[0] = "0";
+        out[1] = "x";
+        for (uint256 i = 0; i < 32; i++) {
+            out[2 + i * 2] = chars[uint8(v[i]) >> 4];
+            out[3 + i * 2] = chars[uint8(v[i]) & 0xf];
+        }
+        return string(out);
+    }
+
+    function _toString(uint256 v) internal pure returns (string memory) {
+        if (v == 0) return "0";
+        bytes memory b;
+        while (v > 0) {
+            b = abi.encodePacked(bytes1(uint8(48 + (v % 10))), b);
+            v /= 10;
+        }
+        return string(b);
+    }
+
+    function assertEq(uint256 a, uint256 b, string memory message) internal pure {
+        require(a == b, string(abi.encodePacked(message, ": ", _toString(a), " != ", _toString(b))));
+    }
+
+    function assertTrue(bool cond, string memory message) internal pure {
+        require(cond, message);
+    }
+}

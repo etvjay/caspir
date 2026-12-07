@@ -75,7 +75,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       <Backdrop />
       <aside className={`sidebar ${navOpen ? "open" : ""}`} aria-label="Main navigation">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">◌</span>
+          <span className="brand-mark" aria-hidden="true"><img src="caspir-mark-light-64.png" alt="" width="22" height="22" /></span>
           <span>
             <span className="brand-name">{PRODUCT_NAME}</span>
             <span className="brand-tag" style={{ display: "block" }}>{PRODUCT_TAGLINE}</span>

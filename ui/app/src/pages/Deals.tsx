@@ -114,7 +114,7 @@ export function Deals() {
       </section>
 
       <section className="card" aria-label="Rehearsal runs — Celo Sepolia">
-        <div className="micro">Rehearsal — Celo Sepolia, not live</div>
+        <div className="micro">Rehearsal — Celo Sepolia</div>
         <h2 style={{ marginTop: 6, marginBottom: 6 }}>Rehearsal runs</h2>
         <p className="muted" style={{ fontSize: 13.5, marginBottom: 12 }}>
           The Sepolia rehearsal that proved the loop before mainnet. Nothing here is a mainnet claim.

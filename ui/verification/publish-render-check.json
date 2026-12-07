@@ -1,0 +1,90 @@
+[
+  {
+    "name": "publish-landing-desktop",
+    "url": "http://127.0.0.1:8323/",
+    "w": 1440,
+    "missing": [],
+    "forbiddenPresent": [],
+    "hOverflowPx": 0,
+    "errors": [
+      "console: The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    ],
+    "shot": "/home/hatch/workspace/scoped-celo/ui/verification/publish-landing-desktop.png"
+  },
+  {
+    "name": "publish-landing-mobile",
+    "url": "http://127.0.0.1:8323/",
+    "w": 390,
+    "missing": [],
+    "forbiddenPresent": [],
+    "hOverflowPx": 0,
+    "errors": [
+      "console: The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    ],
+    "shot": "/home/hatch/workspace/scoped-celo/ui/verification/publish-landing-mobile.png"
+  },
+  {
+    "name": "publish-app-desktop",
+    "url": "http://127.0.0.1:8323/app/",
+    "w": 1440,
+    "missing": [
+      "Live"
+    ],
+    "forbiddenPresent": [],
+    "hOverflowPx": 0,
+    "errors": [
+      "console: The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    ],
+    "shot": "/home/hatch/workspace/scoped-celo/ui/verification/publish-app-desktop.png"
+  },
+  {
+    "name": "publish-app-mobile",
+    "url": "http://127.0.0.1:8323/app/",
+    "w": 390,
+    "missing": [],
+    "forbiddenPresent": [],
+    "hOverflowPx": 0,
+    "errors": [
+      "console: The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "console: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+    ],
+    "shot": "/home/hatch/workspace/scoped-celo/ui/verification/publish-app-mobile.png"
+  },
+  {
+    "name": "publish-docs-desktop",
+    "url": "http://127.0.0.1:8323/docs/",
+    "w": 1440,
+    "missing": [
+      "No Self scan"
+    ],
+    "forbiddenPresent": [],
+    "hOverflowPx": 0,
+    "errors": [],
+    "shot": "/home/hatch/workspace/scoped-celo/ui/verification/publish-docs-desktop.png"
+  },
+  {
+    "name": "publish-docs-the-loop",
+    "url": "http://127.0.0.1:8323/docs/guide/the-loop.html",
+    "w": 1440,
+    "missing": [
+      "84728836"
+    ],
+    "forbiddenPresent": [],
+    "hOverflowPx": 0,
+    "errors": [],
+    "shot": "/home/hatch/workspace/scoped-celo/ui/verification/publish-docs-the-loop.png"
+  }
+]

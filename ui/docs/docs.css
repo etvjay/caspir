@@ -93,6 +93,7 @@ a:hover { color: var(--ink); }
   font-weight: 600;
   font-size: 20px;
 }
+.logo-disc img { display: block; }
 .logo-name { font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
 .logo-sub {
   font-size: 12px;
@@ -476,6 +477,7 @@ code.hash { background: var(--card); border: 1px solid var(--line); border-radiu
   padding: 88px clamp(24px, 4vw, 56px) 84px;
 }
 .ft-brand { text-align: center; }
+.ft-brand .ft-mark-img { vertical-align: -7px; margin-right: 8px; }
 .ft-name {
   font-size: clamp(48px, 8vw, 96px);
   font-weight: 600;

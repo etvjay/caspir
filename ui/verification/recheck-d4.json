@@ -1,0 +1,1334 @@
+{
+  "routes": {
+    "home-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/home",
+      "viewport": "1440x900",
+      "scene0": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "consoleErrorCount": 9,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Home\nCaspir: Private documents. Public proof. Paid in local money."
+    },
+    "home-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/home",
+      "viewport": "390x844",
+      "scene0": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "consoleErrorCount": 6,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Home\nCaspir: Private documents. Public proof. Paid in local money."
+    },
+    "home-desktop-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/home",
+      "viewport": "1440x900",
+      "scene0": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "consoleErrorCount": 9,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Home\nCaspir: Private documents. Public proof. Paid in local money."
+    },
+    "home-mobile-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/home",
+      "viewport": "390x844",
+      "scene0": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "consoleErrorCount": 5,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Home\nCaspir: Private documents. Public proof. Paid in local money."
+    },
+    "deals-new-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/deals/new",
+      "viewport": "1440x900",
+      "scene0": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "New deal\nProve it without showing it."
+    },
+    "deals-new-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/deals/new",
+      "viewport": "390x844",
+      "scene0": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "New deal\nProve it without showing it."
+    },
+    "deals-new-desktop-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/deals/new",
+      "viewport": "1440x900",
+      "scene0": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "New deal\nProve it without showing it."
+    },
+    "deals-new-mobile-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/deals/new",
+      "viewport": "390x844",
+      "scene0": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "New deal\nProve it without showing it."
+    },
+    "deals-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/deals",
+      "viewport": "1440x900",
+      "scene0": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Deals\nMy deals"
+    },
+    "deals-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/deals",
+      "viewport": "390x844",
+      "scene0": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [
+        {
+          "tag": "TABLE",
+          "cls": "tbl",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "left": 338,
+          "right": 537
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        }
+      ],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Deals\nMy deals"
+    },
+    "deals-desktop-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/deals",
+      "viewport": "1440x900",
+      "scene0": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Deals\nMy deals"
+    },
+    "deals-mobile-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/deals",
+      "viewport": "390x844",
+      "scene0": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [
+        {
+          "tag": "TABLE",
+          "cls": "tbl",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "THEAD",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "TH",
+          "cls": "",
+          "left": 338,
+          "right": 537
+        },
+        {
+          "tag": "TBODY",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "left": 40,
+          "right": 537
+        }
+      ],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Deals\nMy deals"
+    },
+    "verify-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/verify",
+      "viewport": "1440x900",
+      "scene0": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Verify\nCheck a deal against the chain"
+    },
+    "verify-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/verify",
+      "viewport": "390x844",
+      "scene0": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Verify\nCheck a deal against the chain"
+    },
+    "verify-desktop-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/verify",
+      "viewport": "1440x900",
+      "scene0": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Verify\nCheck a deal against the chain"
+    },
+    "verify-mobile-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/verify",
+      "viewport": "390x844",
+      "scene0": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Verify\nCheck a deal against the chain"
+    },
+    "help-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/help",
+      "viewport": "1440x900",
+      "scene0": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Help\nPlain words"
+    },
+    "help-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/help",
+      "viewport": "390x844",
+      "scene0": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Help\nPlain words"
+    },
+    "help-desktop-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/help",
+      "viewport": "1440x900",
+      "scene0": true,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflow": 0,
+      "appbarHeight": 69,
+      "appbarFlexWrap": "nowrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 20,
+        "left": 326,
+        "right": 539,
+        "bottom": 48
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 1278,
+        "right": 1412,
+        "top": 14
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Help\nPlain words"
+    },
+    "help-mobile-scene0": {
+      "url": "http://localhost:8130/app/dist/index.html?scene=0#/help",
+      "viewport": "390x844",
+      "scene0": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflow": 0,
+      "appbarHeight": 101,
+      "appbarFlexWrap": "wrap",
+      "pill": {
+        "text": "MAINNET WRITES DISABLED",
+        "visible": true,
+        "top": 60,
+        "left": 16,
+        "right": 229,
+        "bottom": 88
+      },
+      "wallet": {
+        "text": "Connect wallet",
+        "visible": true,
+        "left": 240,
+        "right": 374,
+        "top": 12
+      },
+      "connectWidget": true,
+      "overflowingElements": [],
+      "cspViolations": [],
+      "cspViolationCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "consoleErrorCount": 1,
+      "newConsoleErrors": [],
+      "pageErrors": [],
+      "h1": "Help\nPlain words"
+    }
+  },
+  "generated": "2026-12-07T07:42:48.288Z",
+  "checks": [
+    {
+      "name": "home-desktop: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "home-desktop: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "home-desktop: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "home-desktop: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "home-desktop: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "home-mobile: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "home-mobile: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "home-mobile: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "home-mobile: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "home-mobile: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "home-desktop-scene0: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "home-desktop-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "home-desktop-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "home-desktop-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "home-desktop-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "home-mobile-scene0: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "home-mobile-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "home-mobile-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "home-mobile-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "home-mobile-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-new-desktop: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "deals-new-desktop: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "deals-new-desktop: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "deals-new-desktop: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-new-desktop: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-new-mobile: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "deals-new-mobile: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "deals-new-mobile: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "deals-new-mobile: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-new-mobile: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-new-desktop-scene0: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "deals-new-desktop-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "deals-new-desktop-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "deals-new-desktop-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-new-desktop-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-new-mobile-scene0: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "deals-new-mobile-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "deals-new-mobile-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "deals-new-mobile-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-new-mobile-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-desktop: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "deals-desktop: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "deals-desktop: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "deals-desktop: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-desktop: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-mobile: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[{\"tag\":\"TABLE\",\"cls\":\"tbl\",\"left\":40,\"right\":537},{\"tag\":\"THEAD\",\"cls\":\"\",\"left\":40,\"right\":537},{\"tag\":\"TR\",\"cls\":\"\",\"left\":40,\"right\":537},{\"tag\":\"TH\",\"cls\":\"\",\"left\":338,\"right\":537},{\"tag\":\"TBODY\",\"cls\":\"\",\"left\":40,\"right\":537},{\"tag\":\"TR\",\"cls\":\"\",\"left\":40,\"right\":537}]"
+    },
+    {
+      "name": "deals-mobile: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "deals-mobile: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "deals-mobile: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-mobile: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-desktop-scene0: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "deals-desktop-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "deals-desktop-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "deals-desktop-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-desktop-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "deals-mobile-scene0: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[{\"tag\":\"TABLE\",\"cls\":\"tbl\",\"left\":40,\"right\":537},{\"tag\":\"THEAD\",\"cls\":\"\",\"left\":40,\"right\":537},{\"tag\":\"TR\",\"cls\":\"\",\"left\":40,\"right\":537},{\"tag\":\"TH\",\"cls\":\"\",\"left\":338,\"right\":537},{\"tag\":\"TBODY\",\"cls\":\"\",\"left\":40,\"right\":537},{\"tag\":\"TR\",\"cls\":\"\",\"left\":40,\"right\":537}]"
+    },
+    {
+      "name": "deals-mobile-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "deals-mobile-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "deals-mobile-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "deals-mobile-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "verify-desktop: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "verify-desktop: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "verify-desktop: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "verify-desktop: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "verify-desktop: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "verify-mobile: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "verify-mobile: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "verify-mobile: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "verify-mobile: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "verify-mobile: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "verify-desktop-scene0: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "verify-desktop-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "verify-desktop-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "verify-desktop-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "verify-desktop-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "verify-mobile-scene0: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "verify-mobile-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "verify-mobile-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "verify-mobile-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "verify-mobile-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "help-desktop: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "help-desktop: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "help-desktop: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "help-desktop: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "help-desktop: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "help-mobile: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "help-mobile: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "help-mobile: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "help-mobile: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "help-mobile: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "help-desktop-scene0: scrollWidth 1440 vs viewport 1440 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "help-desktop-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":20,\"left\":326,\"right\":539,\"bottom\":48}"
+    },
+    {
+      "name": "help-desktop-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":1278,\"right\":1412,\"top\":14}"
+    },
+    {
+      "name": "help-desktop-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "help-desktop-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    },
+    {
+      "name": "help-mobile-scene0: scrollWidth 390 vs viewport 390 (overflow 0px)",
+      "pass": true,
+      "detail": "over=[]"
+    },
+    {
+      "name": "help-mobile-scene0: pill \"MAINNET WRITES DISABLED\" visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"MAINNET WRITES DISABLED\",\"visible\":true,\"top\":60,\"left\":16,\"right\":229,\"bottom\":88}"
+    },
+    {
+      "name": "help-mobile-scene0: Connect wallet button visible in viewport",
+      "pass": true,
+      "detail": "{\"text\":\"Connect wallet\",\"visible\":true,\"left\":240,\"right\":374,\"top\":12}"
+    },
+    {
+      "name": "help-mobile-scene0: 0 CSP violations",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "help-mobile-scene0: 0 new console errors / page errors",
+      "pass": true,
+      "detail": "new=[] pageErr=[]"
+    }
+  ],
+  "summary": {
+    "pass": 100,
+    "fail": 0,
+    "total": 100
+  }
+}

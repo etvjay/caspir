@@ -1,0 +1,39 @@
+{
+  "address": "0x6de72d84a3b6f8e9e053d4b97790613aa0fd4a01",
+  "txHash": "0x2461a6c759d92d64bbae6b6c3cc7f65abcc0139d4cf8c2765ebff5a74c73b5bd",
+  "block": 84727346,
+  "gasUsed": "506859",
+  "costWei": "101878659000000000",
+  "deployedBytecodeSha256": "7a2bfb66d7ed4fdaf814750695384943b6536dc3ff8f9cd033e1872799d955ca",
+  "bytecodeIdenticalToCommittedBuild": true,
+  "fixtureOnlyZkey": true,
+  "proofCheck": {
+    "face": "1829328137",
+    "advance": "1463462509",
+    "business": "7",
+    "asset": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
+    "quote": "0x1234",
+    "proveMs": 4970,
+    "localOk": true,
+    "liveOk": true,
+    "tamperedOk": false,
+    "signals": [
+      "13600522035477270108948497501088812912022532581663399229434869411375265025280",
+      "6665275870082574694924252173699630435090251240259373421320448302526786657866",
+      "14055244305785228081133285362552340461524792130245357136176820361743972525916",
+      "303932848471108007452083691844520979836913019261148595334393175411257875235",
+      "7",
+      "1407324542456370011626326325912502461863695948367",
+      "1463462509",
+      "0",
+      "4660"
+    ]
+  },
+  "tagCodes": [
+    "celo_b836e07bbac8",
+    "celo_b4f5e7ee7c29"
+  ],
+  "lenderBalanceAfterWei": "29749962693497402272",
+  "verifiedAtUtc": "2026-12-07T07:28:46.504Z",
+  "note": "Deploy script post-check hit a stale Forno getCode (empty right after receipt); code verified live seconds later. This verify script re-checked everything with bounded retries."
+}

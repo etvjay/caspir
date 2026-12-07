@@ -31,7 +31,7 @@
 </nav></header>
 <div class="shell">
 <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-nav">Docs menu</button>
-<nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav"><h2 class="side-h">Start here</h2><ul><li><a href="../index.html">What Caspir is</a></li><li><a href="quickstart.html" aria-current="page">Quickstart</a></li></ul><h2 class="side-h">Guide</h2><ul><li><a href="../guide/the-loop.html">The loop</a></li><li><a href="../guide/proofs-and-quotes.html">Proofs and quotes</a></li><li><a href="../guide/verify-a-run.html">Verify a run</a></li></ul><h2 class="side-h">Reference</h2><ul><li><a href="../reference/evidence.html">Evidence</a></li><li><a href="../reference/limits.html">Limits</a></li><li><a href="../reference/faq.html">FAQ</a></li></ul></div></nav>
+<nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav"><h2 class="side-h">Start here</h2><ul><li><a href="../index.html">What Caspir is</a></li><li><a href="quickstart.html" aria-current="page">Quickstart</a></li></ul><h2 class="side-h">Guide</h2><ul><li><a href="../guide/the-loop.html">The loop</a></li><li><a href="../guide/proofs-and-quotes.html">Proofs and quotes</a></li><li><a href="../guide/verify-a-run.html">Verify a run</a></li></ul><h2 class="side-h">Reference</h2><ul><li><a href="../reference/evidence.html">Evidence</a></li><li><a href="../reference/faq.html">FAQ</a></li></ul></div></nav>
 <main class="doc" id="doc"><article>
 <header class="doc-head">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Docs</a><span aria-hidden="true"> / </span><span>Start here</span></nav>
@@ -44,7 +44,7 @@
 <p>The recorded faucet claims, from <code>verification/sepolia-funding.md</code>: a first claim landed 1 Sepolia CELO in the lender wallet, and a second claim landed 2 Sepolia CELO in the owner wallet, both on 2026-12-07. That was the Sepolia picture before the mainnet flip. Mainnet wallets now hold real funds from the recorded run: the lender funded the registration and deployments in real CELO, and 1 real USDT was converted and paid out. Test CELO is worthless by design — it only pays for gas on the test network.</p>
 <aside class="callout warning"><p class="callout-label">Warning</p><p>There is no Sepolia USDT faucet. The recorded Sepolia runs used real Sepolia USDT already held by the team wallets. Do not pay anyone for test tokens. And do not send real funds to any address on this site: the mainnet wallets named in the evidence are real wallets that held real CELO, USDT, and cNGN during the recorded run.</p></aside>
 <h2 id="what-you-can-do-in-the-app">What you can do in the app</h2>
-<ul><li>Read the recorded runs — the mainnet close and the Sepolia rehearsal: the contracts, the close, and the payout.</li><li>Follow <a href="../guide/the-loop.html">the loop</a> to understand each step before you try anything.</li><li>Check the <a href="../reference/limits.html">limits</a> before you believe any number: the Sepolia run settles in a stand-in token, not real cNGN, and the closes so far — Sepolia and mainnet alike — were executed by the lender's wallet, not a session key.</li></ul>
+<ul><li>Read the recorded runs — the mainnet close and the Sepolia rehearsal: the contracts, the close, and the payout.</li><li>Follow <a href="../guide/the-loop.html">the loop</a> to understand each step before you try anything.</li><li>Know what the numbers are: the Sepolia run settles in a stand-in token, not real cNGN, and the closes so far — Sepolia and mainnet alike — were executed by the lender's wallet, not a session key.</li></ul>
 <h2 id="if-something-looks-wrong">If something looks wrong</h2>
 <ul><li><strong>The app says the network is wrong:</strong> switch your wallet to Celo Sepolia (chain 11142220) and reload.</li><li><strong>A transaction reverts:</strong> that is the system working. A close that fails any check is refused and nothing moves — see <a href="../reference/faq.html#what-happens-if-close-reverts">what happens if close reverts</a>.</li><li><strong>You cannot find a transaction:</strong> every hash in these docs links to Celoscan — celoscan.io for mainnet, sepolia.celoscan.io for Sepolia. If a link is dead, the transaction is an Anvil-fork transaction (labelled as such) and has no explorer page.</li></ul>
 <footer class="doc-foot"><a href="quickstart.md">View as Markdown</a></footer>
@@ -62,8 +62,7 @@
 <a href="quickstart.html">Quickstart</a>
 <a href="../guide/the-loop.html">The loop</a>
 <a href="../guide/verify-a-run.html">Verify a run</a>
-<a href="../reference/evidence.html">Evidence</a>
-<a href="../reference/limits.html">Limits</a></div>
+<a href="../reference/evidence.html">Evidence</a></div>
 <div class="ft-side"><h2 class="ft-h">Product</h2>
 <a href="../../app/index.html#/home">Open the app</a>
 <a href="../../index.html">Landing page</a>

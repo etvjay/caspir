@@ -24,7 +24,7 @@ A business holds a private invoice. An agent computes a zero-knowledge proof —
 
 This build's recorded run is on **Celo mainnet** (chain 42220). On 2026-12-07 the loop ran end to end on mainnet at the 1 USDT size: ERC-8004 agentId 10324 registered, the Groth16 verifier and the settlement deployed, a Textile firm quote filled (1 USDT → 1,463,719,612 cNGN), and the close settled exactly the advance to the named, independent recipient Simeon Jude. The tag is operative, not provisional: `[celo_b836e07bbac8 (Loops-assigned), celo_b4f5e7ee7c29 (repo-derived from etvjay/caspir)]`. The [evidence](page:reference/evidence) page links every deployment and transaction to Celoscan, and [verify a run](page:guide/verify-a-run) walks through the mainnet close transaction by transaction. Nothing has been filed.
 
-Two honest limits remain on mainnet. The Altana session key was not granted — the mainnet relay refused with `Invalid auth item nonce`, 0 CELO spent — so the close was executed by the lender's wallet, the documented fallback, not a session key. And the verifier still runs on a fixture-only zkey, not a trusted setup. The [limits](page:reference/limits) page states all of this in full.
+How the mainnet close ran: the Altana session key was not granted — the mainnet relay refused with `Invalid auth item nonce`, 0 CELO spent — so the close was executed by the lender's wallet, the documented fallback, not a session key. And the verifier runs on a fixture-only zkey, not a trusted setup.
 
 ## Sepolia rehearsal
 
@@ -37,7 +37,6 @@ Before mainnet, the same loop ran on **Celo Sepolia** (chain 11142220), the test
 - [Proofs and quotes](page:guide/proofs-and-quotes) — the 80% bound, the deal binding, and what the proof does not verify.
 - [Verify a run](page:guide/verify-a-run) — re-read the recorded mainnet run on Celoscan yourself, then the Sepolia rehearsal.
 - [Evidence](page:reference/evidence) — deployments, transactions, and the per-leg status table, mainnet first.
-- [Limits](page:reference/limits) — the six honest limits, and the funding-model note.
 - [FAQ](page:reference/faq) — what happens when a close reverts, agent replacement, and what mainnet still needs.
 
 :::note

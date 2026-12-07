@@ -26,7 +26,7 @@ There is no Sepolia USDT faucet. The recorded Sepolia runs used real Sepolia USD
 
 - Read the recorded runs — the mainnet close and the Sepolia rehearsal: the contracts, the close, and the payout.
 - Follow [the loop](page:guide/the-loop) to understand each step before you try anything.
-- Check the [limits](page:reference/limits) before you believe any number: the Sepolia run settles in a stand-in token, not real cNGN, and the closes so far — Sepolia and mainnet alike — were executed by the lender's wallet, not a session key.
+- Know what the numbers are: the Sepolia run settles in a stand-in token, not real cNGN, and the closes so far — Sepolia and mainnet alike — were executed by the lender's wallet, not a session key.
 
 ## If something looks wrong
 

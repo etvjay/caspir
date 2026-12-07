@@ -222,3 +222,41 @@ It is still NOT a fully bound close in the submission sense: the guards
 are proven by `test/PerQuoteBinding.t.sol` (11/11) and
 `test/InvoiceCloseCelo.t.sol` (8/8), but the recorded replacement trace
 is Task 5.1's job.
+
+## Redeployment — Task 5.1 recorded trace (2026-12-07 ~02:20 WAT)
+
+For the recorded negative control the verifier and settlement were
+deployed FRESH (the test self-deploys via forge on every run, so the
+addresses below are the latest run's; re-running
+`node --test tests/replacement.test.cjs` redeploys again). The bound
+deployment `0xA21DDc…` was NOT used: its `config.payout` is Anvil
+account 2 (constructor-only, no setter) and it holds leftover 170M
+cNGN + 25M USDT from Task 4.2's refusal-test setup funding.
+
+| Field | Value |
+|---|---|
+| Groth16 verifier (Phase 1, redeployed) | `0x8E45C0936fa1a65bDaD3222bEFeC6a03C83372cE` |
+| Verifier create tx | `0xbff8a7f909686b066ff906c074cb818ad316653a46f5f865596a12e452dfac93` |
+| Settlement (Phase 4, redeployed) | `0xbee6ffc1e8627f51ccdf0b4399a1e1abc5165f15` |
+| Settlement create tx | `0x6afc9f79370a9ac2b2f5d6063a5a69a38989c27e8562b9d6916438886546d683` |
+| setDelegateSource tx | `0xa5fcad7179c7b02a2bfee31f90f1996c8b36c94d22dda906b9198f0dae6f0207` |
+| config.payout | `0xC933D26230F9D2124b315b037c71d7DC7271EFBF` — RECIPIENT-DEV, TEST/DEV only, never an independent recipient |
+| Delegate source | registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, agentId `10310` |
+| Anvil | PID 1817, fork block 84,700,657 at run start |
+
+Recorded trace (full detail in `evidence/replacement.md`): denials (a)
+`WrongQuoteHash` tx `0x98ce8cd5863ee19d1dbc7db51daa57fa16a5c8e6c4078c859e8e66fa2d3a8db3`,
+(b) `WrongQuoteHash` tx `0xe190912f738e1a0644cc686a6976a4c8807fca46440e04d5c52c86cc455f6b91`,
+rotation tx `0x6838e9e9fd3508440267acb44540d4c2380e2ebe9f86a21ac9c6bcf89fe3aa9d`
+(agent wallet `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` →
+`0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A`, same agentId 10310), denial
+(c) `AcceptNotCurrentDelegate` tx
+`0x074d6a7d71abd918a7698d7bda7dbb7cd293b201b1ba28ef2f0c43c78d086c18`,
+replacement close tx `0x6b920f8ddafaa0b6c1b60653c3863e673f61c127473a468a46fd0f7cdd082511`
+(block 84,700,665, tag `celo_6da5a2dee2e2`): exactly 160,000,000 cNGN
+to RECIPIENT-DEV (test/dev) + 25,000,000 USDT excess back to the
+lender. Delegate restored to the agent wallet after the run (rotate-back
+tx `0xa7e4887f68701820c500e7c0dc47e0d8ffc8cd497e860212f23676c6dc21a599`).
+Verdict: PASS — the close is now fully bound in the recorded-trace
+sense. This does NOT make it a counted payout: RECIPIENT-DEV is
+test/dev, the independent recipient is still TBD.

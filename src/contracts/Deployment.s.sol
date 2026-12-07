@@ -23,6 +23,17 @@ pragma solidity 0.8.24;
 //   LENDER_SIGNER  EIP-712 quote signer (default: GOVERNED)
 //   BUSINESS       business value the issuer attested to (default: 7, the fixture)
 //   MAX_INPUT      max USDT amountIn per close, raw units (default: 1_000_000_000 = 1000 USDT)
+//   DELEGATE_REGISTRY  ERC-8004 Identity Registry for the Accept delegate
+//                  (default: Celo mainnet 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432)
+//   AGENT_ID       ERC-8004 agentId whose wallet is the current delegate
+//                  (default: 0 = do NOT set a delegate source — the
+//                  deployment is then an UNBOUND close, see BINDING.md.
+//                  Always pass the live fork agentId on a real redeploy.)
+//
+// After deploying, the script calls setDelegateSource(registry, agentId)
+// as the governed lender when AGENT_ID is non-zero (a second broadcast
+// as GOVERNED; needs --unlocked on the Anvil fork). Without it, close()
+// enforces no Accept binding (fail-open when unset).
 //
 // Issuer X/Y default to the fixture test-vector issuer from
 // src/proof/proof.cjs (secret = Buffer.alloc(32, 12)). A production
@@ -33,6 +44,7 @@ import "./InvoiceCloseCelo.sol";
 
 interface VmScript {
     function startBroadcast() external;
+    function startBroadcast(address signer) external;
     function stopBroadcast() external;
     function envOr(string calldata name, address defaultValue) external returns (address);
     function envOr(string calldata name, uint256 defaultValue) external returns (uint256);
@@ -46,6 +58,7 @@ contract DeployInvoiceCloseCelo {
     address constant VERIFIER_DEFAULT = 0x7Cf4be31f546c04787886358b9486ca3d62B9acf;
     address constant GOVERNED_DEFAULT = 0x70997970C51812dc3A010C7d01b50e0d17dc79C8;
     address constant PAYOUT_DEFAULT = 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC;
+    address constant IDENTITY_REGISTRY = 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432;
     uint256 constant ISSUER_X = 14055244305785228081133285362552340461524792130245357136176820361743972525916;
     uint256 constant ISSUER_Y = 303932848471108007452083691844520979836913019261148595334393175411257875235;
 
@@ -66,5 +79,15 @@ contract DeployInvoiceCloseCelo {
         vm.startBroadcast();
         deployed = new InvoiceCloseCelo(cfg);
         vm.stopBroadcast();
+        // Bind the close to the current delegate (Task 3.2). The setter is
+        // governed-only, so this is a second broadcast as the governed
+        // lender. Skipped when AGENT_ID is 0 — the deployment is then
+        // unbound (fail-open when unset; see BINDING.md).
+        uint256 agentId = vm.envOr("AGENT_ID", uint256(0));
+        if (agentId != 0) {
+            vm.startBroadcast(governed);
+            deployed.setDelegateSource(vm.envOr("DELEGATE_REGISTRY", IDENTITY_REGISTRY), agentId);
+            vm.stopBroadcast();
+        }
     }
 }

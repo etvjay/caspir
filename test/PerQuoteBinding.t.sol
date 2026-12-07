@@ -382,6 +382,10 @@ contract PerQuoteBindingTest {
         require(a == b, string(abi.encodePacked(message, ": ", _toString(a), " != ", _toString(b))));
     }
 
+    function assertEq(address a, address b, string memory message) internal pure {
+        require(a == b, message);
+    }
+
     function assertTrue(bool cond, string memory message) internal pure {
         require(cond, message);
     }

@@ -1,0 +1,25 @@
+{
+  "recipient": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
+  "recipientName": "Simeon Jude",
+  "amountCelo": "0.15",
+  "amountWei": "150000000000000000",
+  "from": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+  "txHash": "0x56fab2bbab0a48547a215d06a7fd7731a8d1e69d4b4a6f647bb60166c7d0d558",
+  "block": 84736995,
+  "status": "success",
+  "gasUsed": "23090",
+  "gasCostWei": "4675725000000000",
+  "gasCostCelo": "0.004675725",
+  "lenderBalanceBeforeWei": "29191353744497402272",
+  "lenderBalanceAfterWei": "29036678019497402272",
+  "recipientBalanceBeforeWei": "0",
+  "recipientBalanceAfterWei": "150000000000000000",
+  "recipientGainWei": "150000000000000000",
+  "balanceNote": "First balance reads were stale Forno reads (known issue — lender/recipient unchanged at first read). Re-verified 2026-12-07 ~11:02 WAT on three RPCs (Forno, drpc, Ankr), all agreeing: Simeon 0.15 CELO, lender 29.036678019497402272 CELO, reconciling exactly (29.191353744497402272 - 0.15 - 0.004675725 gas).",
+  "tagCodes": [
+    "celo_b836e07bbac8",
+    "celo_b4f5e7ee7c29"
+  ],
+  "tagSchema": 0,
+  "recordedAt": "2026-12-07T10:02:32.879Z"
+}

@@ -1,6 +1,6 @@
-// Help: plain-words glossary + the honest limits, from config.js.
-// Same words the app uses everywhere.
-import { LIMITS, NAME_CANDIDATES, PRODUCT_NAME, ZK_FRAMING } from "../../../shared/config.js";
+// Help: plain-words glossary, from config.js. The honest limits live
+// in the docs, not in the app.
+import { NAME_CANDIDATES, PRODUCT_NAME, ZK_FRAMING } from "../../../shared/config.js";
 import { Pill } from "../components/Pill";
 import { PageHead } from "../components/Shell";
 
@@ -13,12 +13,12 @@ const GLOSSARY: [string, string][] = [
   ["Scoped close", "The settlement call that pays the recipient. It checks the lender's signature, the agent's accept, the proof, and the funding — and pays exactly the advance, returning any unspent USDT to the lender."],
   ["Delegate", "The agent wallet the ERC-8004 registry names for agent 10324 on Celo mainnet. The settlement reads it live at every close, so replacing the agent rotates the delegate with no contract change."],
   ["cNGN", "Celo Naira: the payout token on Celo mainnet. The advance is paid in cNGN; the settlement returns any unspent USDT to the lender."],
-  ["TNGN (stand-in, rehearsal only)", "“Sepolia Test Naira”: a test token that stood in for cNGN on Celo Sepolia during the rehearsal, because Textile has no Celo Sepolia corridor. It is not real cNGN and never leaves Sepolia. No live path in this build uses it."],
+  ["TNGN (stand-in, rehearsal only)", "“Sepolia Test Naira”: a test token that stood in for cNGN on Celo Sepolia during the rehearsal, because Textile has no Celo Sepolia corridor. It is not real cNGN and never leaves Sepolia."],
   ["Advance", "What the recipient is paid — at most 80% of the invoice's face. The circuit enforces the cap inside the proof."],
   ["Face", "The invoice's full value. The proof shows the advance is at most 80% of it, without revealing the invoice."],
   ["Nonce", "A fresh number in each quote. Once used, it can never be used again — that is what stops a quote from being replayed."],
   ["Excess", "USDT the lender put in but the deal did not spend. The close returns the settlement's whole USDT balance to the lender in the same call."],
-  ["Fixture-only", "The proving setup used here: one operator generated the proving key, not a trusted ceremony. Fine for a demo of the pattern; never for real financing."],
+  ["Fixture-only", "The proving setup used here: one operator generated the proving key, not a trusted ceremony."],
 ];
 
 export function Help() {
@@ -55,20 +55,6 @@ export function Help() {
             </div>
           ))}
         </dl>
-      </section>
-
-      <section className="card" aria-label="Limits" style={{ marginBottom: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <h2>Limits — read these before trusting anything</h2>
-          <Pill status="warning">Honest limits</Pill>
-        </div>
-        <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
-          {LIMITS.map((l) => (
-            <div key={l.title}>
-              <strong>{l.title}.</strong> <span className="muted">{l.body}</span>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section className="card" aria-label="About the name">

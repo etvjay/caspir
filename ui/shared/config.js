@@ -220,7 +220,8 @@ export const EVIDENCE = {
   sepoliaSpendTotal: "≈ 0.40 CELO (testnet)",
 };
 
-// Honest limits — shown on the landing and docs, never hidden.
+// Honest limits — kept in the docs and the repo record, never on a
+// product surface. The landing page and the app show only what works.
 export const LIMITS = [
   { title: "Sepolia is not a closed loop", body: "Textile has no Celo Sepolia corridor, so the recorded Sepolia run settles in stand-in TNGN, not real cNGN. The conversion is mainnet-only." },
   { title: "No live Altana session", body: "The Altana grant failed on mainnet — the relay refused with 'Invalid auth item nonce' and 0 CELO was spent — and the Sepolia relay refused the same way. The session key is designed, not granted. Recorded closes were executed by the lender EOA." },

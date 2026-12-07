@@ -121,21 +121,21 @@
 @keyframes conn-travel { from { left: 0; } to { left: calc(100% - 8px); } }
 
 /* ---------------------------------------------------------------- problem */
-.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.problem-grid .card h3 { margin-top: 12px; font-size: 22px; }
-.problem-grid .card p { margin-top: 8px; color: var(--ink2); font-size: 15.5px; }
+.problem-grid, .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.problem-grid .card h3, .features-grid .card h3 { margin-top: 12px; font-size: 22px; }
+.problem-grid .card p, .features-grid .card p { margin-top: 8px; color: var(--ink2); font-size: 15.5px; }
 .problem-split { margin-top: 32px; max-width: 760px; font-size: 18px; color: var(--ink2); }
 .problem-split:first-line { color: var(--ink); }
 
-/* ---------------------------------------------------------------- limits */
-.limits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.limits-grid li {
+/* ---------------------------------------------------------------- tech stack */
+.stack-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.stack-grid li {
   background: var(--card); border: 1px solid var(--line);
   border-radius: 20px; padding: 22px;
   display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
 }
-.limits-grid h3 { font-size: 18px; }
-.limits-grid p { font-size: 14.5px; color: var(--ink2); }
+.stack-grid h3 { font-size: 18px; }
+.stack-grid p { font-size: 14.5px; color: var(--ink2); }
 
 /* ---------------------------------------------------------------- FAQ */
 .faq-list { max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
@@ -174,7 +174,7 @@
   .conn-pulse { top: 0; left: -3px; animation-name: conn-travel-v; }
   @keyframes conn-travel-v { from { top: 0; } to { top: calc(100% - 8px); } }
   .proof-facts { grid-template-columns: repeat(2, 1fr); }
-  .limits-grid { grid-template-columns: repeat(2, 1fr); }
+  .stack-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
   .hero { padding-top: 48px; }
@@ -183,8 +183,8 @@
   .hero-card { border-radius: 18px; }
   #live-panel { right: 12px; bottom: 12px; width: calc(100% - 24px); }
   .receipts { left: 12px; bottom: 12px; }
-  .problem-grid { grid-template-columns: 1fr; }
-  .limits-grid { grid-template-columns: 1fr; }
+  .problem-grid, .features-grid { grid-template-columns: 1fr; }
+  .stack-grid { grid-template-columns: 1fr; }
   .proof-facts { grid-template-columns: 1fr; }
   .statement { padding: 80px 0; }
   .close-bar { border-radius: 24px; }

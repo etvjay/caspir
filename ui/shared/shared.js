@@ -137,7 +137,7 @@ export function footer(opts) {
     '<div class="ft-brand">' +
     '<p class="ft-name">' +
     '<span class="ft-mark" aria-hidden="true">' +
-    '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor"/></svg>' +
+    '<img src="' + esc(base) + '/shared/brand/caspir-mark-light-64.png" alt="" width="28" height="28">' +
     "</span>" +
     name +
     "</p>" +
@@ -149,7 +149,9 @@ export function footer(opts) {
     '<nav class="ft-col" aria-label="Product"><h2 class="ft-h">Product</h2><ul>' +
     '<li><a href="#how">How it works</a></li>' +
     '<li><a href="#problem">The problem</a></li>' +
-    '<li><a href="#limits">Limits</a></li>' +
+    '<li><a href="' +
+    esc(base) +
+    '/docs/reference/limits.html">Limits</a></li>' +
     '<li><a href="#faq">FAQ</a></li>' +
     '<li><a href="' +
     esc(base) +

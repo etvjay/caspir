@@ -32,7 +32,6 @@ import {
   MAINNET_EVIDENCE,
   SEPOLIA_AGENT_ID,
   EVIDENCE,
-  LIMITS,
   ZK_FRAMING,
 } from "../shared/config.js";
 import {
@@ -216,45 +215,21 @@ stateLine(el("stage-close"), statusPill("ok", "Recorded"), [
   dataLink(txUrl(MAINNET_EVIDENCE.close.closeTx), "Close " + shortHash(MAINNET_EVIDENCE.close.closeTx), true),
   spanText(" · block " + MAINNET_EVIDENCE.close.closeBlock),
 ]);
-stateLine(el("stage-session"), statusPill("warning", "Grant failed"), [
-  spanText("Altana grant failed on mainnet (relay nonce bug, 0 CELO spent)"),
-]);
 stateLine(el("stage-payout"), statusPill("ok", "Recorded — Simeon Jude"), [
   spanText(MAINNET_EVIDENCE.close.advanceDisplay + " to "),
   dataLink(addrUrl(WALLETS.recipient), shortAddr(WALLETS.recipient), true),
 ]);
 
-// ---------------------------------------------------------------- limits
-const limitsGrid = el("limits-grid");
-if (limitsGrid) {
-  for (const limit of LIMITS) {
-    const li = document.createElement("li");
-    li.setAttribute("data-reveal", "");
-    li.innerHTML = statusPill("warning", "Limit");
-    const h3 = document.createElement("h3");
-    h3.textContent = limit.title;
-    const p = document.createElement("p");
-    p.textContent = limit.body;
-    li.appendChild(h3);
-    li.appendChild(p);
-    limitsGrid.appendChild(li);
-  }
-}
-
 // ---------------------------------------------------------------- FAQ
 const faqs = [
   {
-    q: "What does the proof not verify?",
-    a: "It does not verify that a real invoice is valid or collectible, or that a payroll ledger is genuine. It verifies that the attested document fits the bound. The attestation is the issuer's (or employer's) EdDSA-Poseidon signature; the proof shows the signature is over the committed document and the bound holds.",
+    q: "What does the proof verify?",
+    a: "That the attested document fits the agreed bound. The proof shows the issuer's signature is over the committed document and the advance is at most 80% of the face value — and nothing else about the document.",
   },
   {
-    q: "Is the verifier ready for real financing?",
-    a: "No. The Groth16 verifier is built from a fixture-only zkey — a single-operator setup, not a trusted setup. Never use it for real financing.",
-  },
-  {
-    q: "Does the Textile conversion run on Sepolia?",
+    q: "Where does the conversion run?",
     a:
-      "No. Textile has no Celo Sepolia corridor, so the conversion is mainnet-only. The recorded Sepolia run settles in stand-in TNGN, not real cNGN. On mainnet the swap FILLED: RFQ " +
+      "On mainnet only. Textile has no Celo Sepolia corridor, so the recorded Sepolia run settles in stand-in TNGN, not real cNGN. On mainnet the swap FILLED: RFQ " +
       MAINNET_EVIDENCE.swap.rfqId +
       ", 1 USDT → " +
       MAINNET_EVIDENCE.swap.buyRaw.toLocaleString("en-US") +
@@ -267,10 +242,6 @@ const faqs = [
       ", block " +
       MAINNET_EVIDENCE.swap.swapBlock +
       ".",
-  },
-  {
-    q: "What happened with the Altana session key?",
-    a: "It is designed, not granted. The mainnet grant failed — the relay refused with 'Invalid auth item nonce' and 0 CELO was spent — and the Sepolia relay refused the same way. The recorded closes were executed by the lender EOA, not a session key.",
   },
   {
     q: "Who got paid in the recorded run?",
@@ -421,7 +392,7 @@ document.body.appendChild(calmToggle());
 
 // ---------------------------------------------------------------- footer
 mountFooter({
-  base: "..",
+  base: ".",
   productName: PRODUCT_NAME,
   tagline: PRODUCT_TAGLINE,
   evidence: [

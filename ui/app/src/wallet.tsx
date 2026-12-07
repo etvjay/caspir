@@ -12,7 +12,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { WagmiProvider, createConfig, http } from "wagmi";
 import { celo, celoSepolia } from "wagmi/chains";
-import { CHAINS } from "../../shared/config.js";
+import { CHAINS, PRODUCT_NAME } from "../../shared/config.js";
 
 const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID as string | undefined;
 
@@ -20,7 +20,7 @@ const chains = [celoSepolia, celo] as const;
 
 export const wagmiConfig = projectId
   ? getDefaultConfig({
-      appName: "Caspir",
+      appName: PRODUCT_NAME,
       projectId,
       chains,
       ssr: false,
@@ -33,7 +33,7 @@ export const wagmiConfig = projectId
       chains,
       connectors: connectorsForWallets(
         [{ groupName: "Installed", wallets: [injectedWallet] }],
-        { appName: "Caspir", projectId: "injected-only" },
+        { appName: PRODUCT_NAME, projectId: "injected-only" },
       ),
       transports: {
         [celoSepolia.id]: http(CHAINS.sepolia.rpc),

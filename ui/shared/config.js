@@ -1,8 +1,8 @@
 // Shared facts for the product UI — ONE source per fact.
 //
 // The product name is a single constant: change PRODUCT_NAME and the
-// landing, app and docs all follow. It is a WORKING PLACEHOLDER —
-// Jason picks the name; nothing here renames the repo, the files, or
+// landing, app and docs all follow. The name is DECIDED (Caspir,
+// Jason 2026-12-07); nothing here renames the repo, the files, or
 // the ERC-8021 tag (celo_6da5a2dee2e2 derives from etvjay/scoped-celo).
 // No address, hash or figure in this file is typed from memory: every
 // value comes from the repo's evidence (see SOURCES below) and is
@@ -11,13 +11,10 @@
 // Pure data only: no DOM, no network, no secrets. Safe to import in
 // Node (docs build) and in the browser.
 
-export const PRODUCT_NAME = "Vouch"; // WORKING PLACEHOLDER, Jason's pick pending
+export const PRODUCT_NAME = "Caspir"; // DECIDED by Jason 2026-12-07. Single source of truth: change this one constant to rename everywhere.
+// Brand voice: Casper-the-ghost — the document is invisible like a ghost, only the proof appears. zk privacy: the proof is public, the document is never revealed.
 export const PRODUCT_TAGLINE = "Private documents. Public proof. Paid in local money.";
 export const PRODUCT_LEDE = "Prove the fact, not the file. Scope the key, not the wallet. Pay in the money people spend.";
-
-// Name candidates (Jason's pick pending — no rename until he picks).
-// The product is zk privacy, not just "private documents": the proof is
-// public, the document is never revealed. Shortlist, zk-factored:
 export const NAME_CANDIDATES = [
   { name: "zkVeil", why: "Says both halves in one word: zk proof, veiled document." },
   { name: "Veil", why: "The document stays veiled; only the proof is seen." },

@@ -112,6 +112,19 @@ forge create src/proof/Groth16Verifier.sol:Groth16Verifier \
 - `tests/sepolia-deploy.test.cjs` verifier test passes live with
   `SEPOLIA_VERIFIER_ADDRESS=0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486`.
 
+### Settlement using this verifier (task S1b)
+
+The Sepolia settlement that consumes this verifier is deployed (task
+S1b, 2026-12-07 ~05:42 WAT): `InvoiceCloseCelo`
+`0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C`, block 43333939, delegate
+bound to Sepolia agentId 1252. Full record in
+`src/contracts/DEPLOYMENT.md` ("Sepolia deployment — task S1b"). The
+settlement's USDT leg is real Sepolia USDT
+`0xd077A400968890Eacc75cdc901F0356c943e4fDb`; its cNGN leg is the
+"Sepolia Test Naira" / TNGN stand-in
+`0x3D9B49d4730eB8882c793d7750187B74eE26fb88` — Sepolia ONLY, NOT cNGN,
+NOT a real stablecoin. A Sepolia close settles in stand-in TNGN.
+
 ### Fixture-only zkey warning (Sepolia)
 
 Same warning as above applies on Sepolia: the verifier derives from a

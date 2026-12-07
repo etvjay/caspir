@@ -279,7 +279,9 @@ constructor, so there is no Sepolia `InvoiceCloseCelo` address, no create
 tx, and no `setDelegateSource` tx. No gas was spent on the settlement
 attempt: `forge script --broadcast` simulates first and refuses to
 broadcast a failing simulation (owner balance unchanged at
-0.973649049999979000 CELO across all three attempts below).
+0.973649049999979000 CELO across both `forge script` runs below — the
+dry run and the `--broadcast` run; the two `--private-keys` flag forms
+that failed to parse never reached simulation).
 
 ### Root cause (verified, not inferred)
 
@@ -382,6 +384,156 @@ One of these must be chosen before tasks S2/S5 can run on Sepolia:
 No Sepolia settlement address exists, so `SEPOLIA_SETTLEMENT_ADDRESS`
 is unset and the settlement test in `tests/sepolia-deploy.test.cjs`
 fails (1 fail) until one of the above lands.
+
+## Sepolia deployment — task S1b (2026-12-07 ~05:37–05:47 WAT) — DEPLOYED
+
+**Status: DEPLOYED.** The settlement retry under coordinator Ruling 19:
+real Sepolia USDT for the USDT leg, a clearly-labelled stand-in ERC-20
+("Sepolia Test Naira" / TNGN) for the cNGN leg, and USDT/CNGN env
+overrides in `Deployment.s.sol` (mainnet defaults preserved).
+`src/contracts/InvoiceCloseCelo.sol` was NOT changed — the settlement
+contract is byte-identical to the fork build (deployed code 3,659 bytes,
+same as the fork fix-round-1 deployment).
+
+**Deviation (Ruling 19), stated in full:** a Sepolia `close()` settles
+in stand-in TNGN, NOT real cNGN — there is no cNGN on Sepolia. Textile
+is NOT RUNNABLE on Sepolia (no Celo Sepolia corridor), so the
+Textile/Altana conversion step cannot run here either; the S5 Sepolia
+run can only test binding + payout mechanics with pre-funded stand-in
+TNGN. Nothing here is a real stablecoin, real financing, or a counted
+payout: the recipient is RECIPIENT-DEV (TEST/DEV only), the independent
+recipient is still TBD.
+
+### Stand-in token — "Sepolia Test Naira" (TNGN)
+
+| Field | Value |
+|---|---|
+| Contract | `SepoliaTestNaira` (`src/contracts/SepoliaTestNaira.sol`) — minimal self-contained ERC-20, owner-only mint |
+| Address | `0x3D9B49d4730eB8882c793d7750187B74eE26fb88` |
+| Create tx | `0x61fb8b68d0a0e0ca7fecb84cec994049aca9745d8fd93e49123cd97b285f60db` |
+| Create block | 43333908 |
+| Create status / gas | 1 (success) / 441,309 |
+| Mint tx | `0xa12ea7cac15142e51c9fafb5039410f45a4e8b2cd8c607d84ee7bdb5ce78314c` (100,000 TNGN to the lender, same block 43333908, status 1, gas 68,332) |
+| Network | Celo Sepolia, `https://celo-sepolia.drpc.org` |
+| Chain ID | 11142220 |
+| Deployer / owner | `0x32DBeA56742A41fBAE70252DCd46847720086c69` (owner) |
+| Effective gas price | 50.000000001 gwei (both txs) |
+| Cost | 0.02548205 Sepolia CELO total (create 0.02206545 + mint 0.0034166; owner 0.97364905 → 0.94816700 CELO) |
+| Deployed code | ~1,796 bytes (`eth_getCode` non-empty, verified) |
+| Deployed | 2026-12-07 ~05:37 WAT |
+
+Note: the stand-in address `0x3D9B49…` is the same address the S1
+simulation predicted for the settlement CREATE — coincidence, not a
+collision: it is the next CREATE address for the owner after the S1
+verifier deployment (the S1 settlement attempts reverted in simulation
+and consumed no nonce), and the token deployment consumed that nonce
+first.
+
+Command (from repo root; key read at run time from `wallets/owner.key`, never printed):
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+forge script src/contracts/DeploySepoliaTestNaira.s.sol:DeploySepoliaTestNaira \
+  --rpc-url https://celo-sepolia.drpc.org --broadcast \
+  --private-keys "$(cat wallets/owner.key)" \
+  --sender 0x32DBeA56742A41fBAE70252DCd46847720086c69
+```
+
+On-chain verification (cast, 2026-12-07 ~05:37 WAT):
+
+- `eth_getCode` at the address: non-empty.
+- `name()` → `"Sepolia Test Naira"`; `symbol()` → `"TNGN"`;
+  `decimals()` → `6`.
+- `totalSupply()` → `100,000,000,000` raw (100,000 TNGN).
+- `balanceOf(0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78)` (lender) →
+  `100,000,000,000` raw.
+- `owner()` → `0x32DBeA56742A41fBAE70252DCd46847720086c69`.
+
+### Settlement — `InvoiceCloseCelo` on Sepolia
+
+| Field | Value |
+|---|---|
+| Contract | `InvoiceCloseCelo` (`src/contracts/InvoiceCloseCelo.sol`, unchanged — byte-identical to the fork build) |
+| Address | `0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C` |
+| Create tx | `0xe6dc69217ec0b465dc76131f150ed9e69773ae4364749718eae9f53caa9498af` |
+| Create block | 43333939 |
+| Create status / gas | 1 (success) / 1,089,336 (exactly the fork figure) |
+| setDelegateSource tx | `0xc5b13fe5fe9c6db3462ad79df66897eb20094682daeaf52229a104d1cee7090e` (from governed lender `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78`, block 43333940, status 1, gas 72,644; `DelegateSourceSet` event emitted) |
+| Network | Celo Sepolia, `https://celo-sepolia.drpc.org` |
+| Chain ID | 11142220 |
+| Deployer | `0x32DBeA56742A41fBAE70252DCd46847720086c69` (owner) |
+| Effective gas price | 50.000000001 gwei (both txs) |
+| Cost | 0.05809900 Sepolia CELO total (create 0.05446680 + setDelegateSource 0.00363220; owner 0.94816700 → 0.89370020 CELO, lender 4.0 → 3.99636780 CELO) |
+| Deployed code | 3,659 bytes (`eth_getCode` non-empty, verified) |
+| Verifier | `0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486` (Sepolia verifier, task S1 — see `src/proof/DEPLOYMENT.md`) |
+| Delegate source | registry `0x8004A818BFB912233c491871b3d84c89A494BD9e`, agentId `1252` |
+| Deployed | 2026-12-07 ~05:42 WAT |
+
+Command (from repo root; keys read at run time, never printed):
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+VERIFIER=0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486 \
+GOVERNED=0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78 \
+PAYOUT=0xC933D26230F9D2124b315b037c71d7DC7271EFBF \
+LENDER_SIGNER=0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78 \
+DELEGATE_REGISTRY=0x8004A818BFB912233c491871b3d84c89A494BD9e \
+AGENT_ID=1252 \
+USDT=0xd077A400968890Eacc75cdc901F0356c943e4fDb \
+CNGN=0x3D9B49d4730eB8882c793d7750187B74eE26fb88 \
+forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
+  --rpc-url https://celo-sepolia.drpc.org --broadcast \
+  --private-keys "$(cat wallets/owner.key)" --private-keys "$(cat wallets/lender.key)" \
+  --sender 0x32DBeA56742A41fBAE70252DCd46847720086c69
+```
+
+### Config (as deployed on Sepolia)
+
+| Field | Value |
+|---|---|
+| governed (close caller) | `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` (lender) |
+| payout (recipient) | `0xC933D26230F9D2124b315b037c71d7DC7271EFBF` — RECIPIENT-DEV, TEST/DEV only, never an independent recipient |
+| lenderSigner | `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` (lender) |
+| verifier | `0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486` (Sepolia verifier, task S1) |
+| USDT | `0xd077A400968890Eacc75cdc901F0356c943e4fDb` — REAL Sepolia USDT (`name()` "Tether USD", `decimals()` 6; on-chain `symbol()` is `"USD₮"`, not `"USDT"` as the brief stated — cosmetic only, the address is the verified Sepolia USDT) |
+| cNGN (stand-in) | `0x3D9B49d4730eB8882c793d7750187B74eE26fb88` — "Sepolia Test Naira" / TNGN stand-in, Sepolia ONLY, NOT cNGN, NOT a real stablecoin |
+| issuerX / issuerY | fixture test-vector issuer (secret `Buffer.alloc(32, 12)`), as in `Deployment.s.sol` |
+| business | `7` (fixture) |
+| maxInput | `1_000_000_000` (1000 USDT, raw units) |
+
+The `usdt`/`cngn` config values are stored in the contract's private
+`config` struct (no public accessors exist); they were verified by
+reading storage slots 4 (`usdt`) and 5 (`cngn`) directly
+(`cast storage`), and are asserted the same way in
+`tests/sepolia-deploy.test.cjs`.
+
+### On-chain verification (cast, independent reads against drpc Sepolia)
+
+- `eth_getCode` at the settlement: non-empty, 3,659 bytes.
+- `currentDelegate()` → `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (the
+  Sepolia agent wallet).
+- `delegateRegistry()` → `0x8004A818BFB912233c491871b3d84c89A494BD9e`;
+  `delegateAgentId()` → `1252`.
+- `financed(20261207001)` / `usedQuote(20261207001)` → `false` (fresh state).
+- Config storage slots: governed / payout / lenderSigner / verifier /
+  usdt / cngn all match the table above.
+- `tests/sepolia-deploy.test.cjs` passes 4/4 live with
+  `SEPOLIA_VERIFIER_ADDRESS`, `SEPOLIA_SETTLEMENT_ADDRESS`, and
+  `SEPOLIA_TNGN_ADDRESS` set (see the S1b report).
+
+### Fixture-only zkey warning (Sepolia)
+
+The verifier was built from a fixture-only zkey (single-operator setup),
+not a trusted setup. Never use this deployment, or its verifier, for
+real financing. The Sepolia close settles in stand-in TNGN, NOT real
+cNGN; Textile is NOT RUNNABLE on Sepolia.
+
+### Task S1b spend
+
+Total 0.08358105 Sepolia CELO (stand-in token 0.02548205 + settlement
+0.05809900), well under the brief's ~0.5 CELO stop. No mainnet anything,
+no real funds. Balances after: owner 0.89370020, agent 0.95117807
+(unchanged), lender 3.99636780 Sepolia CELO.
 
 ## Deferred minors — Task 4.1 settlement contract (recorded 2026-12-07 01:45 WAT, final-branch review F-8)
 

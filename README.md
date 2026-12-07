@@ -58,8 +58,8 @@ The plan, in order:
 
 The start-here guide is this README plus `SUBMISSION.md` (the claims
 package) and `evidence/LEDGER.md` (every leg with the tx hash or test
-run that proves it). Both cover the fork and Sepolia legs; neither has
-been updated for the mainnet close yet — the mainnet record is in
+run that proves it). Both now cover the mainnet close as well as the
+fork and Sepolia legs; the mainnet record is in
 `verification/mainnet-close.json`, `verification/mainnet-swap.json`,
 and `verification/mainnet-verifier.json`. Commands that check this
 project, what each one proves, and what it skips are in "Verify it
@@ -380,8 +380,8 @@ https://etvjay.github.io/caspir/ (landing, `/app`, `/docs`).
 
 | What | Where | What it covers |
 | --- | --- | --- |
-| Submission package | `SUBMISSION.md` | The fork and Sepolia legs, claim by claim, with the evidence that proves each one. Not yet updated for the mainnet close |
-| Evidence ledger | `evidence/LEDGER.md` | Every leg with the tx hash or test run that proves it (fork and Sepolia) |
+| Submission package | `SUBMISSION.md` | The mainnet loop closed, claim by claim, with the evidence that proves each one; fork and Sepolia kept as labelled rehearsals |
+| Evidence ledger | `evidence/LEDGER.md` | Every leg with the tx hash or test run that proves it (mainnet, fork, Sepolia) |
 | Mainnet close record | `verification/mainnet-close.json` | Close tx, fund tx, settlement readback, balances, tag decode, quote digest, proof timing |
 | Mainnet swap record | `verification/mainnet-swap.json` | Firm quote, swap receipt, taker balances before and after |
 | Mainnet firm quote | `verification/mainnet-firm-quote.json` | Quote id, rate, fee, expiry |

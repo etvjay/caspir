@@ -14,6 +14,12 @@ nothing on mobile, and docs search from the docs home page navigates to
 a 404. Plus one axe failure on every surface, a CSP violation on every
 app route, and mobile horizontal overflow in the app. Details below.
 
+**Update 2026-12-07 ~09:00 WAT:** D1–D6 are all fixed and re-tested
+(see the two fix-loop sections below); the per-surface table and defect
+list above are the first-pass snapshot, now stale where a defect is
+marked FIXED. Only LOWs remain open, plus the unexecuted live paths
+listed at the end.
+
 ## Fix loop — D1–D3 (2026-12-07 ~07:00–07:03 WAT)
 
 All three HIGH defects are fixed, re-tested in headless Chromium
@@ -84,17 +90,140 @@ is in source and committed. The one remaining CSP console message per
 route is the D8 `frame-ancestors`-in-`<meta>` warning, not a
 violation; out of scope here.
 
+## Fix loop — D4–D6 (2026-12-07 ~07:30–09:00 WAT)
+
+All three MEDIUM defects are fixed, re-tested in headless Chromium
+(Playwright 159.0.8154.6, `python3 -m http.server 8130` serving
+`ui/`), and committed separately: D4 `01bd6ad`, D6 `b590c4e`,
+D5 `1a3a111` (full SHAs in the commit log; each commit contains only
+its own fix files plus its `fix-d*.json` and screenshot). D1–D3 were
+re-checked in the same run and are still green (31/31, 5/5, 0 CSP
+violations — no regressions). `check-tokens` still PASS (51 tokens).
+Budgets still hold: JS before scene 80,786 B gzip (budget 120 KB),
+first load ≈184,172 B gzip (budget 300 KB). No CDN and no inline
+script were added by any of the three fix commits (diffs grepped).
+Three new LOW contrast findings surfaced from the D5 axe runs (see
+"Still open"). Rig note: a VM restart mid-run wiped `/tmp/ui-verify`
+(the original rig); the rig was rebuilt at `~/workspace/ui-verify`
+(same Playwright/Chromium versions) and the interrupted D5 run was
+re-done as `recheck-d5b.mjs`; the app dist and docs were rebuilt
+before testing (`npm run build` in `ui/app`, `node ui/docs/build.mjs`;
+dist is gitignored, not committed). Re-check raw data:
+`recheck-d1.json` … `recheck-d4.json` in this directory (working-tree
+files, not committed), `~/workspace/ui-verify/recheck-d5-axe.json`
+and `recheck-d6.json`.
+
+### D4 — FIXED (commit `01bd6ad`)
+`ui/app/src/components/Shell.tsx` + `ui/app/src/index.css`: the
+appbar now wraps at small widths (mobile appbar height 69px → 101px,
+pill drops to a second row). Re-test: 100/100 checks PASS
+(`fix-d4.json` — 5 routes × desktop/mobile × scene on/off;
+`scrollWidth` == viewport on all 20; pill + Connect wallet visible
+everywhere; 0 CSP violations). Independent re-run of the same script:
+100/100 PASS (`recheck-d4.json`). Note, not a failure: the deals
+table still extends past the viewport internally (`TABLE.tbl` right
+edge 537px at 390px, in both `fix-d4.json` and the re-run) — but it
+sits inside a `.table-wrap` with `overflow-x: auto` (clientW 310,
+scrollW 372) and document `scrollWidth` stays 390, so it is a
+contained horizontal scroller, not a page overflow. Screenshot:
+`fix-d4-app-home-mobile.png`.
+
+### D5 — FIXED (commit `1a3a111`)
+`--ink3` light `#8A8A8A` → `#666666`, dark `#7C7C7C` → `#9A9A9A`,
+in all three token files (`ui/shared/tokens.css`,
+`ui/shared/styles.css`, `ui/app/src/tokens.css` — 2 lines each, token
+only, no usage edits). Re-test: landing 0 colour-contrast violations
+on all 8 checks (light+dark × desktop/mobile × scene on/off); docs
+light 0 on all 4; app `.g` now `rgb(102, 102, 102)` light /
+`rgb(154, 154, 154)` dark on all 12 checks, 0 D5 nodes; the rebuilt
+app dist CSS contains `#666666` and `#9A9A9A`. Independent
+confirmation: landing+docs axe re-run, 16 checks, 0 D5 nodes
+(`recheck-d5-axe.json`); app axe re-run with a mounted-H1 assertion,
+12 checks, 0 D5 nodes. The only remaining contrast nodes are the
+three new LOWs below. Caveat, recorded by the fix agent and
+confirmed here: its first app run used `/app/index.html` (the Vite
+source entry, which never mounts under a static server) and was
+discarded; the reported app numbers are from the corrected
+`/app/dist/index.html` run. Screenshot: `fix-d5-contrast.png`.
+
+### D6 — FIXED (commit `b590c4e`)
+`ui/landing/index.html` now renders the RECORDED pill and the
+`#hero-zk` headline statically; `ui/landing/landing.js` rewrites both
+with identical content, so the fills are layout no-ops. Re-test
+(`fix-d6.json`, 5 loads × 4 combos): mobile max 0.0204, desktop max
+0.0053, `?scene=0` max 0.0047/0.0053 — all ≤ 0.05. Independent
+re-run (3 loads × 4 combos): mobile `[0.0204, 0.0075, 0.0204]`,
+mobile `?scene=0` `[0.0047, 0.0047, 0.0177]`, desktop max 0.0053 in
+both variants — all PASS. Geometry matches `fix-d6.json` exactly:
+`.hero-proof` 62px mobile / 31px desktop, filled and with JS
+disabled; hero title top 201.73 / 194.59; pill markup identical.
+Two expectation notes, not failures: the agent id in the live panel
+is now 10324 (the mainnet registration landed after D6; `fix-d6.json`
+says 1252), and the recheck script's headline check initially pointed
+at the H1 instead of `#hero-zk` — `#hero-zk` is confirmed present
+with "Prove it without showing it.". Also: `fix-d6.json`'s four "no
+page errors" `pass: false` entries are mislabelled console-error
+checks (the D8 `frame-ancestors` warning + the RPC tunnel artifact);
+no `pageerror` was recorded in either run. Screenshot:
+`fix-d6-landing-mobile.png`.
+
+### D1–D3 re-checks (same run, no regressions)
+- **D1:** 31/31 PASS (`recheck-d1.json`) — toggle, `aria-expanded`,
+  focus walk, Escape, Calm water, desktop unchanged.
+- **D2:** 5/5 PASS (`recheck-d2.json`) — home + Enter lands on
+  the-loop, click, nested page, quickstart, heading anchor, no
+  `/content/content/`.
+- **D3:** 0 `securitypolicyviolation` events and 0 CSP console errors
+  on all 4 app routes × 1440×900 + 390×844 (`recheck-d3.json`);
+  pre-JS static title "Caspir — Prove it without showing it".
+  Home-desktop console errors were 9 this run vs 17 in `fix-d3.json`
+  (fewer RPC tunnel failures; the count varies run to run) — the only
+  non-RPC error remains the D8 `frame-ancestors` warning.
+
+### Budgets and tokens (this loop)
+- **JS before scene (gzip -9, PERF.md §2 file list):** 80,786 B
+  against the 120 KB budget — PASS (was 77,667 B in PERF.md; +3,119 B
+  is the mainnet refresh to `landing.js`/`config.js` and the D1
+  `motion.js` change, not the D4–D6 fixes). With `scene.js`: 86,700 B.
+- **First load (landing, scene on):** ≈184,172 B gzip (sum of gzip -9
+  of the files the browser requested, woff2 as-is) against the 300 KB
+  budget — PASS (was 180,696 B; same +3.5 KB growth). Raw transfer
+  over the ungzipped test server was 370,998 B.
+- **check-tokens:** PASS — "Tokens in sync with shared/styles.css:
+  51 tokens. No colour literals outside the token blocks in 23 files."
+
 ## Still open after this loop
 
-D4 (app 33px overflow at 390px), D5 (axe contrast, `--ink3`), D6
-(flaky mobile CLS) — unchanged, not attempted. The app DOM proof
-path (click → prove in a real browser) and a live end-to-end deal
-from the app are still unexecuted. Live Sepolia reads remain
-unmeasurable from this VM's headless Chromium (egress-proxy CONNECT
-failure — environment artifact, same as before); the Unverified
-fallback is what was verified. `ui/app/dist/assets/motion-*.js`
-contains a stale minified copy of motion.js (frozen build artifact);
-it is not a live caller of the shared module and was not touched.
+D4–D6 are fixed. Remaining, all LOW unless noted:
+- D7 (app + docs do not load Geist), D8 (`frame-ancestors` in a
+  `<meta>` CSP is ignored), D9 (proof strip full-bleed), D10 ("Contracts
+  reachable" copy contradicts its own status) — unchanged, not
+  attempted.
+- **New LOW — RainbowKit Connect button `.iekbcc9`:** white `#FFFFFF`
+  on `#0E76FD`, 4.17:1, needs 4.5:1, 15px bold, on every app route,
+  both themes, both viewports. Confirmed by my own axe run (12/12 app
+  checks). RainbowKit's own blue, not a Wrackline token — needs a
+  theme/override change, out of D5's scope.
+- **New LOW — Docs dark `.callout.note .callout-label`:** `--blue`
+  `#0052FF` on `#242425`, 2.69:1, needs 4.5:1, 11px, on every docs page
+  in dark theme (light passes). Confirmed by my own axe run (4/4
+  docs-dark checks).
+- **New LOW — App #/home dark `.pill.pending` ("0 of 6 done"):**
+  `#0052FF` on `#1D1D20`, 2.92:1, needs 4.5:1, 11.5px. Found in this
+  recheck, not in `fix-d5.json` (which reported app-dark total 1 node;
+  my run shows 2 on #/home dark). Persistent at t+4/12/25s in this
+  environment, where the live reads never resolve so the pill never
+  leaves pending — state-dependent. Present in light too, but axe does
+  not flag it there (lighter pill background).
+- Minor follow-ups from the D1–D3 loop, still open: after clicking an
+  in-page anchor link (#product / #how) focus stays on the now-hidden
+  link; `ui/app/dist/assets/motion-*.js` contains a stale minified
+  copy of motion.js (frozen build artifact, not a live caller).
+- The app DOM proof path (click → prove in a real browser) and a live
+  end-to-end deal from the app are still unexecuted. Live Sepolia reads
+  remain unmeasurable from this VM's headless Chromium (egress-proxy
+  CONNECT failure — environment artifact, same as before); the
+  Unverified fallback is what was verified.
 
 ## Per-surface results
 

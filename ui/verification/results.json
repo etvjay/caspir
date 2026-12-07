@@ -1,0 +1,1445 @@
+{
+  "pages": {
+    "landing-desktop": {
+      "url": "http://localhost:8130/landing/index.html",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/landing/index.html",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/shared/fonts.css",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/shared/styles.css",
+        "http://localhost:8130/landing/landing.css",
+        "http://localhost:8130/landing/landing.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-normal.woff2",
+        "http://localhost:8130/vendor/fonts/geist-mono-latin-wght-normal.woff2",
+        "http://localhost:8130/shared/config.js",
+        "http://localhost:8130/shared/shared.js",
+        "http://localhost:8130/shared/scene.js",
+        "http://localhost:8130/shared/live.js",
+        "http://localhost:8130/shared/motion.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-italic.woff2",
+        "http://localhost:8130/vendor/lenis/lenis.min.js",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/vendor/gsap/gsap.min.js",
+        "http://localhost:8130/vendor/gsap/ScrollTrigger.min.js"
+      ],
+      "cls": 0.03197160574202675,
+      "shifts": [
+        {
+          "value": 0.001111033950617284,
+          "time": 206,
+          "sources": [
+            "#text.",
+            "#text.",
+            "DIV.nav-links",
+            "DIV.nav-right",
+            "A.btn dark"
+          ]
+        },
+        {
+          "value": 0.030860571791409466,
+          "time": 327,
+          "sources": [
+            "DIV.hero-frame",
+            "H1.",
+            "P.hero-ctas",
+            "P.hero-sub",
+            "DIV.nav-links"
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 80,
+          "start": 98
+        },
+        {
+          "dur": 87,
+          "start": 218
+        },
+        {
+          "dur": 70,
+          "start": 1266
+        }
+      ],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": [
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist Mono 100 900 loaded",
+          "Geist Mono 100 900 unloaded",
+          "Geist Fallback normal loaded"
+        ]
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".live-leg:nth-child(1) > .live-leg-right > .live-leg-note",
+            ".live-leg:nth-child(2) > .live-leg-right > .live-leg-note",
+            ".live-leg:nth-child(3) > .live-leg-right > .live-leg-note"
+          ]
+        }
+      ],
+      "sceneInfo": {
+        "canvas": true,
+        "sceneRequested": true,
+        "livePanelText": "Live proof — Celo Sepolia\nUnverified\nProof\nUnverified\nRead failed — retrying\nQuote\nUnverified\nRead failed — retrying\nClose\nUnverified\nRead failed — retrying\nPayout\nUnverified\nRead failed — retrying\nRecorded Sepolia run — Celo Sepolia\nAdvance 1,463.46 TNGN\nClose 0x9b7511…8701 · block 43336158\nFunding 0x32da1a…fdce · block 43336157\n\nUnverified — Sepolia RPC did not answer · last read 06:48:09",
+        "livePanelVisible": true,
+        "receiptsVisible": false,
+        "receiptsCount": 3,
+        "heroStatus": "RECORDED",
+        "proofFacts": "",
+        "proofFactsCount": 0,
+        "heroCardHeight": 680,
+        "pins": 0,
+        "brandName": "Caspir",
+        "title": "Caspir — Private documents. Public proof. Paid in local money."
+      },
+      "transferBytes": 350233,
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/landing-desktop.png"
+    },
+    "landing-mobile": {
+      "url": "http://localhost:8130/landing/index.html",
+      "viewport": "390x844",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/landing/index.html",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/shared/fonts.css",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/shared/styles.css",
+        "http://localhost:8130/landing/landing.css",
+        "http://localhost:8130/landing/landing.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-normal.woff2",
+        "http://localhost:8130/vendor/fonts/geist-mono-latin-wght-normal.woff2",
+        "http://localhost:8130/shared/config.js",
+        "http://localhost:8130/shared/shared.js",
+        "http://localhost:8130/shared/scene.js",
+        "http://localhost:8130/shared/live.js",
+        "http://localhost:8130/shared/motion.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-italic.woff2",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/vendor/lenis/lenis.min.js",
+        "http://localhost:8130/vendor/gsap/gsap.min.js",
+        "http://localhost:8130/vendor/gsap/ScrollTrigger.min.js"
+      ],
+      "cls": 0.09167898214196239,
+      "shifts": [
+        {
+          "value": 0.0029683485580702623,
+          "time": 248,
+          "sources": [
+            "#text.",
+            "#text.",
+            "DIV.nav-right",
+            "A.btn dark",
+            "SPAN."
+          ]
+        },
+        {
+          "value": 0.0859285559709938,
+          "time": 296,
+          "sources": [
+            "H1.",
+            "P.hero-sub",
+            "DIV.hero-frame",
+            "P.hero-ctas",
+            "SPAN."
+          ]
+        },
+        {
+          "value": 0.0027820776128983215,
+          "time": 1306,
+          "sources": [
+            "DIV."
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 63,
+          "start": 153
+        },
+        {
+          "dur": 132,
+          "start": 1171
+        }
+      ],
+      "overflow": {
+        "scrollW": 390,
+        "innerW": 390,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": [
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist Mono 100 900 loaded",
+          "Geist Mono 100 900 unloaded",
+          "Geist Fallback normal loaded"
+        ]
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".live-leg:nth-child(1) > .live-leg-right > .live-leg-note",
+            ".live-leg:nth-child(2) > .live-leg-right > .live-leg-note",
+            ".live-leg:nth-child(3) > .live-leg-right > .live-leg-note"
+          ]
+        }
+      ],
+      "sceneInfo": {
+        "canvas": true,
+        "sceneRequested": true,
+        "livePanelText": "Live proof — Celo Sepolia\nUnverified\nProof\nUnverified\nRead failed — retrying\nQuote\nUnverified\nRead failed — retrying\nClose\nUnverified\nRead failed — retrying\nPayout\nUnverified\nRead failed — retrying\nRecorded Sepolia run — Celo Sepolia\nAdvance 1,463.46 TNGN\nClose 0x9b7511…8701 · block 43336158\nFunding 0x32da1a…fdce · block 43336157\n\nUnverified — Sepolia RPC did not answer · last read 06:48:17",
+        "livePanelVisible": true,
+        "receiptsVisible": false,
+        "receiptsCount": 3,
+        "heroStatus": "RECORDED",
+        "proofFacts": "",
+        "proofFactsCount": 0,
+        "heroCardHeight": 470,
+        "pins": 0,
+        "brandName": "Caspir",
+        "title": "Caspir — Private documents. Public proof. Paid in local money."
+      },
+      "transferBytes": 350233,
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/landing-mobile.png"
+    },
+    "landing-desktop-scene0": {
+      "url": "http://localhost:8130/landing/index.html?scene=0",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/landing/index.html?scene=0",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/shared/fonts.css",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/shared/styles.css",
+        "http://localhost:8130/landing/landing.css",
+        "http://localhost:8130/landing/landing.js",
+        "http://localhost:8130/shared/config.js",
+        "http://localhost:8130/shared/shared.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-normal.woff2",
+        "http://localhost:8130/vendor/fonts/geist-mono-latin-wght-normal.woff2",
+        "http://localhost:8130/shared/live.js",
+        "http://localhost:8130/shared/motion.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-italic.woff2",
+        "http://localhost:8130/vendor/lenis/lenis.min.js",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/vendor/gsap/gsap.min.js",
+        "http://localhost:8130/vendor/gsap/ScrollTrigger.min.js"
+      ],
+      "cls": 0.0012929767875514402,
+      "shifts": [
+        {
+          "value": 0.0012929767875514402,
+          "time": 131,
+          "sources": [
+            "#text.",
+            "#text.",
+            "#text.",
+            "DIV.nav-right",
+            "A.btn dark"
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 51,
+          "start": 171
+        }
+      ],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": [
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist Mono 100 900 loaded",
+          "Geist Mono 100 900 unloaded",
+          "Geist Fallback normal loaded"
+        ]
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "axe": [],
+      "sceneInfo": {
+        "canvas": false,
+        "sceneRequested": false,
+        "livePanelText": "Live proof — Celo SepoliaUnverifiedProofUnverifiedRead failed — retryingQuoteUnverifiedRead failed — retryingCloseUnverifiedRead failed — retryingPayoutUnverifiedRead failed — retryingRecorded Sepolia run — Celo SepoliaAdvance  1,463.46 TNGNClose  0x9b7511…8701  · block 43336158Funding  0x32da1a…fdce  · block 43336157Unverified — Sepolia RPC did not answer · last read 06:48:25",
+        "livePanelVisible": false,
+        "receiptsVisible": true,
+        "receiptsCount": 3,
+        "heroStatus": "RECORDED",
+        "proofFacts": "",
+        "proofFactsCount": 0,
+        "heroCardHeight": 680,
+        "pins": 0,
+        "brandName": "Caspir",
+        "title": "Caspir — Private documents. Public proof. Paid in local money."
+      },
+      "transferBytes": 332908,
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/landing-desktop-scene0.png"
+    },
+    "landing-desktop-fontdelay": {
+      "url": "http://localhost:8130/landing/index.html",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/landing/index.html",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/shared/fonts.css",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/shared/styles.css",
+        "http://localhost:8130/landing/landing.css",
+        "http://localhost:8130/landing/landing.js",
+        "http://localhost:8130/shared/config.js",
+        "http://localhost:8130/shared/shared.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-normal.woff2",
+        "http://localhost:8130/vendor/fonts/geist-mono-latin-wght-normal.woff2",
+        "http://localhost:8130/shared/scene.js",
+        "http://localhost:8130/shared/live.js",
+        "http://localhost:8130/shared/motion.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-italic.woff2",
+        "http://localhost:8130/vendor/lenis/lenis.min.js",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/vendor/gsap/gsap.min.js",
+        "http://localhost:8130/vendor/gsap/ScrollTrigger.min.js"
+      ],
+      "cls": 0.0012929767875514402,
+      "shifts": [
+        {
+          "value": 0.0012929767875514402,
+          "time": 1596,
+          "sources": [
+            "#text.",
+            "#text.",
+            "#text.",
+            "DIV.nav-right",
+            "A.btn dark"
+          ]
+        }
+      ],
+      "longtasks": [],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": [
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist Mono 100 900 loaded",
+          "Geist Mono 100 900 unloaded",
+          "Geist Fallback normal loaded"
+        ]
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".live-leg:nth-child(1) > .live-leg-right > .live-leg-note",
+            ".live-leg:nth-child(2) > .live-leg-right > .live-leg-note",
+            ".live-leg:nth-child(3) > .live-leg-right > .live-leg-note"
+          ]
+        }
+      ],
+      "sceneInfo": {
+        "canvas": true,
+        "sceneRequested": true,
+        "livePanelText": "Live proof — Celo Sepolia\nUnverified\nProof\nUnverified\nRead failed — retrying\nQuote\nUnverified\nRead failed — retrying\nClose\nUnverified\nRead failed — retrying\nPayout\nUnverified\nRead failed — retrying\nRecorded Sepolia run — Celo Sepolia\nAdvance 1,463.46 TNGN\nClose 0x9b7511…8701 · block 43336158\nFunding 0x32da1a…fdce · block 43336157\n\nUnverified — Sepolia RPC did not answer · last read 06:48:32",
+        "livePanelVisible": true,
+        "receiptsVisible": false,
+        "receiptsCount": 3,
+        "heroStatus": "RECORDED",
+        "proofFacts": "",
+        "proofFactsCount": 0,
+        "heroCardHeight": 680,
+        "pins": 0,
+        "brandName": "Caspir",
+        "title": "Caspir — Private documents. Public proof. Paid in local money."
+      },
+      "transferBytes": 350233,
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/landing-desktop-fontdelay.png"
+    },
+    "landing-mobile-scene0": {
+      "url": "http://localhost:8130/landing/index.html?scene=0",
+      "viewport": "390x844",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/landing/index.html?scene=0",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/shared/fonts.css",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/shared/styles.css",
+        "http://localhost:8130/landing/landing.css",
+        "http://localhost:8130/landing/landing.js",
+        "http://localhost:8130/shared/config.js",
+        "http://localhost:8130/shared/shared.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-normal.woff2",
+        "http://localhost:8130/vendor/fonts/geist-mono-latin-wght-normal.woff2",
+        "http://localhost:8130/shared/live.js",
+        "http://localhost:8130/shared/motion.js",
+        "http://localhost:8130/vendor/fonts/geist-latin-wght-italic.woff2",
+        "http://localhost:8130/vendor/lenis/lenis.min.js",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/vendor/gsap/gsap.min.js",
+        "http://localhost:8130/vendor/gsap/ScrollTrigger.min.js"
+      ],
+      "cls": 0.003333452839023244,
+      "shifts": [
+        {
+          "value": 0.003333452839023244,
+          "time": 125,
+          "sources": [
+            "#text.",
+            "#text.",
+            "DIV.nav-right",
+            "#text.",
+            "A.btn dark"
+          ]
+        }
+      ],
+      "longtasks": [],
+      "overflow": {
+        "scrollW": 390,
+        "innerW": 390,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": [
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist 100 900 loaded",
+          "Geist 100 900 unloaded",
+          "Geist Mono 100 900 loaded",
+          "Geist Mono 100 900 unloaded",
+          "Geist Fallback normal loaded"
+        ]
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "axe": [],
+      "sceneInfo": {
+        "canvas": false,
+        "sceneRequested": false,
+        "livePanelText": "Live proof — Celo SepoliaUnverifiedProofUnverifiedRead failed — retryingQuoteUnverifiedRead failed — retryingCloseUnverifiedRead failed — retryingPayoutUnverifiedRead failed — retryingRecorded Sepolia run — Celo SepoliaAdvance  1,463.46 TNGNClose  0x9b7511…8701  · block 43336158Funding  0x32da1a…fdce  · block 43336157Unverified — Sepolia RPC did not answer · last read 06:48:40",
+        "livePanelVisible": false,
+        "receiptsVisible": true,
+        "receiptsCount": 3,
+        "heroStatus": "RECORDED",
+        "proofFacts": "",
+        "proofFactsCount": 0,
+        "heroCardHeight": 470,
+        "pins": 0,
+        "brandName": "Caspir",
+        "title": "Caspir — Private documents. Public proof. Paid in local money."
+      },
+      "transferBytes": 332908,
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/landing-mobile-scene0.png"
+    },
+    "landing-keyboard-desktop": {
+      "walk": [
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "skip-link",
+          "text": "Skip to content",
+          "top": -48,
+          "underNav": false
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "nav-brand",
+          "text": "Caspir",
+          "top": 19,
+          "underNav": false
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "text": "Product",
+          "top": 13,
+          "underNav": false
+        }
+      ],
+      "backWalk": [
+        "A#",
+        "A#",
+        "A#",
+        "BODY#",
+        "BUTTON#"
+      ],
+      "faqBefore": {
+        "before": "false"
+      },
+      "faqAfter": {
+        "after": "true",
+        "answerVisible": true
+      },
+      "underNavCount": 0,
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": []
+    },
+    "landing-keyboard-mobile": {
+      "burger": {
+        "visible": true,
+        "expanded": "false"
+      },
+      "open": {
+        "expanded": "false",
+        "panelHidden": true,
+        "panelVisible": false
+      },
+      "afterEsc": {
+        "expanded": "false",
+        "panelHidden": true
+      },
+      "menuWalk": [
+        "A ../app/ \"Open the app\"",
+        "A ../docs/ \"Read the docs\"",
+        "A https://sepolia.celoscan.io/tx/0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701 \"0x9b7511…8701\"",
+        "A https://sepolia.celoscan.io/tx/0x32da1af9e93f81cd2452b19cd207582ec52fd5c5b3b2c0fff4a000bbfe93fdce \"0x32da1a…fdce\"",
+        "A https://sepolia.celoscan.io/address/0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486 \"0xe1b0A5…3486\"",
+        "A https://sepolia.celoscan.io/address/0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C \"0x3C870b…9b4C\"",
+        "A https://sepolia.celoscan.io/tx/0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701 \"0x9b7511…8701\"",
+        "A https://sepolia.celoscan.io/tx/0x32da1af9e93f81cd2452b19cd207582ec52fd5c5b3b2c0fff4a000bbfe93fdce \"0x32da1a…fdce\"",
+        "A https://sepolia.celoscan.io/address/0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486 \"Verifier 0xe1b0…3486\"",
+        "A https://sepolia.celoscan.io/tx/0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701 \"Close 0x9b7511b4…\"",
+        "A https://sepolia.celoscan.io/address/0xC933D26230F9D2124b315b037c71d7DC7271EFBF \"0xC933…EFBF\"",
+        "BUTTON faq-q-0 \"What does the proof not v\""
+      ],
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": []
+    },
+    "app-home-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/home",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [
+        "style-src-elem :: inline :: http://localhost:8130/app/dist/assets/index-CFjdT6bX.js:8"
+      ],
+      "requests": [
+        "http://localhost:8130/app/dist/index.html",
+        "http://localhost:8130/app/dist/boot.js",
+        "http://localhost:8130/app/dist/assets/index-CFjdT6bX.js",
+        "http://localhost:8130/app/dist/assets/index-Cv73WfVj.css",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://forno.celo.org/",
+        "https://forno.celo.org/",
+        "https://forno.celo.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/app/dist/assets/motion-CLApMAoZ.js",
+        "http://localhost:8130/app/dist/assets/injectedWallet-AWJSZPMG-Df9x-YJA.js",
+        "http://localhost:8130/app/dist/assets/assets-Q6ZU7ZJ5-P8HioiAD.js",
+        "http://localhost:8130/app/dist/assets/login-UP3DZBGS-Db_wM5oQ.js",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://forno.celo.org/",
+        "https://forno.celo.org/",
+        "https://forno.celo.org/",
+        "http://localhost:8130/app/dist/assets/ccip-CxpK-oNG.js"
+      ],
+      "cls": 0.000333515710398984,
+      "shifts": [
+        {
+          "value": 0.0002351711194701646,
+          "time": 492,
+          "sources": [
+            "BUTTON.icon-btn"
+          ]
+        },
+        {
+          "value": 0.00003278153030960648,
+          "time": 4804,
+          "sources": [
+            "SPAN."
+          ]
+        },
+        {
+          "value": 0.00003278153030960648,
+          "time": 5316,
+          "sources": [
+            "SPAN."
+          ]
+        },
+        {
+          "value": 0.00003278153030960648,
+          "time": 5353,
+          "sources": [
+            "SPAN."
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 114,
+          "start": 123
+        },
+        {
+          "dur": 63,
+          "start": 384
+        }
+      ],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org https://forno.celo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "Caspir — Prove it without showing it",
+        "bodyText": "◌\nCaspir\nPrivate documents. Public proof. Paid in local money.\nDEALS\nHome\nNew deal\nDeals\nVerify\nHelp\nDocs live at ../docs/ · landing at ../landing/\nSepolia live · mainnet writes disabled\n☰\nMAINNET WRITES DISABLED\n☾\nConnect wallet\nHome\nCaspir: Private documents. Public proof. Paid in local money.\n\nProve the fact, not the file. Scope the key, not the wallet. Pay in the money people spend.\n\nSEPOLIA LIVE\nGet set up\n0 OF 6 DONE\n\nEach step ticks itself when the chain shows it. Nothing here is a claim — it is a read.\n\n·\nWallet connected\nConnect a wallet from the top bar. The site never holds a key.\nWAITING\n·\nOn Celo Sepolia\nThe app works on Celo Sepolia (chain 11142220).\nWAITING\n·\nSepolia CELO for gas\nWaiting for the balance read.\nWAITING\n!\nContracts reachable\nVerifier 0xe1b0A5…3486 and settlemen",
+        "hasConnect": true,
+        "mainnetPill": true,
+        "rootChildren": 1,
+        "h1": "Home\nCaspir: Private documents. Public proof. Paid in local money."
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/app-home-desktop.png"
+    },
+    "app-deals-new-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/deals/new",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [
+        "style-src-elem :: inline :: http://localhost:8130/app/dist/assets/index-CFjdT6bX.js:8"
+      ],
+      "requests": [
+        "http://localhost:8130/app/dist/index.html",
+        "http://localhost:8130/app/dist/boot.js",
+        "http://localhost:8130/app/dist/assets/index-CFjdT6bX.js",
+        "http://localhost:8130/app/dist/assets/index-Cv73WfVj.css",
+        "http://localhost:8130/app/dist/assets/motion-CLApMAoZ.js",
+        "http://localhost:8130/app/dist/assets/injectedWallet-AWJSZPMG-Df9x-YJA.js",
+        "http://localhost:8130/app/dist/assets/assets-Q6ZU7ZJ5-P8HioiAD.js",
+        "http://localhost:8130/app/dist/assets/login-UP3DZBGS-Db_wM5oQ.js"
+      ],
+      "cls": 0.0002351711194701646,
+      "shifts": [
+        {
+          "value": 0.0002351711194701646,
+          "time": 300,
+          "sources": [
+            "BUTTON.icon-btn"
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 101,
+          "start": 117
+        }
+      ],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org https://forno.celo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "Caspir — Prove it without showing it",
+        "bodyText": "◌\nCaspir\nPrivate documents. Public proof. Paid in local money.\nDEALS\nHome\nNew deal\nDeals\nVerify\nHelp\nDocs live at ../docs/ · landing at ../landing/\nSepolia live · mainnet writes disabled\n☰\nMAINNET WRITES DISABLED\n☾\nConnect wallet\nNew deal\nProve it without showing it.\n\nA scoped close on Celo Sepolia. The document stays a ghost — invisible. Only the proof appears.\n\nZERO-KNOWLEDGE PRIVACY\n\nThe Groth16 proof reveals one fact — the advance is at most 80% of the face — and nothing else about the document. The proof is public; the document is never revealed.\n\nThe document never leaves the business. Only the proof leaves the device.\n\nWhat leaves this device: the Groth16 proof and its 9 public signals. What never leaves: the invoice document, the issuer's secret, and every number except the fact it",
+        "hasConnect": true,
+        "mainnetPill": true,
+        "rootChildren": 1,
+        "h1": "New deal\nProve it without showing it."
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/app-deals-new-desktop.png"
+    },
+    "app-verify-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/verify",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [
+        "style-src-elem :: inline :: http://localhost:8130/app/dist/assets/index-CFjdT6bX.js:8"
+      ],
+      "requests": [
+        "http://localhost:8130/app/dist/index.html",
+        "http://localhost:8130/app/dist/boot.js",
+        "http://localhost:8130/app/dist/assets/index-CFjdT6bX.js",
+        "http://localhost:8130/app/dist/assets/index-Cv73WfVj.css",
+        "http://localhost:8130/app/dist/assets/motion-CLApMAoZ.js",
+        "http://localhost:8130/app/dist/assets/injectedWallet-AWJSZPMG-Df9x-YJA.js",
+        "http://localhost:8130/app/dist/assets/assets-Q6ZU7ZJ5-P8HioiAD.js",
+        "http://localhost:8130/app/dist/assets/login-UP3DZBGS-Db_wM5oQ.js"
+      ],
+      "cls": 0.0002351711194701646,
+      "shifts": [
+        {
+          "value": 0.0002351711194701646,
+          "time": 253,
+          "sources": [
+            "BUTTON.icon-btn"
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 83,
+          "start": 119
+        }
+      ],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org https://forno.celo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "Caspir — Prove it without showing it",
+        "bodyText": "◌\nCaspir\nPrivate documents. Public proof. Paid in local money.\nDEALS\nHome\nNew deal\nDeals\nVerify\nHelp\nDocs live at ../docs/ · landing at ../landing/\nSepolia live · mainnet writes disabled\n☰\nMAINNET WRITES DISABLED\n☾\nConnect wallet\nVerify\nCheck a deal against the chain\n\nPaste a tag, a quote nonce, or a transaction hash. The page re-reads Celo Sepolia and shows what the chain says — financed, used, balances, current delegate. A value that cannot be read shows Unverified, never OK.\n\nTag, nonce, or transaction hash\nA tag is the decimal number the proof outputs. A nonce is the quote's number. A transaction hash starts 0x and is 66 characters.\nVerify\nUse the recorded run's tag\nUse the recorded close tx",
+        "hasConnect": true,
+        "mainnetPill": true,
+        "rootChildren": 1,
+        "h1": "Verify\nCheck a deal against the chain"
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/app-verify-desktop.png"
+    },
+    "app-help-desktop": {
+      "url": "http://localhost:8130/app/dist/index.html#/help",
+      "viewport": "1440x900",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [
+        "style-src-elem :: inline :: http://localhost:8130/app/dist/assets/index-CFjdT6bX.js:8"
+      ],
+      "requests": [
+        "http://localhost:8130/app/dist/index.html",
+        "http://localhost:8130/app/dist/boot.js",
+        "http://localhost:8130/app/dist/assets/index-CFjdT6bX.js",
+        "http://localhost:8130/app/dist/assets/index-Cv73WfVj.css",
+        "http://localhost:8130/app/dist/assets/motion-CLApMAoZ.js",
+        "http://localhost:8130/app/dist/assets/injectedWallet-AWJSZPMG-Df9x-YJA.js",
+        "http://localhost:8130/app/dist/assets/assets-Q6ZU7ZJ5-P8HioiAD.js",
+        "http://localhost:8130/app/dist/assets/login-UP3DZBGS-Db_wM5oQ.js"
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [
+        {
+          "dur": 113,
+          "start": 131
+        },
+        {
+          "dur": 56,
+          "start": 335
+        }
+      ],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org https://forno.celo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "Caspir — Prove it without showing it",
+        "bodyText": "◌\nCaspir\nPrivate documents. Public proof. Paid in local money.\nDEALS\nHome\nNew deal\nDeals\nVerify\nHelp\nDocs live at ../docs/ · landing at ../landing/\nSepolia live · mainnet writes disabled\n☰\nMAINNET WRITES DISABLED\n☾\nConnect wallet\nHelp\nPlain words\n\nCaspir in one line: Prove it without showing it. The Groth16 proof reveals one fact — the advance is at most 80% of the face — and nothing else about the document. The proof is public; the document is never revealed.\n\nSEPOLIA LIVE\nHow a deal works\nProve it without showing it. You type the invoice's numbers — never the document. Your browser builds the proof and checks it here. Only the proof leaves the device.\nThe lender signs a quote. How much goes in, how much is paid, who is paid, when it expires. The proof is bound to that exact quote.\nThe ag",
+        "hasConnect": true,
+        "mainnetPill": true,
+        "rootChildren": 1,
+        "h1": "Help\nPlain words"
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/app-help-desktop.png"
+    },
+    "app-home-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/home",
+      "viewport": "390x844",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://forno.celo.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "https://celo-sepolia.drpc.org/ :: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ],
+      "cspViolations": [
+        "style-src-elem :: inline :: http://localhost:8130/app/dist/assets/index-CFjdT6bX.js:8"
+      ],
+      "requests": [
+        "http://localhost:8130/app/dist/index.html",
+        "http://localhost:8130/app/dist/boot.js",
+        "http://localhost:8130/app/dist/assets/index-CFjdT6bX.js",
+        "http://localhost:8130/app/dist/assets/index-Cv73WfVj.css",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://forno.celo.org/",
+        "https://forno.celo.org/",
+        "https://forno.celo.org/",
+        "https://celo-sepolia.drpc.org/",
+        "http://localhost:8130/app/dist/assets/motion-CLApMAoZ.js",
+        "http://localhost:8130/app/dist/assets/injectedWallet-AWJSZPMG-Df9x-YJA.js",
+        "http://localhost:8130/app/dist/assets/assets-Q6ZU7ZJ5-P8HioiAD.js",
+        "http://localhost:8130/app/dist/assets/login-UP3DZBGS-Db_wM5oQ.js",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://forno.celo.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://forno.celo.org/",
+        "https://celo-sepolia.drpc.org/",
+        "https://forno.celo.org/",
+        "http://localhost:8130/app/dist/assets/ccip-CxpK-oNG.js"
+      ],
+      "cls": 0.0021148188193852915,
+      "shifts": [
+        {
+          "value": 0.0013775058331915104,
+          "time": 319,
+          "sources": [
+            "SPAN.pill warning",
+            "BUTTON.icon-btn"
+          ]
+        },
+        {
+          "value": 0.0007373129861937813,
+          "time": 4184,
+          "sources": [
+            "DIV.check  ",
+            "SPAN."
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 83,
+          "start": 122
+        }
+      ],
+      "overflow": {
+        "scrollW": 423,
+        "innerW": 390,
+        "overflowX": true,
+        "overflowEls": [
+          "DIV.iekbcc0 right=423",
+          "BUTTON.iekbcc0 right=423"
+        ]
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org https://forno.celo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "Caspir — Prove it without showing it",
+        "bodyText": "◌\nCaspir\nPrivate documents. Public proof. Paid in local money.\nDEALS\nHome\nNew deal\nDeals\nVerify\nHelp\nDocs live at ../docs/ · landing at ../landing/\nSepolia live · mainnet writes disabled\n☰\nMAINNET WRITES DISABLED\n☾\nConnect wallet\nHome\nCaspir: Private documents. Public proof. Paid in local money.\n\nProve the fact, not the file. Scope the key, not the wallet. Pay in the money people spend.\n\nSEPOLIA LIVE\nGet set up\n0 OF 6 DONE\n\nEach step ticks itself when the chain shows it. Nothing here is a claim — it is a read.\n\n·\nWallet connected\nConnect a wallet from the top bar. The site never holds a key.\nWAITING\n·\nOn Celo Sepolia\nThe app works on Celo Sepolia (chain 11142220).\nWAITING\n·\nSepolia CELO for gas\nWaiting for the balance read.\nWAITING\n!\nContracts reachable\nVerifier 0xe1b0A5…3486 and settlemen",
+        "hasConnect": true,
+        "mainnetPill": true,
+        "rootChildren": 1,
+        "h1": "Home\nCaspir: Private documents. Public proof. Paid in local money."
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/app-home-mobile.png"
+    },
+    "app-deals-new-mobile": {
+      "url": "http://localhost:8130/app/dist/index.html#/deals/new",
+      "viewport": "390x844",
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [
+        "style-src-elem :: inline :: http://localhost:8130/app/dist/assets/index-CFjdT6bX.js:8"
+      ],
+      "requests": [
+        "http://localhost:8130/app/dist/index.html",
+        "http://localhost:8130/app/dist/boot.js",
+        "http://localhost:8130/app/dist/assets/index-CFjdT6bX.js",
+        "http://localhost:8130/app/dist/assets/index-Cv73WfVj.css",
+        "http://localhost:8130/app/dist/assets/motion-CLApMAoZ.js",
+        "http://localhost:8130/app/dist/assets/injectedWallet-AWJSZPMG-Df9x-YJA.js",
+        "http://localhost:8130/app/dist/assets/assets-Q6ZU7ZJ5-P8HioiAD.js",
+        "http://localhost:8130/app/dist/assets/login-UP3DZBGS-Db_wM5oQ.js"
+      ],
+      "cls": 0.0013775058331915104,
+      "shifts": [
+        {
+          "value": 0.0013775058331915104,
+          "time": 257,
+          "sources": [
+            "SPAN.pill warning",
+            "BUTTON.icon-btn"
+          ]
+        }
+      ],
+      "longtasks": [
+        {
+          "dur": 85,
+          "start": 103
+        }
+      ],
+      "overflow": {
+        "scrollW": 423,
+        "innerW": 390,
+        "overflowX": true,
+        "overflowEls": [
+          "DIV.iekbcc0 right=423",
+          "BUTTON.iekbcc0 right=423"
+        ]
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org https://forno.celo.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "Caspir — Prove it without showing it",
+        "bodyText": "◌\nCaspir\nPrivate documents. Public proof. Paid in local money.\nDEALS\nHome\nNew deal\nDeals\nVerify\nHelp\nDocs live at ../docs/ · landing at ../landing/\nSepolia live · mainnet writes disabled\n☰\nMAINNET WRITES DISABLED\n☾\nConnect wallet\nNew deal\nProve it without showing it.\n\nA scoped close on Celo Sepolia. The document stays a ghost — invisible. Only the proof appears.\n\nZERO-KNOWLEDGE PRIVACY\n\nThe Groth16 proof reveals one fact — the advance is at most 80% of the face — and nothing else about the document. The proof is public; the document is never revealed.\n\nThe document never leaves the business. Only the proof leaves the device.\n\nWhat leaves this device: the Groth16 proof and its 9 public signals. What never leaves: the invoice document, the issuer's secret, and every number except the fact it",
+        "hasConnect": true,
+        "mainnetPill": true,
+        "rootChildren": 1,
+        "h1": "New deal\nProve it without showing it."
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/app-deals-new-mobile.png"
+    },
+    "app-keyboard": {
+      "walk": [
+        "INPUT#f-amount name= \"1\"",
+        "INPUT#f-face name= \"1829328137\"",
+        "INPUT#f-advance name= \"1463462509\"",
+        "INPUT#f-business name= \"7\"",
+        "INPUT#f-invoice name= \"1477765770\"",
+        "INPUT#f-recipient name= \"0xC933D26230F9D2124b315b037c71\"",
+        "BUTTON# name= \"Generate the proof in this bro\""
+      ],
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+      ],
+      "pageErrors": []
+    },
+    "docs-index-desktop": {
+      "url": "http://localhost:8130/docs/content/index.html",
+      "viewport": "1440x900",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/docs/content/index.html",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/docs/docs.css",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/docs/docs.js"
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "axe": [],
+      "info": {
+        "title": "What Caspir is — Caspir docs",
+        "h1": "Docs\nWhat Caspir is",
+        "sidebarLinks": 20,
+        "prevNext": [
+          "NEXT\nQuickstart",
+          "Where to go next",
+          "Where to go next"
+        ],
+        "searchBtn": true,
+        "bodySnippet": "Skip to content\nC\nCaspir\nDocs\nQuickstart\nThe loop\nEvidence\nFAQ\nSearch\n/\nOpen the app\nSTART HERE\nWhat Caspir is\nQuickstart\nGUIDE\nThe loop\nProofs and quotes\nVerify a run\nREFERENCE\nEvidence\nLimits\nFAQ\nDocs / Start here\nDocs\nWhat Caspir is\n\nA business hands a job to an agent without handing over the doc"
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/docs-index-desktop.png"
+    },
+    "docs-the-loop-desktop": {
+      "url": "http://localhost:8130/docs/content/guide/the-loop.html",
+      "viewport": "1440x900",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/docs/content/guide/the-loop.html",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/docs/docs.css",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/docs/docs.js"
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "overflow": {
+        "scrollW": 1440,
+        "innerW": 1440,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "axe": [],
+      "info": {
+        "title": "The loop — Caspir docs",
+        "h1": "Guide\nThe loop",
+        "sidebarLinks": 21,
+        "prevNext": [
+          "PREVIOUS\nQuickstart",
+          "NEXT\nProofs and quotes"
+        ],
+        "searchBtn": true,
+        "bodySnippet": "Skip to content\nC\nCaspir\nDocs\nQuickstart\nThe loop\nEvidence\nFAQ\nSearch\n/\nOpen the app\nSTART HERE\nWhat Caspir is\nQuickstart\nGUIDE\nThe loop\nProofs and quotes\nVerify a run\nREFERENCE\nEvidence\nLimits\nFAQ\nDocs / Guide\nGuide\nThe loop\n\nSeven steps from a private document to a paid advance — and the eight che"
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/docs-the-loop-desktop.png"
+    },
+    "docs-index-mobile": {
+      "url": "http://localhost:8130/docs/content/index.html",
+      "viewport": "390x844",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "cspViolations": [],
+      "requests": [
+        "http://localhost:8130/docs/content/index.html",
+        "http://localhost:8130/shared/tokens.css",
+        "http://localhost:8130/docs/docs.css",
+        "http://localhost:8130/shared/boot.js",
+        "http://localhost:8130/docs/docs.js"
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "overflow": {
+        "scrollW": 390,
+        "innerW": 390,
+        "overflowX": false,
+        "overflowEls": []
+      },
+      "fonts": {
+        "geist": true,
+        "geistMono": true,
+        "bodyFont": "Geist, \"Geist Fallback\", Inter, system-ui, sans-serif",
+        "loaded": []
+      },
+      "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            ".g"
+          ]
+        }
+      ],
+      "info": {
+        "title": "What Caspir is — Caspir docs",
+        "h1": "Docs\nWhat Caspir is",
+        "sidebarLinks": 20,
+        "prevNext": [
+          "NEXT\nQuickstart",
+          "Where to go next"
+        ],
+        "searchBtn": true,
+        "bodySnippet": "Skip to content\nC\nCaspir\nOpen the app\nDocs menu\nDocs / Start here\nDocs\nWhat Caspir is\n\nA business hands a job to an agent without handing over the document or more authority than the job needs. The agent proves one fact about the private document, acts under a key scoped to exactly one action, and t"
+      },
+      "screenshot": "/home/hatch/workspace/scoped-celo/ui/verification/docs-index-mobile.png"
+    },
+    "docs-search": {
+      "dialog": {
+        "dialogFound": true,
+        "dialogVisible": true,
+        "inputFound": true,
+        "activeIsInput": true
+      },
+      "searchRes": {
+        "dialogText": "SEARCH THE DOCS\nThe loop\nGuide · The loop\n…int must equal the fingerprint the proof carries. Otherwise WrongQuoteHash . 8. The proof verifies, and the money is there. The issuer, busi…\nProofs and quotes\nGuide · Proofs and quotes\n…produces a different fingerprint and the close reverts with WrongQuoteHash . EIP-712 quote and accept EIP-712 is the standard way for a wall…\n\n2 results\n\n↑↓ to move · Enter to open · Esc to close",
+        "resultLinks": []
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    "docs-nav": {
+      "nav": {
+        "sidebarCount": 21,
+        "sidebarSample": [
+          {
+            "text": "C\nCaspir\nDocs",
+            "href": "../index.html"
+          },
+          {
+            "text": "Quickstart",
+            "href": "../get-started/quickstart.html"
+          },
+          {
+            "text": "The loop",
+            "href": "./the-loop.html"
+          },
+          {
+            "text": "Evidence",
+            "href": "../reference/evidence.html"
+          },
+          {
+            "text": "FAQ",
+            "href": "../reference/faq.html"
+          },
+          {
+            "text": "Open the app",
+            "href": "../../../../ui/app/index.html#/home"
+          },
+          {
+            "text": "What Caspir is",
+            "href": "../index.html"
+          },
+          {
+            "text": "Quickstart",
+            "href": "../get-started/quickstart.html"
+          },
+          {
+            "text": "The loop",
+            "href": "./the-loop.html"
+          },
+          {
+            "text": "Proofs and quotes",
+            "href": "./proofs-and-quotes.html"
+          }
+        ],
+        "prevNext": []
+      },
+      "nextNav": null,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "notes": []
+}

@@ -158,7 +158,12 @@ BLOCKED / UNVERIFIED:
 Two runs, one trace — correction: the Task 5.1 evidence exists in TWO
 on-chain runs of the same trace (the suite self-deploys on every run).
 `evidence/replacement.md` records the LATEST run (blocks 84700674–84700679,
-cited above). `src/contracts/DEPLOYMENT.md` records the EARLIER run
+cited above). That latest run is a REGENERATED run of the same trace, NOT
+the run recorded at the reviewed Task 5.1 commit `87eb896` — that one is the
+EARLIER run below (replacement close `0x6b920f8d…`, block 84,700,665). The
+ledger cites the latest run as the recorded trace; the label "Task 5.1
+recorded run" must not be read as the run from commit `87eb896` (review I-1,
+2026-12-07 01:40 WAT). `src/contracts/DEPLOYMENT.md` records the EARLIER run
 (settlement `0xbee6ffc1e8627f51ccdf0b4399a1e1abc5165f15`; denials
 `0x98ce8cd5863ee19d1dbc7db51daa57fa16a5c8e6c4078c859e8e66fa2d3a8db3`,
 `0xe190912f738e1a0644cc686a6976a4c8807fca46440e04d5c52c86cc455f6b91`,

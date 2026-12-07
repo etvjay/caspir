@@ -17,7 +17,8 @@ this repo is CLI/scripts + contracts/verifier + tests only. What runs
 here runs on a local Anvil fork of Celo mainnet; nothing has run on
 mainnet, and the evidence ledger is `evidence/LEDGER.md`. **Replay:**
 re-run the recorded fork run with `npm test` (see "Verify it yourself");
-every tx hash below is an Anvil-fork tx.
+every tx hash below is an Anvil-fork tx except the two Sepolia ERC-8004
+txs in the leg table (agentId `1252`).
 
 **Status: labelled partial port, fork-only. Nothing here is a mainnet
 claim, nothing has been filed, and no end-to-end loop is claimed.**
@@ -39,9 +40,10 @@ fork. The plan, in order, all of it planned and none of it built
    quote + swap, tagged payout to a named, consented, independent
    recipient. Blocked on Jason-only funding and recipient (see
    "Funding the funded run").
-3. **Sepolia legs + mainnet ERC-8004 registration.** Sepolia is
-   BLOCKED (unfunded); the fork agentId 10310 is not a mainnet
-   registration.
+3. **Sepolia legs + mainnet ERC-8004 registration.** Sepolia ERC-8004
+   registration LANDED 2026-12-07 (agentId `1252`, see the leg table);
+   mainnet registration still not done — the fork agentId 10310 is not
+   a mainnet registration.
 4. **A real name.** This project will NOT be called Scoped; no new
    name has been picked. Renaming re-derives the ERC-8021 tag (see
    "A note on names and history").
@@ -145,7 +147,7 @@ the build (funds, a Jason-only step, or a missing market). **STARTED**
 | Leg | Status | Evidence |
 | --- | --- | --- |
 | Groth16 verifier (80% proof) | LANDED (fork) | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf`, create tx `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` (block 84700586); `tests/proof.test.cjs` (3/3); `src/proof/DEPLOYMENT.md` |
-| ERC-8004 identity | LANDED (fork) | agentId `10310`, register tx `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4` (block 84700584); `tests/identity.test.cjs`; `src/identity/REGISTRATION.md` |
+| ERC-8004 identity | LANDED (fork + Sepolia) | Fork: agentId `10310`, register tx `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4` (block 84700584) — STALE, Anvil PID 1817 dead 2026-12-07 ~05:05 WAT (Ruling 15). Sepolia: agentId `1252`, register tx `0xef06faff0c3b9d4669ac58d6889685159ad6ab08263ac9314859a49aebeb0db4` (block 43332109), setAgentURI tx `0xa7cfc30f6eb16f02c5a8d6f84035e22b58772bb703568b4cbc50a117b642885b` (block 43332111), total 0.04882 CELO; `tests/identity.test.cjs` (Sepolia 2/2); `src/identity/REGISTRATION.md`, `verification/sepolia-registration.md` |
 | Self Agent ID | STARTED (scan Jason-only) | Session `2f240d101fa4faf5465fa9495ab55172`, stage `handoff_opened`, expires 2026-12-07T23:24:08Z; passport scan DO-NOT-SCAN-YET (Ruling 14); `src/identity/REGISTRATION.md` |
 | Altana session | DESIGNED-ONLY (live grant BLOCKED) | Relay refused: `insufficient_funds`, needs ~22.76 CELO, has 0 — no tx sent; design tested `tests/authority.test.cjs` (8/8); `src/authority/SESSION.md` |
 | Textile payout (USDT→cNGN) | PARTIAL | Live RFQ preview 100 USDT → 146,355.108009 cNGN (read-only, no tx); fork close-side settlement tx `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364` (block 84700592); firm quote BLOCKED; `tests/payout.test.cjs` (11/11); `src/payout/PAYOUT.md` |
@@ -354,8 +356,10 @@ not exist; deployment records live in `src/proof/DEPLOYMENT.md`,
   Anvil-fork tx. All wallets are unfunded on mainnet.
 - **No trusted setup.** The verifier is built from a fixture-only
   zkey (single-operator setup). Never use it for real financing.
-- **No Sepolia leg.** Sepolia is BLOCKED (unfunded; the faucet
-  agent-key flow needs a mainnet registration).
+- **No Sepolia leg except identity.** Sepolia ERC-8004 registration
+  landed 2026-12-07 (agentId `1252`); every other Sepolia leg is
+  unbuilt, and the faucet agent-key flow is still BLOCKED (needs a
+  mainnet registration).
 - **No credited attribution.** The tag is PROVISIONAL until the
   Loops-assigned code is in the suffix and the entry repo exists.
 - **No Self proof-of-human.** The session is started; the passport

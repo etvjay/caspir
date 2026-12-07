@@ -37,12 +37,17 @@ and must not be used.
 | Registry | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` (Celo mainnet deployment, chain 42220) — `src/identity/REGISTRATION.md` |
 
 BLOCKED / UNVERIFIED:
-- **Sepolia BLOCKED** (Ruling 12): agent key holds 0 CELO on Celo Sepolia
-  (checked via Forno 2026-12-07 ~00:21 WAT); no Sepolia tx attempted. The
-  faucet agent-key flow needs a MAINNET registration with our wallet set;
-  our fork registration is not on real mainnet. Never sign for agentId 2
-  (its challenge returns a different wallet,
-  `0x1be93C700dDC596D701E8F2106B8F9166C625Adb`).
+- **Sepolia identity LANDED 2026-12-07 ~05:05 WAT** (was BLOCKED, Ruling
+  12): agent key funded with 1 Sepolia CELO (transfer `0x503c36cb…`),
+  registered as agentId `1252` on registry
+  `0x8004A818BFB912233c491871b3d84c89A494BD9e` (register tx
+  `0xef06faff…`, block 43332109; setAgentURI tx `0xa7cfc30f…`, block
+  43332111; total 0.04882 CELO; balance 0.95118 CELO). Full record:
+  `verification/sepolia-registration.md`. The faucet agent-key flow is
+  STILL blocked: it needs a MAINNET registration with our wallet set;
+  our fork registration is not on real mainnet, and neither is the
+  Sepolia one. Never sign for agentId 2 (its challenge returns a
+  different wallet, `0x1be93C700dDC596D701E8F2106B8F9166C625Adb`).
 - **Mainnet registration NOT done**: needs Jason's explicit approval for
   that exact tx + funds. No mainnet tx exists.
 - agentId 10308 (register tx

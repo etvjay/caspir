@@ -45,7 +45,8 @@ below.
   via the test harness, not a session key.
 - **No mainnet transaction.** All wallets are unfunded on mainnet.
 - **No trusted setup.** The verifier is fixture-only (single-operator zkey).
-- **No Sepolia leg.** Sepolia is BLOCKED (unfunded).
+- **No Sepolia leg except identity.** Sepolia ERC-8004 registration
+  landed 2026-12-07 (agentId `1252`); every other Sepolia leg is unbuilt.
 - **No credited attribution.** The tag is PROVISIONAL until the
   Loops-assigned code is in the suffix and the entry repo exists.
 

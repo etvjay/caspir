@@ -64,18 +64,56 @@ record. If this Anvil restarts, re-register on the new fork per Ruling 15
 — the agentId will change and `agent.json` must be regenerated, never
 hand-edited.
 
-## Celo Sepolia — BLOCKED (Ruling 12)
+## Celo Sepolia — LANDED (2026-12-07 ~05:05 WAT)
 
-- Agent balance on Celo Sepolia (Forno
-  `https://forno.celo-sepolia.celo-testnet.org`, `eth_getBalance`):
-  `0x0`, checked 2026-12-07 ~00:21 WAT. No Sepolia tx was attempted.
-- Exit criterion (3) (same flow green on Sepolia) is NOT met by this task.
-- Path to funding, NOT attempted: the faucet agent-key flow needs a
-  MAINNET ERC-8004 registration with our wallet set; our fork registration
-  is not on real mainnet. Never sign for agentId 2: the agentId-2
-  challenge tested 00:17 WAT returned agentWallet
-  `0x1be93C700dDC596D701E8F2106B8F9166C625Adb`, NOT our agent key.
-- Sepolia registry (unused): `0x8004A818BFB912233c491871b3d84c89A494BD9e`.
+- Registry: ERC-8004 Identity Registry
+  `0x8004A818BFB912233c491871b3d84c89A494BD9e` (Celo Sepolia, chain
+  11142220). Resolved before any tx: `eth_getCode` returns code AND
+  `name()` returns `"AgentIdentity"` (symbol `"AGENT"`). The other
+  candidate, `0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379`, returns
+  `name()` `"Self Agent ID"` — it is the SelfAgentRegistry, NOT the
+  ERC-8004 registry. Full evidence in
+  `verification/sepolia-registration.md`.
+- Agent wallet / NFT owner:
+  `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (agent signing key,
+  `wallets/agent.key`)
+- **agentId: `1252`**
+- **Register tx: `0xef06faff0c3b9d4669ac58d6889685159ad6ab08263ac9314859a49aebeb0db4`**
+  — status 1 (success), Sepolia block `43332109`, gas used 661,558,
+  effective gas price 50,001,000,000 wei, L1 fee 0. Cost 0.03308 CELO.
+- setAgentURI tx:
+  `0xa7cfc30f6eb16f02c5a8d6f84035e22b58772bb703568b4cbc50a117b642885b`
+  — status 1, block `43332111`, gas used 314,861, L1 fee 0. Cost
+  0.01574 CELO.
+- **Total spent: 0.04882 CELO. Agent balance: 1 → 0.951178073581 CELO.**
+  Sepolia base fee is pinned at 50 gwei (`0xba43b7400`); the L1 data fee
+  is 0 on Celo Sepolia (GasPriceOracle `getL1Fee` = 0, both receipts
+  `l1Fee: 0`).
+- Verified independently with `cast`: `tokenURI(1252)` returns the
+  `data:` URI of `agent.json` on disk exactly; `ownerOf(1252)` and
+  `getAgentWallet(1252)` both return
+  `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17`.
+- Exit criterion (3) (same flow green on Sepolia) is MET by this task.
+  `agent.json` carries both registrations (fork 10310, Sepolia 1252).
+- **Fork entry now stale (Ruling 15):** Anvil PID 1817 died during the
+  GREEN run (~05:05 WAT, `ECONNREFUSED 127.0.0.1:8545`); it was NOT
+  restarted — re-registering on a fresh fork would rewrite `agent.json`
+  and stale the verified Sepolia URI. The fork test re-registers on a
+  fresh fork; Sepolia must then be re-pointed with one `setAgentURI`
+  (~0.016 CELO, affordable from 0.951 CELO) before its entry is current
+  again.
+
+## Celo Sepolia faucet agent-key flow — still BLOCKED (Ruling 12)
+
+- The faucet agent-key flow needs a MAINNET ERC-8004 registration with
+  our wallet set; our fork registration is not on real mainnet, and the
+  Sepolia registration does not satisfy it either. Not attempted. Never
+  sign for agentId 2: the agentId-2 challenge tested 00:17 WAT returned
+  agentWallet `0x1be93C700dDC596D701E8F2106B8F9166C625Adb`, NOT our agent
+  key.
+- Sepolia funding came from Jason's faucet claims instead: 1 Sepolia
+  CELO to the agent (transfer `0x503c36cb…`, 2026-12-07 ~04:52 WAT;
+  see `verification/sepolia-funding.md`).
 
 ## Self Agent ID — session started, QR handoff recorded (passport scan is Jason-only)
 
@@ -129,6 +167,6 @@ hand-edited.
 ## Reproduce
 
 ```bash
-node --test tests/identity.test.cjs   # 2/2 pass on the Anvil fork
-npm test                              # full suite
+node --test tests/identity.test.cjs   # Sepolia 2/2 pass; fork 2/2 pass only while Anvil is live (dead since 2026-12-07 ~05:05 WAT)
+npm test                              # full suite (fork legs need a live Anvil)
 ```

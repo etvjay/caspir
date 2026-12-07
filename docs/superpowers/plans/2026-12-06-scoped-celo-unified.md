@@ -209,6 +209,8 @@ git add src/proof/DEPLOYMENT.md && git commit -m "docs: verifier deployed to Anv
 
 **Exit criteria:** (1) `agent.json` registration file published and matching the on-chain entry on the Anvil fork; (2) registration flow scripted end-to-end against the fork; (3) same flow green on Celo Sepolia; (4) Self Agent ID session started and the QR handoff recorded — the passport proof itself is Jason-only and is NOT required for this phase to close. **Status: not started.**
 
+> Amendment 2026-12-07 ~05:05 WAT (Task 2.1 Sepolia leg, commits `2ba121c` + `926686c`): criterion (3) is **MET** — agent registered on Celo Sepolia as agentId `1252` (registry `0x8004A818BFB912233c491871b3d84c89A494BD9e`, `name()` `"AgentIdentity"` verified on-chain before any tx; the other candidate `0x043DaCac…` is the SelfAgentRegistry), register tx `0xef06faff0c3b9d4669ac58d6889685159ad6ab08263ac9314859a49aebeb0db4` (block 43332109), setAgentURI tx `0xa7cfc30f6eb16f02c5a8d6f84035e22b58772bb703568b4cbc50a117b642885b` (block 43332111), total 0.04882 CELO, balance 1 → 0.95118 CELO, readback `tokenURI`/`ownerOf`/`getAgentWallet` verified with `cast`. Criteria (1)–(2) were met on the fork but are STALE as of the same run: Anvil PID 1817 died ~05:05 WAT and was not restarted, so the fork entry (agentId 10310) is dead per Ruling 15 and the fork tests fail until a fresh fork re-registers. Evidence: `verification/sepolia-registration.md`.
+
 **Jason-only:** Self Agent ID passport scan in the Self app; any mainnet registration tx + funds.
 
 ### Task 2.1: ERC-8004 registration, fork-first

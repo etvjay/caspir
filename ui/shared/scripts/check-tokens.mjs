@@ -1,34 +1,36 @@
 #!/usr/bin/env node
-// Design-system checks for the moodboard, the landing page and the docs. Exits 1 if any fails.
+// Design-system checks for the product UI (landing, app, docs). Exits 1 if any fails.
+// Adapted from the wrackline-design-system skill's script (which checks
+// docs/moodboard); the paths below point at ui/ instead.
 //
-// 1. Token sync: the three token blocks of docs/moodboard/styles.css must match assets/tokens.css exactly:
+// 1. Token sync: the three token blocks of shared/styles.css must match shared/tokens.css exactly:
 //      :root { … }                                  theme-independent (pops, --white, type, motion)
-//      :root, :root[data-theme="dark"] { … }        the dark theme, the default
+//      :root, :root[data-theme="dark"] { … }        the dark theme
 //      :root[data-theme="light"] { … }              the light theme
+//    shared/styles.css is owned by the landing agent and does not exist yet: until it
+//    lands, the sync check is skipped with a warning and the other checks still run.
 // 2. Themes: the dark and the light block define the same token names, and no name is in both a theme block and the
 //    theme-independent one (it would be ambiguous which wins).
 // 3. No colour literals outside the token blocks: hex, rgb(), rgba(), hsl() and hsla() are banned in
-//    docs/moodboard/**/*.{css,js,mjs,html}, so every colour comes from a token (or color-mix() of tokens). Scripts take
-//    colours from `C` in art.js. Every file is scanned, except these, which are drawings or official files, not UI styling:
-//      - art.js (the drawn assets: mark, Pip, icons, tiles, the Run E stage) and assets/logos/ (official chain marks)
-//      - vendor/ (third-party code at pinned versions: GSAP, Lenis, three.js, fonts; see vendor/README.md)
-//      - v1/ (draft v1, archived for comparison and not maintained)
-//      - app/ (the published build of apps/web: minified third-party bundles such as RainbowKit and wallet icons; the
-//        app's own styles are checked in apps/web)
+//    ui/**/*.{css,js,mjs,html}, so every colour comes from a token (or color-mix() of tokens). Every file is scanned, except these, which are drawings or official files, not UI styling:
+//      - shared/scene.js (the drawn hero backdrop: canvas/WebGL constants, like art.js in the skill)
+//      - vendor/ (third-party code at pinned versions: GSAP, Lenis, fonts; see vendor/README.md)
+//      - app/ (the published build of ui/app: minified third-party bundles such as RainbowKit and wallet icons; the
+//        app's own styles are checked in ui/app/src)
 //      - inline <svg> art in HTML, and GLSL template literals (/* glsl */ `...`) in JS
 //      - any line carrying a `tokens-allow: <reason>` comment
 //    In HTML only style="" attributes and <style> blocks are scanned, so hex codes printed as text (the swatches) pass.
 //
-//   node .kiro/skills/wrackline-design-system/scripts/check-tokens.mjs [path/to/docs/moodboard]
-import { readFileSync, readdirSync, statSync } from "node:fs";
+//   node ui/shared/scripts/check-tokens.mjs [path/to/ui]
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const canonical = resolve(here, "../assets/tokens.css");
-const site = resolve(process.argv[2] ?? resolve(here, "../../../../docs/moodboard"));
-const styles = join(site, "styles.css");
-const EXEMPT = [/^v1\//, /^app\//, /^assets\/logos\//, /^vendor\//, /(^|\/)art\.js$/, /(^|\/)node_modules\//];
+const canonical = resolve(here, "../tokens.css");
+const site = resolve(process.argv[2] ?? resolve(here, "../.."));
+const styles = join(site, "shared/styles.css");
+const EXEMPT = [/^vendor\//, /^app\//, /(^|\/)scene\.js$/, /(^|\/)node_modules\//];
 
 // ---------------------------------------------------------------- 1. token sync and 2. themes
 const BLOCKS = { base: /^:root$/, dark: /^:root\s*,\s*:root\[data-theme="dark"\]$/, light: /^:root\[data-theme="light"\]$/ };
@@ -48,15 +50,24 @@ function tokens(file) {
   for (const k of Object.keys(BLOCKS)) if (!seen.has(k)) throw new Error(`${file}: no ${k} token block (${BLOCKS[k].source})`);
   return out;
 }
-const a = tokens(canonical), b = tokens(styles);
+const a = tokens(canonical);
 const drift = [], themes = [];
-for (const kind of Object.keys(BLOCKS)) {
-  const x = a[kind], y = b[kind];
-  for (const [k, v] of x) {
-    if (!y.has(k)) drift.push(`${kind}: missing in styles.css: ${k}`);
-    else if (y.get(k) !== v) drift.push(`${kind}: differs: ${k}  tokens.css=${v}  styles.css=${y.get(k)}`);
+// shared/styles.css is the landing agent's file and does not exist yet.
+// Until it lands, skip the sync comparison (warn, do not fail); the
+// theme-block checks below still run against tokens.css itself.
+let b = null;
+if (existsSync(styles)) {
+  b = tokens(styles);
+  for (const kind of Object.keys(BLOCKS)) {
+    const x = a[kind], y = b[kind];
+    for (const [k, v] of x) {
+      if (!y.has(k)) drift.push(`${kind}: missing in styles.css: ${k}`);
+      else if (y.get(k) !== v) drift.push(`${kind}: differs: ${k}  tokens.css=${v}  styles.css=${y.get(k)}`);
+    }
+    for (const k of y.keys()) if (!x.has(k)) drift.push(`${kind}: not in tokens.css: ${k} (add it there, or remove it)`);
   }
-  for (const k of y.keys()) if (!x.has(k)) drift.push(`${kind}: not in tokens.css: ${k} (add it there, or remove it)`);
+} else {
+  console.log(`Note: shared/styles.css does not exist yet (landing agent) — token sync check skipped.`);
 }
 for (const [one, other] of [["dark", "light"], ["light", "dark"]])
   for (const k of a[one].keys()) if (!a[other].has(k)) themes.push(`${k} is in the ${one} block but not the ${other} block`);
@@ -110,7 +121,7 @@ for (const f of files) for (const h of literals(f, readFileSync(f, "utf8"))) fou
 // ---------------------------------------------------------------- report
 if (drift.length) console.error(`Token drift between tokens.css and styles.css (${drift.length}):\n  ${drift.join("\n  ")}`);
 if (themes.length) console.error(`Theme blocks out of step (${themes.length}). Dark and light must define the same names:\n  ${themes.join("\n  ")}`);
-if (found.length) console.error(`Colour literals outside the token blocks (${found.length}). Use a token, color-mix() of tokens, or C from art.js:\n  ${found.join("\n  ")}`);
+if (found.length) console.error(`Colour literals outside the token blocks (${found.length}). Use a token or color-mix() of tokens:\n  ${found.join("\n  ")}`);
 if (drift.length || themes.length || found.length) process.exit(1);
 const n = a.base.size + a.dark.size;
-console.log(`Tokens in sync: ${n} tokens (${a.base.size} theme-independent, ${a.dark.size} in each of dark and light). No colour literals outside the token blocks in ${files.length} files under ${site}.`);
+console.log(`${b ? `Tokens in sync with shared/styles.css: ` : `Token blocks in shared/tokens.css: `}${n} tokens (${a.base.size} theme-independent, ${a.dark.size} in each of dark and light). No colour literals outside the token blocks in ${files.length} files under ${site}.`);

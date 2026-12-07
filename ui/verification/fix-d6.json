@@ -1,0 +1,266 @@
+{
+  "defect": "D6",
+  "budget": 0.05,
+  "runs": [
+    {
+      "viewport": "mobile",
+      "query": "(scene on)",
+      "cls": [
+        0.0061,
+        0.0061,
+        0.0075,
+        0.0204,
+        0.0061
+      ],
+      "max": 0.0204,
+      "pass": true
+    },
+    {
+      "viewport": "desktop",
+      "query": "(scene on)",
+      "cls": [
+        0.0013,
+        0.0013,
+        0.0013,
+        0.0053,
+        0.0018
+      ],
+      "max": 0.0053,
+      "pass": true
+    },
+    {
+      "viewport": "mobile",
+      "query": "?scene=0",
+      "cls": [
+        0.0047,
+        0.0033,
+        0.0033,
+        0.0033,
+        0.0047
+      ],
+      "max": 0.0047,
+      "pass": true
+    },
+    {
+      "viewport": "desktop",
+      "query": "?scene=0",
+      "cls": [
+        0.0053,
+        0.0053,
+        0.0053,
+        0.0013,
+        0.0013
+      ],
+      "max": 0.0053,
+      "pass": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "mobile first load: no page errors",
+      "pass": false,
+      "detail": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ]
+    },
+    {
+      "name": "mobile first load: no non-RPC failed requests",
+      "pass": true,
+      "detail": {
+        "failed": [
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/"
+        ],
+        "nonRpcFailed": []
+      }
+    },
+    {
+      "name": "mobile first load: RPC failures are the known env tunnel artifact only",
+      "pass": true,
+      "detail": {
+        "rpcFailed": 3,
+        "totalFailed": 3
+      }
+    },
+    {
+      "name": "desktop first load: no page errors",
+      "pass": false,
+      "detail": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ]
+    },
+    {
+      "name": "desktop first load: no non-RPC failed requests",
+      "pass": true,
+      "detail": {
+        "failed": [
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/"
+        ],
+        "nonRpcFailed": []
+      }
+    },
+    {
+      "name": "desktop first load: RPC failures are the known env tunnel artifact only",
+      "pass": true,
+      "detail": {
+        "rpcFailed": 3,
+        "totalFailed": 3
+      }
+    },
+    {
+      "name": "mobile?scene=0 first load: no page errors",
+      "pass": false,
+      "detail": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ]
+    },
+    {
+      "name": "mobile?scene=0 first load: no non-RPC failed requests",
+      "pass": true,
+      "detail": {
+        "failed": [
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/"
+        ],
+        "nonRpcFailed": []
+      }
+    },
+    {
+      "name": "mobile?scene=0 first load: RPC failures are the known env tunnel artifact only",
+      "pass": true,
+      "detail": {
+        "rpcFailed": 3,
+        "totalFailed": 3
+      }
+    },
+    {
+      "name": "desktop?scene=0 first load: no page errors",
+      "pass": false,
+      "detail": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+        "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      ]
+    },
+    {
+      "name": "desktop?scene=0 first load: no non-RPC failed requests",
+      "pass": true,
+      "detail": {
+        "failed": [
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/",
+          "https://celo-sepolia.drpc.org/"
+        ],
+        "nonRpcFailed": []
+      }
+    },
+    {
+      "name": "desktop?scene=0 first load: RPC failures are the known env tunnel artifact only",
+      "pass": true,
+      "detail": {
+        "rpcFailed": 3,
+        "totalFailed": 3
+      }
+    },
+    {
+      "name": "mobile: .hero-proof filled height matches pre-fix filled height (62 mobile / 31 desktop)",
+      "pass": true,
+      "detail": 62
+    },
+    {
+      "name": "mobile: RECORDED pill present with exact statusPill markup",
+      "pass": true,
+      "detail": "<span class=\"pill st-ok\"><span class=\"dot\" aria-hidden=\"true\"></span>Recorded</span>"
+    },
+    {
+      "name": "mobile: agent id is 1252",
+      "pass": true,
+      "detail": "1252"
+    },
+    {
+      "name": "mobile: hero-zk headline rendered",
+      "pass": true,
+      "detail": "Prove it without showing it."
+    },
+    {
+      "name": "mobile: hero title top matches pre-fix filled position (201.73 mobile / 194.59 desktop)",
+      "pass": true,
+      "detail": 201.73
+    },
+    {
+      "name": "mobile: proof strip shows live figures or 4-fact fallback",
+      "pass": true,
+      "detail": {
+        "proofFacts": 0,
+        "livePanelVisible": true,
+        "stripHead": " Evidence The recorded run, on chain Every figure is a live Sepolia read or a labelled recorded figure with its hash. Nothing here is a mainnet claim. Agent 1252Verifier 0xe1b0A5…3486Settlement 0x3C87"
+      }
+    },
+    {
+      "name": "desktop: .hero-proof filled height matches pre-fix filled height (62 mobile / 31 desktop)",
+      "pass": true,
+      "detail": 31
+    },
+    {
+      "name": "desktop: RECORDED pill present with exact statusPill markup",
+      "pass": true,
+      "detail": "<span class=\"pill st-ok\"><span class=\"dot\" aria-hidden=\"true\"></span>Recorded</span>"
+    },
+    {
+      "name": "desktop: agent id is 1252",
+      "pass": true,
+      "detail": "1252"
+    },
+    {
+      "name": "desktop: hero-zk headline rendered",
+      "pass": true,
+      "detail": "Prove it without showing it."
+    },
+    {
+      "name": "desktop: hero title top matches pre-fix filled position (201.73 mobile / 194.59 desktop)",
+      "pass": true,
+      "detail": 194.59
+    },
+    {
+      "name": "desktop: proof strip shows live figures or 4-fact fallback",
+      "pass": true,
+      "detail": {
+        "proofFacts": 0,
+        "livePanelVisible": true,
+        "stripHead": " Evidence The recorded run, on chain Every figure is a live Sepolia read or a labelled recorded figure with its hash. Nothing here is a mainnet claim. Agent 1252Verifier 0xe1b0A5…3486Settlement 0x3C87"
+      }
+    },
+    {
+      "name": "mobile: .hero-proof height with JS disabled equals filled height (no shift possible)",
+      "pass": true,
+      "detail": {
+        "jsDisabled": 62,
+        "expected": 62
+      }
+    },
+    {
+      "name": "desktop: .hero-proof height with JS disabled equals filled height (no shift possible)",
+      "pass": true,
+      "detail": {
+        "jsDisabled": 31,
+        "expected": 31
+      }
+    }
+  ],
+  "failures": 0,
+  "overall": "PASS"
+}

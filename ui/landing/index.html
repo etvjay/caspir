@@ -55,14 +55,26 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-inner">
         <p class="hero-proof">
-          <span id="hero-status"></span>
+          <!-- D6: the RECORDED pill is rendered here, not only by
+               landing.js, so the proof line already has its filled
+               height at first paint and the hero never shifts when
+               the module fills #hero-status. landing.js rewrites it
+               with the identical pill (statusPill "ok" "Recorded"),
+               so the fill is a no-op. Keep the two in sync. -->
+          <span id="hero-status"><span class="pill st-ok"><span class="dot" aria-hidden="true"></span>Recorded</span></span>
           <span>Recorded on Celo Sepolia · agentId <span class="mono" id="hero-agent-id">1252</span></span>
         </p>
         <h1 id="hero-title">
           <span class="h-grey">Private documents. Public proof.</span>
           <span class="h-ink">Paid in local money.</span>
         </h1>
-        <p class="hero-zk" id="hero-zk"></p>
+        <!-- D6 (same fix as .hero-proof above): the headline is
+             rendered here, not only by landing.js, so it already has
+             its height at first paint — .hero-zk:empty hides the
+             element, so a JS-only fill shifts the sub, CTAs and
+             frame by ~53px on mobile. landing.js rewrites the
+             identical text from ZK_FRAMING.headline; keep in sync. -->
+        <p class="hero-zk" id="hero-zk">Prove it without showing it.</p>
         <p class="hero-sub">Hand an agent one job — not the document, not the wallet. It proves one fact, acts under one scoped key, and the business is paid in local stablecoin. The document stays invisible — only the proof appears.</p>
         <p class="hero-ctas">
           <a class="btn dark" href="../app/">Open the app</a>

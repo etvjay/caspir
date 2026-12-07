@@ -81,11 +81,16 @@ const brandLink = document.querySelector(".nav-brand");
 if (brandLink) brandLink.setAttribute("aria-label", PRODUCT_NAME + " — home");
 
 // ---------------------------------------------------------------- hero
+// D6: #hero-status already carries the identical pill in the HTML, so
+// this fill is a layout no-op — the proof line has its filled height
+// at first paint and the hero never shifts when the module runs.
 const heroStatus = el("hero-status");
 if (heroStatus) heroStatus.innerHTML = statusPill("ok", "Recorded");
 text("hero-agent-id", String(SEPOLIA_AGENT_ID));
 // zk framing (Jason, 2026-12-07): the privacy is zero-knowledge.
 // The headline sits above the fold, under the H1.
+// D6: the HTML already carries the identical headline, so this fill
+// is a layout no-op (see .hero-proof above).
 text("hero-zk", ZK_FRAMING.headline);
 
 // Static fallback receipts row: recorded runs as pills with dots.

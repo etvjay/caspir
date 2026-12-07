@@ -102,7 +102,12 @@ Economics (src/contracts/FUNDING_MODEL.md): `amountIn` 100 USDT, advance
 160 cNGN = 80% of face 200 cNGN. The settlement was funded with 170 cNGN
 converted + 25 USDT unspent excess; the 75 USDT spent on the conversion is
 absent by construction (the Textile swap that would spend it did not run —
-see above; the funding mirrors the conversion outcome the preview prices).
+see above). Correction (review I-1, 2026-12-07 00:54 WAT): the funding does
+NOT mirror the conversion outcome the preview prices — the fixture is
+75 USDT spent → 170 cNGN, while the live preview prices 100 USDT →
+~146,355 cNGN at 1,463.55 cNGN/USDT with a ~0.02 USDT fee. The fork funding
+is a fixture sized to exercise the funding-model gate (exact advance +
+excess return), not a conversion at the preview rate.
 
 Close tx: `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364`,
 block 84,700,592. `Financed` event: tag
@@ -142,6 +147,16 @@ deployment: `executePayout` with recipient RECIPIENT-DEV reverts
 (`Denied`, surfaced by the pre-send simulation) and its cNGN balance
 stays 0. No payout to RECIPIENT-DEV is presented anywhere as an
 independent-recipient payout.
+
+## Replay key: the circuit tag, not the nonce
+
+`close()` consumes the circuit tag (Poseidon over issuer + invoiceId) on a
+successful close. A second close with the same invoiceId reverts
+`TagAlreadyFinanced` on the persistent fork, even with a fresh quote nonce —
+the tag is the replay key. The fork full-flow test therefore uses a fresh
+invoiceId per run (`1029384756n + Date.now()` ms, commit `42c34a4`); any
+future fork test reusing the fixture invoiceId against this deployment hits
+the same revert. (Review M-2, 2026-12-07 00:54 WAT.)
 
 ## Session (Task 3.1)
 

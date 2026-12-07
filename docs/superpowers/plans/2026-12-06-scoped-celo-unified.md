@@ -416,7 +416,7 @@ git add src/contracts test/InvoiceCloseCelo.t.sol && git commit -m "feat: Invoic
 
 **Interfaces:**
 - Consumes: Textile RFQ API v2 (`fx-docs.textilecredit.com`), USDT `0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`, cNGN `0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f`, LimitOrderReactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3`, Phase 3 session key
-- Produces: `getFirmQuote(amountUSDT) -> {quote, takerSignature, expiresAt}`, `executeSwap(quote) -> txHash` (session key executes the LimitOrderReactor swap with the tag appended), `executePayout(quote, recipient)` via Task 4.1 `close()`
+- Produces: `getFirmQuote(amountUsdt, {taker, takerProof, apiKey, fetchImpl}) -> {status: 'quoted', ..., takerSignature, expiresAt}` (flat object — no nested `quote`), `executeSwap(quote, {executor}) -> txHash` (session key executes the LimitOrderReactor swap with the tag appended), `executePayout({rpcUrl, settlement, lenderPrivateKey, terms, lenderSignature, agentSignature, proof})` via Task 4.1 `close()` (single options object — the plan's 2-arg `(quote, recipient)` form is unimplementable as written because `close()` needs the lender/agent signatures + proof; recipient is `config.payout`, set only in the settlement constructor, so paying a different recipient needs a redeploy). Amended 2026-12-07 00:54 WAT per Task 4.2 review I-2. The plan's Step 1 literal first test (live `getFirmQuote`) was replaced by a live RFQ preview + lapsed-quote refusal test — justified by the plan's own Jason-only caveat (firm quote needs the funded taker at run time); recorded here per review M-5.
 
 - [ ] **Step 1: Write the failing test**
 

@@ -17,8 +17,8 @@ this repo is CLI/scripts + contracts/verifier + tests only. What runs
 here runs on a local Anvil fork of Celo mainnet; nothing has run on
 mainnet, and the evidence ledger is `evidence/LEDGER.md`. **Replay:**
 re-run the recorded fork run with `npm test` (see "Verify it yourself");
-every tx hash below is an Anvil-fork tx except the two Sepolia ERC-8004
-txs in the leg table (agentId `1252`).
+every tx hash below is an Anvil-fork tx except the Celo Sepolia txs in
+the leg table (agentId `1252`).
 
 **Status: labelled partial port, fork-only. Nothing here is a mainnet
 claim, nothing has been filed, and no end-to-end loop is claimed.**
@@ -40,10 +40,11 @@ fork. The plan, in order, all of it planned and none of it built
    quote + swap, tagged payout to a named, consented, independent
    recipient. Blocked on Jason-only funding and recipient (see
    "Funding the funded run").
-3. **Sepolia legs + mainnet ERC-8004 registration.** Sepolia ERC-8004
-   registration LANDED 2026-12-07 (agentId `1252`, see the leg table);
-   mainnet registration still not done — the fork agentId 10310 is not
-   a mainnet registration.
+3. **Sepolia legs + mainnet ERC-8004 registration.** Sepolia legs
+   LANDED 2026-12-07 (agentId `1252`, verifier, settlement, binding,
+   recorded run — see the leg table; the run is stand-in TNGN to
+   RECIPIENT-DEV, not a closed loop); mainnet registration still not
+   done — the fork agentId 10310 is not a mainnet registration.
 4. **A real name.** This project will NOT be called Scoped; no new
    name has been picked. Renaming re-derives the ERC-8021 tag (see
    "A note on names and history").
@@ -136,7 +137,8 @@ signature is over the committed document and the bound holds.
 | Payroll compliance | Proves the pay run fits the approved budget, every employee clears the agreed minimum, and tax + benefits lines sum exactly to the transfers — without seeing a salary | Spec only, not built |
 
 Definitions used in this repo: **LANDED** = executed on the Anvil
-fork with a tx hash (or a passing test run behind it). **PARTIAL** =
+fork or on Celo Sepolia with a tx hash (or a passing test run behind
+it). **PARTIAL** =
 part of the leg is landed, part is blocked. **PROVISIONAL** = derived
 and probed on the fork, not credited until the entry repo exists.
 **DESIGNED-ONLY** = designed and unit-tested, never granted or
@@ -146,11 +148,14 @@ the build (funds, a Jason-only step, or a missing market). **STARTED**
 
 | Leg | Status | Evidence |
 | --- | --- | --- |
-| Groth16 verifier (80% proof) | LANDED (fork) | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf`, create tx `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` (block 84700586); `tests/proof.test.cjs` (3/3); `src/proof/DEPLOYMENT.md` |
-| ERC-8004 identity | LANDED (fork + Sepolia) | Fork: agentId `10310`, register tx `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4` (block 84700584) — STALE, Anvil PID 1817 dead 2026-12-07 ~05:05 WAT (Ruling 15). Sepolia: agentId `1252`, register tx `0xef06faff0c3b9d4669ac58d6889685159ad6ab08263ac9314859a49aebeb0db4` (block 43332109), setAgentURI tx `0xa7cfc30f6eb16f02c5a8d6f84035e22b58772bb703568b4cbc50a117b642885b` (block 43332111), total 0.04882 CELO; `tests/identity.test.cjs` (Sepolia 2/2); `src/identity/REGISTRATION.md`, `verification/sepolia-registration.md` |
+| Groth16 verifier (80% proof) | LANDED (fork + Sepolia) | Fork: `0x7Cf4be31f546c04787886358b9486ca3d62B9acf`, create tx `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` (block 84700586); `tests/proof.test.cjs` (3/3); `src/proof/DEPLOYMENT.md`. Sepolia: `0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486`, create tx `0x63cff26fa7e9ca92030db04ed679474bcd8a66ce5353c3cf961ac94d02e8e063` (block 43333399, gas 506,019, 0.02530095 CELO); real 80% proof verifies live, tampered signals fail; fixture-only zkey; `tests/sepolia-deploy.test.cjs` (4/4); `verification/sepolia-run.md` |
+| ERC-8004 identity | LANDED (fork + Sepolia) | Fork: agentId `10310`, register tx `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4` (block 84700584) — STALE, Anvil PID 1817 dead 2026-12-07 ~05:05 WAT (Ruling 15). Sepolia: agentId `1252`, register tx `0xef06faff0c3b9d4669ac58d6889685159ad6ab08263ac9314859a49aebeb0db4` (block 43332109), setAgentURI tx `0xa7cfc30f6eb16f02c5a8d6f84035e22b58772bb703568b4cbc50a117b642885b` (block 43332111), total 0.04882 CELO; `tests/identity.test.cjs` (Sepolia 2/2); `src/identity/REGISTRATION.md`, `verification/sepolia-registration.md`. Orphan agentId `1253` (unintended S4 mint) left alone per Ruling 20 — never the run's agentId. |
 | Self Agent ID | STARTED (scan Jason-only) | Session `2f240d101fa4faf5465fa9495ab55172`, stage `handoff_opened`, expires 2026-12-07T23:24:08Z; passport scan DO-NOT-SCAN-YET (Ruling 14); `src/identity/REGISTRATION.md` |
-| Altana session | DESIGNED-ONLY (live grant BLOCKED) | Relay refused: `insufficient_funds`, needs ~22.76 CELO, has 0 — no tx sent; design tested `tests/authority.test.cjs` (8/8); `src/authority/SESSION.md` |
-| Textile payout (USDT→cNGN) | PARTIAL | Live RFQ preview 100 USDT → 146,355.108009 cNGN (read-only, no tx); fork close-side settlement tx `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364` (block 84700592); firm quote BLOCKED; `tests/payout.test.cjs` (11/11); `src/payout/PAYOUT.md` |
+| Settlement (InvoiceCloseCelo) | LANDED (Sepolia) | `0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C`, create tx `0xe6dc69217ec0b465dc76131f150ed9e69773ae4364749718eae9f53caa9498af` (block 43333939, gas 1,089,336 — the fork figure), setDelegateSource tx `0xc5b13fe5fe9c6db3462ad79df66897eb20094682daeaf52229a104d1cee7090e` (block 43333940); delegate = registry `0x8004A818BFB912233c491871b3d84c89A494BD9e` + agentId `1252`; config = real Sepolia USDT `0xd077A400968890Eacc75cdc901F0356c943e4fDb` + TNGN stand-in `0x3D9B49d4730eB8882c793d7750187B74eE26fb88` ("Sepolia Test Naira", NOT cNGN); contract unchanged, byte-identical to the fork build; `tests/sepolia-deploy.test.cjs` (4/4); `verification/sepolia-run.md` |
+| Per-quote binding | LANDED (Sepolia) | Denials (a) advance 170M vs proof-bound 160M → `WrongQuoteHash`, (b) fresh nonce → `WrongQuoteHash`, (c) rotated-out agent Accept → `AcceptNotCurrentDelegate` — each a broadcast reverted tx on Sepolia (S2: `0x955080d2…`, `0x88d7005f…`, `0x97b44e73…`; re-run 7/7 in S4); correct-close probe passes binding, reverts only at the empty payout; `tests/sepolia-binding.test.cjs` (7/7); `verification/sepolia-binding.md` |
+| Altana session | DESIGNED-ONLY (live grant BLOCKED) | Mainnet relay refused: `insufficient_funds`, needs ~22.76 CELO, has 0 — no tx sent. Sepolia testnet relay refused deterministically before any tx: `Invalid auth item nonce, expected 6, got 0` (S3; expected 10 on the S4 re-run) — NOT a funding refusal, the quote says the wallet can pay; design tested `tests/authority.test.cjs` (8/8); Sepolia attempt `tests/sepolia-altana.test.cjs` (3/3, records the BLOCKED outcome); `src/authority/SESSION.md`, `verification/sepolia-altana.md` |
+| Textile payout (USDT→cNGN) | PARTIAL | Live RFQ preview 100 USDT → 146,355.108009 cNGN (read-only, no tx); latest 1 USDT preview → 1,463.462509 cNGN, fee 0.000199 USDT; fork close-side settlement tx `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364` (block 84700592); firm quote BLOCKED; NO Celo Sepolia corridor — firm quote + swap NOT RUNNABLE on Sepolia (mainnet-only); `tests/payout.test.cjs` (11/11); `src/payout/PAYOUT.md` |
+| Recorded Sepolia run | LANDED (Sepolia, stand-in, TEST/DEV only) | Funding `0x32da1af9e93f81cd2452b19cd207582ec52fd5c5b3b2c0fff4a000bbfe93fdce` (block 43336157): lender → settlement exactly 1,463,462,509 raw TNGN. Close `0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701` (block 43336158, gas 413,973, status 1, sender lender EOA — documented Altana fallback, NOT a session-key close): RECIPIENT-DEV received exactly 1,463,462,509 raw TNGN; settlement ends 0 TNGN / 0 USDT; tag + nonce consumed. NOT real cNGN, NOT a Textile conversion, NOT a counted/independent payout. `tests/sepolia-run.test.cjs` (5/5); `verification/sepolia-run-trace.md`, `verification/sepolia-run.md` |
 | Attribution tag (ERC-8021) | PROVISIONAL | Tag `celo_6da5a2dee2e2`; fork probe tx `0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c` (block 84700605) decodes to the tag; NOT credited until the Loops-assigned code is in the suffix; `tests/attribution.test.cjs` (7/7); `src/attribution/TAG.md` |
 | Replacement control | LANDED (fork) | Denials reverted for binding reasons; replacement close tx `0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc` (block 84700678), exactly 160,000,000 cNGN to RECIPIENT-DEV (TEST/DEV ONLY); `tests/replacement.test.cjs` (7/7); `evidence/replacement.md` |
 | Uniswap settlement | BLOCKED (by design) | No USDT/cNGN pool; USDT/USDC pools zero liquidity — every quote reverts. Control only: 1 WCELO → 48,212 raw USDC, 0.1 CELO → 4,829 raw USDC; `tests/control-uniswap.test.cjs` (3/3); `src/payout/CONTROL.md` |
@@ -348,17 +353,24 @@ not exist; deployment records live in `src/proof/DEPLOYMENT.md`,
   taker) and no LimitOrderReactor swap has run anywhere. The fork
   settlement proves the close side given converted balances, not the
   swap.
-- **No live Altana session.** The session is DESIGNED-ONLY; the live
-  grant was refused by the relay for insufficient funds. Closes in
-  the recorded traces were executed by the lender EOA via the test
+- **No live Altana session.** The session is DESIGNED-ONLY; the mainnet
+  grant was refused by the relay for insufficient funds, and the Sepolia
+  grant was refused deterministically for a relay auth-item nonce error
+  (`Invalid auth item nonce, expected 6, got 0`). Closes in the
+  recorded traces were executed by the lender EOA via the test
   harness, not a session key.
 - **No mainnet transaction.** Every tx hash in this repo is an
-  Anvil-fork tx except the two Celo Sepolia ERC-8004 txs. All wallets are unfunded on mainnet.
+  Anvil-fork tx or a Celo Sepolia tx. All wallets are unfunded on mainnet.
 - **No trusted setup.** The verifier is built from a fixture-only
   zkey (single-operator setup). Never use it for real financing.
-- **No Sepolia leg except identity.** Sepolia ERC-8004 registration
-  landed 2026-12-07 (agentId `1252`); every other Sepolia leg is
-  unbuilt, and the faucet agent-key flow is still BLOCKED (needs a
+- **Sepolia is not a closed loop.** Sepolia legs have landed
+  (verifier, settlement, per-quote binding, recorded run — see the leg
+  table and `verification/sepolia-run.md`; total Sepolia job spend
+  ≈ 0.30987 CELO), but the recorded run settles in stand-in TNGN, not
+  real cNGN — Textile has no Celo Sepolia corridor — the close was by
+  the lender EOA, not a session key, and the payout went to
+  RECIPIENT-DEV (TEST/DEV only), not a named, consented, independent
+  recipient. The faucet agent-key flow is still BLOCKED (needs a
   mainnet registration).
 - **No credited attribution.** The tag is PROVISIONAL until the
   Loops-assigned code is in the suffix and the entry repo exists.

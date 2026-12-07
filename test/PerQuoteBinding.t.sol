@@ -13,29 +13,43 @@ pragma solidity 0.8.24;
 // the proof binds the EIP-712 quote digest, which depends on the
 // deployed contract address. No --ffi flag is needed on the command.
 //
-// What the tests prove: close() is bound to ONE quote and ONE delegate.
-// - Wrong quote hash: same proof, different quote digest -> Denied.
+// What the tests prove: close() is bound to ONE quote and ONE delegate,
+// and every binding failure reverts with a distinct reason (fix round 1),
+// so a revert proves the binding reason instead of sharing one generic
+// Denied with every other guard.
+// - Wrong quote hash: same proof, different quote digest -> WrongQuoteHash.
 //   (Already enforced by the Task 4.1 quoteHi/quoteLo check; this test
 //   pins that enforcement so a later change cannot drop it silently.)
 // - Expired quote: fresh proof + fresh signatures for a past deadline
-//   -> Denied. (NEW in 3.2: Task 4.1 never checked the deadline.)
+//   -> QuoteExpired. (NEW in 3.2: Task 4.1 never checked the deadline.)
 // - Rotated-out Accept: the delegate source points at the NEW agent, the
-//   Accept is signed by the OLD agent -> Denied. (NEW in 3.2: Task 4.1
-//   accepted the agent signature parameter and ignored it.)
+//   Accept is signed by the OLD agent -> AcceptNotCurrentDelegate.
+//   (NEW in 3.2: Task 4.1 accepted the agent signature parameter and
+//   ignored it.)
 // - Tampered dealBinding: signals[1] changed -> the verifier rejects the
-//   proof -> Denied. Pins the Poseidon binding behaviourally: the circuit
-//   constrains dealBinding = Poseidon(tag, quoteHi, quoteLo), so a valid
-//   proof already proves that equality; close() pins quoteHi/quoteLo to
-//   the presented quote. See src/contracts/BINDING.md.
+//   proof -> InvalidProof. Pins the Poseidon binding behaviourally: the
+//   circuit constrains dealBinding = Poseidon(tag, quoteHi, quoteLo), so
+//   a valid proof already proves that equality; close() pins quoteHi/quoteLo
+//   to the presented quote. See src/contracts/BINDING.md.
 // - Positive rotation control: after rotation, an Accept from the CURRENT
 //   delegate closes and pays the exact advance. Proves the delegate
 //   check denies the rotated-out agent for the binding reason, not
 //   because the close is misconfigured — this is the shape Task 5.1's
 //   negative control needs.
-// - Unset delegate source: a deployment with no delegate source set does
-//   NOT enforce the Accept check (fail-open by design — see BINDING.md).
-//   The fork deployment always sets it; the Task 4.1 in-test deployments
-//   never do, which is why their tests still pass unchanged.
+// - Unset delegate source (fix round 1, fail-closed): a deployment with
+//   no delegate source set reverts DelegateUnset — close() never closes
+//   unbound. The Task 4.1 in-test deployments configure a source
+//   mechanically in setUp; the fork deployment script requires AGENT_ID.
+// - Registry read fails / returns zero (fix round 1): a configured
+//   source whose registry read fails or returns address(0) also reverts
+//   DelegateUnset — misconfiguration degrades to a revert, never to an
+//   unbound close.
+// - setDelegateSource validation (fix round 1): a no-code registry or
+//   agentId 0 reverts InvalidDelegateSource, and a second call reverts
+//   DelegateSourceAlreadySet — the source is one-time, so the governed
+//   lender cannot re-point it to an address it controls. Agent
+//   replacement needs no re-pointing: it changes the agent wallet inside
+//   the registry for the same agentId.
 //
 // The "current delegate" here is a mock ERC-8004 registry: the real
 // agent key (0xfae2…) must never appear in a test file, so the mock
@@ -82,6 +96,22 @@ contract MockIdentityRegistry {
 
     function getAgentWallet(uint256 /* agentId */) external view returns (address) {
         return delegate;
+    }
+}
+
+// Test-only stand-in whose getAgentWallet always returns address(0): the
+// registry read "succeeds" but yields no delegate.
+contract ZeroDelegateRegistry {
+    function getAgentWallet(uint256 /* agentId */) external view returns (address) {
+        return address(0);
+    }
+}
+
+// Test-only stand-in whose getAgentWallet always reverts: the registry
+// read fails, so currentDelegate() falls through to address(0).
+contract RevertingRegistry {
+    function getAgentWallet(uint256 /* agentId */) external view returns (address) {
+        revert("registry down");
     }
 }
 
@@ -137,24 +167,11 @@ contract PerQuoteBindingTest {
         newAgent = vm.addr(NEW_AGENT_PK);
         agentPk = AGENT_PK;
         registry = new MockIdentityRegistry(agent);
-        Groth16Verifier verifier = new Groth16Verifier();
-        InvoiceCloseCelo.Config memory cfg = InvoiceCloseCelo.Config({
-            governed: lender,
-            payout: recipient,
-            lenderSigner: lender,
-            verifier: address(verifier),
-            usdt: USDT,
-            cngn: CNGN,
-            issuerX: ISSUER_X,
-            issuerY: ISSUER_Y,
-            business: BUSINESS,
-            maxInput: 1_000_000_000
-        });
-        settlement = new InvoiceCloseCelo(cfg);
-        // Second deployment with NO delegate source set: the fail-open
+        settlement = _freshSettlement();
+        // Second deployment with NO delegate source set: the fail-closed
         // control. Same config, different address (hence different EIP-712
         // domain, hence its own proof + signatures in that test).
-        unboundSettlement = new InvoiceCloseCelo(cfg);
+        unboundSettlement = _freshSettlement();
         vm.prank(lender);
         settlement.setDelegateSource(address(registry), AGENT_ID);
         terms = InvoiceCloseCelo.Terms({
@@ -174,7 +191,7 @@ contract PerQuoteBindingTest {
         terms.amountIn = AMOUNT_IN + 1;
         _resignLender();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("WrongQuoteHash()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -189,7 +206,7 @@ contract PerQuoteBindingTest {
         terms.deadline = uint64(block.timestamp - 1);
         _refreshQuote();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("QuoteExpired()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -204,7 +221,7 @@ contract PerQuoteBindingTest {
         registry.setDelegate(newAgent);
         _resignAgent();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("AcceptNotCurrentDelegate()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -236,44 +253,175 @@ contract PerQuoteBindingTest {
         // behaviourally without an on-chain Poseidon implementation.
         proof.signals[1] = proof.signals[1] + 1;
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("InvalidProof()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
         assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
     }
 
-    function testCloseSucceedsWithUnsetDelegateSource() public {
-        // Fail-open control (documented in BINDING.md): a deployment with
-        // no delegate source set does NOT enforce the Accept check. The
-        // Accept here is signed by an arbitrary key that is no delegate
-        // anywhere, yet the close succeeds — because nothing is configured
-        // to check it against. The fork deployment always sets the
-        // source; the Task 4.1 in-test deployments never do.
+    function testCloseRevertsWhenDelegateSourceUnset() public {
+        // Fail-closed (fix round 1): a deployment with no delegate source
+        // set must revert DelegateUnset, not close unbound. Before the
+        // fix this close succeeded (fail-open): the Accept is signed by
+        // an arbitrary key that is no delegate anywhere, yet nothing was
+        // configured to check it against.
         assertEq(unboundSettlement.currentDelegate(), address(0), "unbound deployment has a delegate");
-        InvoiceCloseCelo.Terms memory t = InvoiceCloseCelo.Terms({
+        (
+            InvoiceCloseCelo.Terms memory t,
+            InvoiceCloseCelo.Signature memory lSig,
+            InvoiceCloseCelo.Signature memory aSig,
+            InvoiceCloseCelo.Proof memory p
+        ) = _prepareValidClose(unboundSettlement);
+        vm.expectRevert(_err("DelegateUnset()"));
+        vm.prank(lender);
+        unboundSettlement.close(t, lSig, aSig, p);
+        assertTrue(!unboundSettlement.financed(p.signals[0]), "failed close consumed tag");
+        assertTrue(!unboundSettlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseRevertsWhenRegistryReadReturnsZero() public {
+        // The source is configured, but the registry returns address(0)
+        // for the agentId: currentDelegate() is zero, so close() must
+        // revert DelegateUnset rather than close unbound.
+        InvoiceCloseCelo target = _freshSettlement();
+        // Deploy the bad registry BEFORE the prank: vm.prank applies to
+        // the very next call, and a contract creation would consume it.
+        ZeroDelegateRegistry bad = new ZeroDelegateRegistry();
+        vm.prank(lender);
+        target.setDelegateSource(address(bad), AGENT_ID);
+        assertEq(target.currentDelegate(), address(0), "zero-returning registry must yield zero delegate");
+        (
+            InvoiceCloseCelo.Terms memory t,
+            InvoiceCloseCelo.Signature memory lSig,
+            InvoiceCloseCelo.Signature memory aSig,
+            InvoiceCloseCelo.Proof memory p
+        ) = _prepareValidClose(target);
+        vm.expectRevert(_err("DelegateUnset()"));
+        vm.prank(lender);
+        target.close(t, lSig, aSig, p);
+        assertTrue(!target.financed(p.signals[0]), "failed close consumed tag");
+        assertTrue(!target.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testCloseRevertsWhenRegistryReadFails() public {
+        // Same, but the registry call reverts: currentDelegate() catches
+        // it and returns address(0), so close() must revert DelegateUnset.
+        InvoiceCloseCelo target = _freshSettlement();
+        // Deploy the bad registry BEFORE the prank: vm.prank applies to
+        // the very next call, and a contract creation would consume it.
+        RevertingRegistry bad = new RevertingRegistry();
+        vm.prank(lender);
+        target.setDelegateSource(address(bad), AGENT_ID);
+        assertEq(target.currentDelegate(), address(0), "failing registry read must yield zero delegate");
+        (
+            InvoiceCloseCelo.Terms memory t,
+            InvoiceCloseCelo.Signature memory lSig,
+            InvoiceCloseCelo.Signature memory aSig,
+            InvoiceCloseCelo.Proof memory p
+        ) = _prepareValidClose(target);
+        vm.expectRevert(_err("DelegateUnset()"));
+        vm.prank(lender);
+        target.close(t, lSig, aSig, p);
+        assertTrue(!target.financed(p.signals[0]), "failed close consumed tag");
+        assertTrue(!target.usedQuote(1), "failed close consumed nonce");
+    }
+
+    function testSetDelegateSourceRevertsForNoCodeRegistry() public {
+        // An EOA (no code) as the registry must be rejected: a no-code
+        // registry makes every currentDelegate() read return zero, which
+        // would silently unbind every close — or, fail-closed, brick the
+        // deployment. Either way the setter must not accept it.
+        address noCode = address(0x000000000000000000000000000000000000dEaD);
+        vm.expectRevert(_err("InvalidDelegateSource()"));
+        vm.prank(lender);
+        unboundSettlement.setDelegateSource(noCode, AGENT_ID);
+    }
+
+    function testSetDelegateSourceRevertsForZeroAgentId() public {
+        // agentId 0 is never a registered agent; accepting it would make
+        // the source point at nothing.
+        vm.expectRevert(_err("InvalidDelegateSource()"));
+        vm.prank(lender);
+        unboundSettlement.setDelegateSource(address(registry), 0);
+    }
+
+    function testSetDelegateSourceRevertsOnSecondCall() public {
+        // One-time (fix round 1): the source is already set in setUp, so
+        // any further call reverts — including a re-point to a different
+        // registry, which is what would let the governed lender collapse
+        // the two-party requirement to lender-only. Agent replacement
+        // needs no re-pointing: it changes the agent wallet inside the
+        // registry for the same agentId (see BINDING.md §5).
+        MockIdentityRegistry other = new MockIdentityRegistry(newAgent);
+        vm.expectRevert(_err("DelegateSourceAlreadySet()"));
+        vm.prank(lender);
+        settlement.setDelegateSource(address(other), AGENT_ID);
+        assertEq(settlement.delegateRegistry(), address(registry), "second set must not re-point the source");
+        assertEq(settlement.delegateAgentId(), AGENT_ID, "second set must not change the agentId");
+    }
+
+    // Fix-round RED: the distinct errors do not exist in the contract yet.
+    // _err() computes the expected selector from the intended error
+    // signature, so the suite compiles and these tests fail at runtime
+    // (the close succeeds / the setter accepts) instead of failing to
+    // compile. The GREEN commit switches each call site to
+    // InvoiceCloseCelo.<Error>.selector once the contract declares them.
+    function _err(string memory sig) internal pure returns (bytes4) {
+        return bytes4(keccak256(bytes(sig)));
+    }
+
+    // Deploy a fresh settlement with the standard test config (same
+    // values as setUp). Used for the registry-failure tests, which need
+    // their own deployment per bad registry.
+    function _freshSettlement() internal returns (InvoiceCloseCelo) {
+        Groth16Verifier verifier = new Groth16Verifier();
+        InvoiceCloseCelo.Config memory cfg = InvoiceCloseCelo.Config({
+            governed: lender,
+            payout: recipient,
+            lenderSigner: lender,
+            verifier: address(verifier),
+            usdt: USDT,
+            cngn: CNGN,
+            issuerX: ISSUER_X,
+            issuerY: ISSUER_Y,
+            business: BUSINESS,
+            maxInput: 1_000_000_000
+        });
+        return new InvoiceCloseCelo(cfg);
+    }
+
+    // Build a fully valid close (fresh terms, fresh proof, lender + agent
+    // signatures, contract funded) for an arbitrary deployment, without
+    // calling close(). The caller sets the revert expectation and calls
+    // close() itself, so expectRevert applies to the close and nothing
+    // earlier.
+    function _prepareValidClose(InvoiceCloseCelo target)
+        internal
+        returns (
+            InvoiceCloseCelo.Terms memory t,
+            InvoiceCloseCelo.Signature memory lSig,
+            InvoiceCloseCelo.Signature memory aSig,
+            InvoiceCloseCelo.Proof memory p
+        )
+    {
+        t = InvoiceCloseCelo.Terms({
             amountIn: AMOUNT_IN,
             advance: ADVANCE,
             recipient: recipient,
             deadline: uint64(block.timestamp + 1 days),
             nonce: 1
         });
-        bytes32 quote = unboundSettlement.quoteDigest(t);
-        InvoiceCloseCelo.Proof memory p =
-            _prove(FACE, BUSINESS, uint256(uint160(CNGN)), t.advance, quote);
+        bytes32 quote = target.quoteDigest(t);
+        p = _prove(FACE, BUSINESS, uint256(uint160(CNGN)), t.advance, quote);
         uint256 localTag = p.signals[0];
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(LENDER_PK, quote);
-        InvoiceCloseCelo.Signature memory lSig = InvoiceCloseCelo.Signature(v, r, s);
-        bytes32 acc = unboundSettlement.acceptanceDigest(quote, localTag);
-        (v, r, s) = vm.sign(NEW_AGENT_PK, acc);
-        InvoiceCloseCelo.Signature memory aSig = InvoiceCloseCelo.Signature(v, r, s);
-        _dealToken(CNGN, address(unboundSettlement), CNGN_FUNDED);
-        _dealToken(USDT, address(unboundSettlement), USDT_FUNDED);
-        uint256 recipientBefore = IERC20(CNGN).balanceOf(recipient);
-        vm.prank(lender);
-        unboundSettlement.close(t, lSig, aSig, p);
-        assertEq(IERC20(CNGN).balanceOf(recipient) - recipientBefore, ADVANCE, "recipient cNGN != advance");
-        assertTrue(unboundSettlement.financed(localTag), "tag not consumed");
+        lSig = InvoiceCloseCelo.Signature(v, r, s);
+        bytes32 acc = target.acceptanceDigest(quote, localTag);
+        (v, r, s) = vm.sign(AGENT_PK, acc);
+        aSig = InvoiceCloseCelo.Signature(v, r, s);
+        _dealToken(CNGN, address(target), CNGN_FUNDED);
+        _dealToken(USDT, address(target), USDT_FUNDED);
     }
 
     // Recompute the quote digest for the current terms, generate a fresh

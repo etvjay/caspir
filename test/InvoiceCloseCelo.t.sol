@@ -40,6 +40,24 @@ interface Vm {
 
 Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
+// Test-only stand-in for the ERC-8004 Identity Registry (same shape as
+// in test/PerQuoteBinding.t.sol): getAgentWallet returns whatever delegate
+// the test sets. Added in the Task 3.2 fix round: close() is fail-closed
+// now, so the in-test deployment must configure a delegate source in
+// setUp or every close reverts DelegateUnset. The delegate here is the
+// agent test account, so the 4.1 closes keep exactly their old behaviour.
+contract MockIdentityRegistry {
+    address public delegate;
+
+    constructor(address initialDelegate) {
+        delegate = initialDelegate;
+    }
+
+    function getAgentWallet(uint256 /* agentId */) external view returns (address) {
+        return delegate;
+    }
+}
+
 contract InvoiceCloseCeloTest {
     // Anvil default test keys — well-known, public, fork-only. Never real funds.
     uint256 constant LENDER_PK = 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d;
@@ -62,6 +80,10 @@ contract InvoiceCloseCeloTest {
     uint256 constant AMOUNT_IN = 100_000_000;
     uint256 constant CNGN_FUNDED = 170_000_000;
     uint256 constant USDT_FUNDED = 25_000_000;
+
+    // The live fork's agentId, for realism in the delegate-source wiring.
+    // The mock registry ignores it; the fork deployment uses the real one.
+    uint256 constant AGENT_ID = 10310;
 
     InvoiceCloseCelo settlement;
     address lender;
@@ -91,6 +113,13 @@ contract InvoiceCloseCeloTest {
             maxInput: 1_000_000_000
         });
         settlement = new InvoiceCloseCelo(cfg);
+        // Mechanical (Task 3.2 fix round 1): configure the delegate source
+        // so the fail-closed close() enforces the Accept against the agent
+        // test account — the 4.1 closes then keep exactly their old
+        // behaviour. The mock registry is fixed (no rotation in this file).
+        MockIdentityRegistry registry = new MockIdentityRegistry(agent);
+        vm.prank(lender);
+        settlement.setDelegateSource(address(registry), AGENT_ID);
         terms = InvoiceCloseCelo.Terms({
             amountIn: AMOUNT_IN,
             advance: ADVANCE,
@@ -139,7 +168,7 @@ contract InvoiceCloseCeloTest {
         _fund(CNGN_FUNDED, USDT_FUNDED);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("TagAlreadyFinanced()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
     }
@@ -151,7 +180,7 @@ contract InvoiceCloseCeloTest {
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(AGENT_PK, quote);
         lenderSig = InvoiceCloseCelo.Signature(v, r, s);
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("WrongLenderSignature()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -162,7 +191,7 @@ contract InvoiceCloseCeloTest {
         // Flipping one Groth16 proof element must fail verification.
         proof.a[0] = proof.a[0] + 1;
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("InvalidProof()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -177,7 +206,7 @@ contract InvoiceCloseCeloTest {
         terms.advance = ADVANCE + 1;
         _resignLender();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(InvoiceCloseCelo.Denied.selector);
+        vm.expectRevert(_err("InvalidProof()"));
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -208,6 +237,16 @@ contract InvoiceCloseCeloTest {
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
         assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
+    }
+
+    // Fix-round RED: the distinct errors do not exist in the contract yet.
+    // _err() computes the expected selector from the intended error
+    // signature, so the suite compiles and these tests fail at runtime
+    // (the close reverts Denied, not the specific reason) instead of
+    // failing to compile. The GREEN commit switches each call site to
+    // InvoiceCloseCelo.<Error>.selector once the contract declares them.
+    function _err(string memory sig) internal pure returns (bytes4) {
+        return bytes4(keccak256(bytes(sig)));
     }
 
     // Recompute the quote digest for the current terms, generate a fresh

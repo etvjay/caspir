@@ -1,6 +1,6 @@
 {
-  "description": "Agent for the Scoped-on-Celo Loops entry: invoice financing on Celo mainnet — Groth16 80% advance proof, lender-signed quote, Altana-scoped close, Textile FX USDT->cNGN settlement. Identity only: no live HTTP service exists yet, so the only endpoint is the agent wallet.",
-  "name": "Scoped — Celo invoice-financing agent",
+  "description": "Agent for the Caspir Loops entry: invoice financing on Celo mainnet — Groth16 80% advance proof, lender-signed quote, Altana-scoped close, Textile FX USDT->cNGN settlement. Identity only: no live HTTP service exists yet, so the only endpoint is the agent wallet.",
+  "name": "Caspir — Celo invoice-financing agent",
   "registrations": [
     {
       "chainId": 42220,

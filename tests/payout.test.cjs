@@ -190,8 +190,8 @@ test('ERC-8021 tag appends the provisional Loops code as a Schema 0 suffix', () 
   const suffix = erc8021Suffix(ERC8021_TAG);
   assert.equal(
     suffix,
-    '0x63656c6f5f36646135613264656532653232120080218021802180218021802180218021',
-    'suffix must be [code][len 0x12][schema 0x00][marker 8021 x8]'
+    '0x63656c6f5f366461356132646565326532110080218021802180218021802180218021',
+    'suffix must be [code: 17 bytes][len 0x11][schema 0x00][marker 8021 x8]'
   );
   const tagged = appendAttributionTag('0xabcdef', ERC8021_TAG);
   assert(tagged.endsWith(suffix.slice(2)), 'tagged data must end with the suffix');
@@ -251,10 +251,42 @@ async function rpc(method, params) {
 
 const BALANCE_OF = '0x70a08231';
 const CLOSE_ABI = [
-  'function quoteDigest((uint256 amountIn, uint64 advance, address recipient, uint64 deadline, uint256 nonce) t) view returns (bytes32)',
-  'function acceptanceDigest(bytes32 quote, uint256 tag) view returns (bytes32)',
-  'function financed(uint256 tag) view returns (bool)',
-  'function balanceOf(address) view returns (uint256)',
+  {
+    name: 'quoteDigest',
+    type: 'function',
+    stateMutability: 'view',
+    inputs: [
+      {
+        name: 't',
+        type: 'tuple',
+        components: [
+          { name: 'amountIn', type: 'uint256' },
+          { name: 'advance', type: 'uint64' },
+          { name: 'recipient', type: 'address' },
+          { name: 'deadline', type: 'uint64' },
+          { name: 'nonce', type: 'uint256' },
+        ],
+      },
+    ],
+    outputs: [{ name: '', type: 'bytes32' }],
+  },
+  {
+    name: 'acceptanceDigest',
+    type: 'function',
+    stateMutability: 'view',
+    inputs: [
+      { name: 'quote', type: 'bytes32' },
+      { name: 'tag', type: 'uint256' },
+    ],
+    outputs: [{ name: '', type: 'bytes32' }],
+  },
+  {
+    name: 'financed',
+    type: 'function',
+    stateMutability: 'view',
+    inputs: [{ name: 'tag', type: 'uint256' }],
+    outputs: [{ name: '', type: 'bool' }],
+  },
 ];
 
 async function dealToken(token, to, amount) {

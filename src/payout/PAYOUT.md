@@ -1,8 +1,11 @@
 # Textile FX payout — USDT -> cNGN (Phase 4, Task 4.2)
 
 Code: `src/payout/textile.cjs` — `previewQuote()`, `getFirmQuote()`,
-`executeSwap()`, `executePayout()`, `appendAttributionTag()` /
-`decodeAttributionTag()` / `erc8021Suffix()`.
+`executeSwap()`, `executePayout()`. The ERC-8021 tag helpers
+(`appendAttributionTag()` / `decodeAttributionTag()` / `erc8021Suffix()` /
+`tagCalldata()` / `decodeTag()` / `codeFromRepo()`) now live canonically in
+`src/attribution/tag.cjs` (Task 4.3); `textile.cjs` only requires and
+re-exports them. (Review M-3, 2026-12-07 01:03 WAT.)
 Tests: `tests/payout.test.cjs` (11 pass; run `node --test tests/payout.test.cjs`).
 
 Local Anvil fork only; no mainnet broadcast, no real funds. Textile has NO

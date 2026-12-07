@@ -1,20 +1,19 @@
 {
-  "settlement": "0x985e76237b6c3ea67ab01c80af1e2edf762206c3",
+  "settlement": "0x8a7255018e7b707a7d49ce052bbc9a5b884f2930",
   "payout": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
-  "payoutName": "Simeon Jude",
-  "deployTxHash": "0x436b8ec8d13a03c3215f8cbdfef3f54566dc12b06086853a6381c94f4eca8aaa",
-  "deployBlock": 84727912,
+  "deployTxHash": "0xa7ba34da4fb407046d508637aa58e43eae241e95a1b7018a74647f0d694d8da9",
+  "deployBlock": 84728573,
   "deployGasUsed": "1090192",
   "deployCostWei": "219128592000000000",
-  "setDelegateSourceTxHash": "0xbbe6801d3e0dc6848c4e6cfd90520114645c0d034bd87b5bbb644bda338608ef",
-  "setDelegateSourceBlock": 84727913,
+  "setDelegateSourceTxHash": "0x7059ae593d36ada64b4ebcc4a757154260d7a90c82a6e0e636815c2c41f8d1d5",
+  "setDelegateSourceBlock": 84728575,
   "setDelegateSourceGasUsed": "73480",
   "setDelegateSourceCostWei": "14769480000000000",
   "config": {
     "governed": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
-    "payout": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
+    "payout": "0x60fCa230712C9b6aEeDB96245d192198Fc41ca9e",
     "lenderSigner": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
-    "verifier": "0x6de72d84a3b6f8e9e053d4b97790613aa0fd4a01",
+    "verifier": "0x6de72d84A3b6F8E9E053D4B97790613aa0FD4a01",
     "usdt": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
     "cngn": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
     "issuerX": "14055244305785228081133285362552340461524792130245357136176820361743972525916",
@@ -36,6 +35,5 @@
   },
   "fixtureOnlyZkey": true,
   "noRescueFunction": true,
-  "deployedAtUtc": "2026-12-07T07:32:41.373Z",
-  "note": "Deploy script verification threw on config() — Config is private, no public getter exists. Deployment verified by decoding the Config struct from the deploy tx input + currentDelegate()/delegateAgentId() readbacks. Script fixed accordingly."
+  "deployedAtUtc": "2026-12-07T07:42:13.198Z"
 }

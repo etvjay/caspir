@@ -1,0 +1,42 @@
+{
+  "settlement": "0x8a7255018e7b707a7d49ce052bbc9a5b884f2930",
+  "recipient": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
+  "recipientName": "Simeon Jude",
+  "rfqId": "rfq_o4sbOZkhtQ9hxPu9",
+  "terms": {
+    "amountIn": "1000000",
+    "advance": "1463719612",
+    "recipient": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
+    "deadline": "1796633135",
+    "nonce": "112218075562459886729988509627449383591390836787434985079024784482565003548546"
+  },
+  "face": "1829649515",
+  "quoteDigest": "0x6fec5c445f3524abbb58e8ca40b47638a05831af347c99e323cecc1ce0988ff6",
+  "tag": "13099952729110806093590040313341500821220551162107029374779417861913350330025",
+  "invoiceId": "20261207003",
+  "proofCheck": {
+    "proveMs": 50002,
+    "localOk": true,
+    "liveOk": true
+  },
+  "fundTxHash": "0x143b901ceb877fcd0cb7345f65317b90ed77c8b1f02bda04780ca28fc93693d9",
+  "fundBlock": 84728632,
+  "fundCostWei": "16806816000000000",
+  "closeTxHash": "0x3695095f354aec1874f6322c0003fff0481ec129372e7a1a72fb7a7cc5a81855",
+  "closeBlock": 84728836,
+  "closeGasUsed": "451805",
+  "closeCostWei": "90812805000000000",
+  "recipientCngnBefore": "0",
+  "recipientCngnAfter": "1463719612",
+  "recipientCngnGain": "1463719612",
+  "settlementCngnAfter": "0",
+  "settlementUsdtAfter": "0",
+  "financedTag": true,
+  "nonceUsed": true,
+  "closeTagCodes": [
+    "celo_b836e07bbac8",
+    "celo_b4f5e7ee7c29"
+  ],
+  "financedEventPresent": true,
+  "closedAtUtc": "2026-12-07T07:46:45.208Z"
+}

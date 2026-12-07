@@ -1,0 +1,35 @@
+{
+  "rfqId": "rfq_o4sbOZkhtQ9hxPu9",
+  "sellAmount": "1000000",
+  "buyAmount": "1463719612",
+  "feeAmount": "199",
+  "takerPays": "1000000",
+  "rateCngnPerUsdt": 1463.719612,
+  "expiresAt": "2026-12-07T07:37:47.000Z",
+  "preApprovalTxHash": null,
+  "swapTxHash": "0x60d1d6cf13c30b51f680ce1768bb133bd85500ece99340c74e5dd54f341d518f",
+  "swapBlock": 84728191,
+  "swapGasUsed": "309595",
+  "swapCostWei": "62228595000000000",
+  "swapTagCodes": [
+    "celo_b836e07bbac8",
+    "celo_b4f5e7ee7c29"
+  ],
+  "takerUsdtBefore": "1204550",
+  "takerUsdtAfter": "204550",
+  "takerUsdtSpent": "1000000",
+  "takerCngnBefore": "0",
+  "takerCngnAfter": "1463719612",
+  "takerCngnReceived": "1463719612",
+  "takerCeloBefore": "1472691048971306029",
+  "takerCeloAfter": "1410462453971306029",
+  "submitResult": {
+    "http": 200,
+    "body": "{\"data\":{\"rfqId\":\"rfq_o4sbOZkhtQ9hxPu9\",\"status\":\"submitted\",\"lateFillCorrectionClosed\":false,\"chainId\":42220,\"sellToken\":\"0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e\",\"buyToken\":\"0xf6829d7393dae24509eb1e52ee8e572e2e271a4f\",\"sellAmount\":\"1000000\",\"buyAmount\":\"1463719612\",\"feeAmount\":\"199\",\"taker\":\"0xc964add6bd284cff20a9db6643e3ee65377092cd\",\"quoteTtlMs\":120000,\"replyBy\":\"2026-12-07T07:35:53.169Z\",\"expiresAt\":\"2026-12-07T07:37:47.000Z\",\"routing\":{\"preferenceApplied\":false,\"restrictionApplied\":false,\"fallbackUsed\":false,\"preferredQuotesReceived\":0,\"openMarketQuotesReceived\":2},\"noQuoteReason\":null,\"txHash\":\"0x60d1d6cf13c30b51f680ce1768bb133bd85500ece99340c74e5dd54f341d518f\",\"submittedAt\":\"2026-12-07T07:35:52.386Z\",\"filledAt\":null,\"failReason\":null,\"createdAt\":\"2026-12-07T07:35:47.669Z\"}}"
+  },
+  "statusResult": {
+    "http": 200,
+    "body": "{\"data\":{\"rfqId\":\"rfq_o4sbOZkhtQ9hxPu9\",\"status\":\"filled\",\"lateFillCorrectionClosed\":false,\"chainId\":42220,\"sellToken\":\"0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e\",\"buyToken\":\"0xf6829d7393dae24509eb1e52ee8e572e2e271a4f\",\"sellAmount\":\"1000000\",\"buyAmount\":\"1463719612\",\"feeAmount\":\"199\",\"taker\":\"0xc964add6bd284cff20a9db6643e3ee65377092cd\",\"quoteTtlMs\":120000,\"replyBy\":\"2026-12-07T07:35:53.169Z\",\"expiresAt\":\"2026-12-07T07:37:47.000Z\",\"routing\":{\"preferenceApplied\":false,\"restrictionApplied\":false,\"fallbackUsed\":false,\"preferredQuotesReceived\":0,\"openMarketQuotesReceived\":2},\"noQuoteReason\":null,\"txHash\":\"0x60d1d6cf13c30b51f680ce1768bb133bd85500ece99340c74e5dd54f341d518f\",\"submittedAt\":\"2026-12-07T07:35:52.386Z\",\"filledAt\":\"2026-12-07T07:35:49.000Z\",\"failReason\":null,\"createdAt\":\"2026-12-07T07:35:47.669Z\"}}"
+  },
+  "completedAtUtc": "2026-12-07T07:35:52.984Z"
+}

@@ -1,0 +1,25 @@
+{
+  "settlement": "0x985e76237b6c3ea67ab01c80af1e2edf762206c3",
+  "payout": "0x60fca230712c9b6e9edb96245d192198fc41ca9e",
+  "deployTxHash": "0x436b8ec8d13a03c3215f8cbdfef3f54566dc12b06086853a6381c94f4eca8aaa",
+  "deployBlock": 84727912,
+  "deployGasUsed": "1090192",
+  "deployCostWei": "219128592000000000",
+  "setDelegateSourceTxHash": "0xbbe6801d3e0dc6848c4e6cfd90520114645c0d034bd87b5bbb644bda338608ef",
+  "setDelegateSourceBlock": 84727913,
+  "setDelegateSourceGasUsed": "73480",
+  "setDelegateSourceCostWei": "14769480000000000",
+  "delegate": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+  "delegateAgentId": "10324",
+  "tagChecks": {
+    "deploy": [
+      "celo_b836e07bbac8",
+      "celo_b4f5e7ee7c29"
+    ],
+    "setDelegateSource": [
+      "celo_b836e07bbac8",
+      "celo_b4f5e7ee7c29"
+    ]
+  },
+  "status": "SUPERSEDED — DO NOT USE. Payout is a transcription typo (9b6e9e) of Simeon Jude 0x60fca230712c9b6aeedb96245d192198fc41ca9e (9b6aee); the close reverted Denied() against it on every attempt (verified on Forno, Ankr, drpc). Its balances are 0/0; no funds ever entered it. Superseded by settlement 0x8a7255018e7b707a7d49ce052bbc9a5b884f2930."
+}

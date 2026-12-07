@@ -51,7 +51,7 @@ const RFQ_API = 'https://api.textilecredit.com/v2';
 // Verified token / reactor addresses (Task 1 verification).
 const USDT = '0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e';
 const CNGN = '0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f';
-const REACTOR = '0xA9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3';
+const REACTOR = '0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3';
 
 // Bound settlement, Task 3.2 fix round 1 (src/contracts/DEPLOYMENT.md).
 const SETTLEMENT = '0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94';

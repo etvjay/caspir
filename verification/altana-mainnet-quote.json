@@ -1,0 +1,61 @@
+{
+  "quotedAtUtc": "2026-12-07T05:23:25.911Z",
+  "quoteMs": 3389,
+  "walletAddress": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+  "adminAddress": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+  "sessionKeyAddress": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+  "design": {
+    "calls": [
+      {
+        "to": "0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94",
+        "signature": "close((uint256,uint64,address,uint64,uint256),(uint8,bytes32,bytes32),(uint8,bytes32,bytes32),(uint256[2],uint256[2][2],uint256[2],uint256[9]))"
+      },
+      {
+        "to": "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3"
+      },
+      {
+        "to": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "signature": "transfer(address,uint256)"
+      },
+      {
+        "to": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "signature": "approve(address,uint256)"
+      }
+    ],
+    "spend": [
+      {
+        "token": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "limit": "1000000",
+        "period": "day"
+      }
+    ],
+    "expiry": 1796707402
+  },
+  "quote": {
+    "lines": [
+      {
+        "chainId": 42220,
+        "kind": "account",
+        "payer": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+        "feeToken": "0x0000000000000000000000000000000000000000",
+        "value": "10998578983595319484n",
+        "needed": "10998578983595319484n",
+        "neededFromRelay": false,
+        "reason": "Not enough CELO for the registration: needs about 21.997157 CELO, you have 0 CELO. Add CELO on Celo."
+      }
+    ],
+    "balances": [
+      {
+        "chainId": 42220,
+        "address": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+        "token": "0x0000000000000000000000000000000000000000",
+        "symbol": "CELO",
+        "decimals": 18,
+        "balance": "0n",
+        "needed": "10998578983595319484n",
+        "sufficient": false
+      }
+    ],
+    "complete": false
+  }
+}

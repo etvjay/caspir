@@ -158,6 +158,7 @@ const SETTLEMENT_READ_ABI = [
     inputs: [{ name: 'registry', type: 'address' }, { name: 'agentId', type: 'uint256' }],
     outputs: [],
   },
+  { name: 'DelegateSourceAlreadySet', type: 'error', inputs: [] },
 ];
 
 const CLOSE_ABI = [

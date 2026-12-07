@@ -109,7 +109,21 @@ p { margin: 0; }
   border-bottom: 1px solid var(--line);
 }
 .appbar .spacer { flex: 1; }
+.appbar .wallet-slot { display: flex; flex-shrink: 0; }
 .menu-btn { display: none; }
+
+/* D4: at phone widths the appbar wraps — the warning pill drops to a
+   second row (via the ::after line break) instead of pushing the
+   Connect wallet button off-screen. Row 1 keeps menu + theme +
+   wallet; the pill keeps its full text. Breakpoint 560px: the
+   single row needs ~437px, so anything below ~470px overflows. */
+@media (max-width: 560px) {
+  .appbar { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+  .appbar .icon-btn:not(.menu-btn) { order: 1; }
+  .appbar .wallet-slot { order: 1; }
+  .appbar::after { content: ""; flex-basis: 100%; height: 0; order: 2; }
+  .appbar .pill { order: 3; margin-top: 8px; }
+}
 .page { padding: 28px; max-width: 1020px; width: 100%; margin: 0 auto; animation: page-in var(--tide) var(--foam-ease); }
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 

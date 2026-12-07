@@ -119,7 +119,9 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           >
             {theme === "light" ? "☾" : "☀"}
           </button>
-          <WalletWidget />
+          <span className="wallet-slot">
+            <WalletWidget />
+          </span>
         </header>
         <main className="page" aria-labelledby="page-title">
           {children}

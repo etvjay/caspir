@@ -1,0 +1,25 @@
+{
+  "recipient": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
+  "recipientName": "Simeon Jude",
+  "amountCelo": "1",
+  "amountWei": "1000000000000000000",
+  "from": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+  "txHash": "0x3934c00ac7b66222e4c1ef516b2831201d4ac94dc790886ef25603ec7f631666",
+  "block": 84738596,
+  "status": "success",
+  "gasUsed": "23090",
+  "gasCostWei": "4675725000000000",
+  "gasCostCelo": "0.004675725",
+  "lenderBalanceBeforeWei": "8032002294497402272",
+  "lenderBalanceAfterWei": "7027326569497402272",
+  "recipientBalanceBeforeWei": "83961510000000000",
+  "recipientBalanceAfterWei": "1083961510000000000",
+  "recipientGainWei": "1000000000000000000",
+  "balanceNote": "First balance reads were stale Forno reads (known issue). Re-verified 2026-12-07 ~11:30 WAT on three RPCs (Forno, drpc, Ankr), all agreeing: Simeon 1.08396151 CELO, lender 7.027326569497402272 CELO. Lender reconciles exactly (8.032002294497402272 - 1 - 0.004675725 gas). Simeon held 0.08396151 before this send, not 0.15: he spent 0.06603849 CELO on his own transactions (nonce 3) between the 0.15 send and this one; explorer APIs would not return his tx list without a key, so what those 3 transactions were is unverified.",
+  "tagCodes": [
+    "celo_b836e07bbac8",
+    "celo_b4f5e7ee7c29"
+  ],
+  "tagSchema": 0,
+  "recordedAt": "2026-12-07T10:29:13.997Z"
+}

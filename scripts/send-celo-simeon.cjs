@@ -21,8 +21,9 @@ const {
 const REPO_ROOT = path.join(__dirname, '..');
 const LENDER_ADDRESS = '0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78';
 const EXPECTED_RECIPIENT = '0x60fca230712c9b6aeedb96245d192198fc41ca9e'; // Simeon Jude, as Jason pasted it
-const AMOUNT = parseEther('0.15');
-const RECORD_PATH = path.join(REPO_ROOT, 'verification', 'simeon-celo-0.15.json');
+const AMOUNT_STR = process.argv[2] || '0.15';
+const AMOUNT = parseEther(AMOUNT_STR);
+const RECORD_PATH = path.join(REPO_ROOT, 'verification', `simeon-celo-${AMOUNT_STR}.json`);
 
 function loadKey(p) {
   const raw = fs.readFileSync(p, 'utf8').trim();
@@ -51,7 +52,7 @@ async function main() {
 
   const lenderBefore = await publicClient.getBalance({ address: LENDER_ADDRESS });
   const recipientBefore = await publicClient.getBalance({ address: recipient });
-  if (lenderBefore < AMOUNT) throw new Error(`lender balance ${formatEther(lenderBefore)} CELO cannot cover 0.15 CELO. No tx sent.`);
+  if (lenderBefore < AMOUNT) throw new Error(`lender balance ${formatEther(lenderBefore)} CELO cannot cover ${AMOUNT_STR} CELO. No tx sent.`);
 
   const txHash = await lenderClient.sendTransaction({ to: recipient, value: AMOUNT });
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
@@ -65,7 +66,7 @@ async function main() {
   const record = {
     recipient,
     recipientName: 'Simeon Jude',
-    amountCelo: '0.15',
+    amountCelo: AMOUNT_STR,
     amountWei: AMOUNT.toString(),
     from: LENDER_ADDRESS,
     txHash,

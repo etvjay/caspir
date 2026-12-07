@@ -70,3 +70,51 @@ It is valid for fixtures and this local fork only. **Never use this verifier
 for real financing.** A production deployment needs a real multi-party
 trusted setup ceremony, and a fresh `zkey contribute` changes the proving key
 — redeploy the verifier whenever the working-tree artifacts are regenerated.
+
+## Sepolia deployment — task S1 (2026-12-07 ~05:24 WAT)
+
+Celo Sepolia, chain 11142220, RPC `https://celo-sepolia.drpc.org`.
+Deployed from the committed `src/proof/Groth16Verifier.sol` (unchanged
+since the fork build; no artifact regeneration).
+
+| Field | Value |
+|---|---|
+| Contract | `Groth16Verifier` (`src/proof/Groth16Verifier.sol`, snarkjs 0.7.6) |
+| Address | `0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486` |
+| Transaction hash | `0x63cff26fa7e9ca92030db04ed679474bcd8a66ce5353c3cf961ac94d02e8e063` |
+| Network | Celo Sepolia, `https://celo-sepolia.drpc.org` |
+| Chain ID | 11142220 |
+| Block | 43333399 (block hash `0xf5a14ecde2a6d6bc1133be20de4dcc3e26779929c9538fea83434039092c68f0`) |
+| Deployer | `0x32DBeA56742A41fBAE70252DCd46847720086c69` (owner) |
+| Status | 1 (success) |
+| Gas used | 506,019 (identical to the fork figure) |
+| Gas price | 50 gwei |
+| Cost | 0.02530095 Sepolia CELO (owner 0.99895 → 0.97364905 CELO) |
+| Deployed code | 2,095 bytes (`eth_getCode` non-empty, verified) |
+| Bytecode | sha256 `7a2bfb66d7ed4fdaf814750695384943b6536dc3ff8f9cd033e1872799d955ca` — byte-identical to the local build artifact `out/Groth16Verifier.sol/Groth16Verifier.json` (`deployedBytecode`, same sha256) |
+| Deployed | 2026-12-07 ~05:24 WAT |
+
+Command (from repo root; key read at run time from `wallets/owner.key`, never printed):
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+forge create src/proof/Groth16Verifier.sol:Groth16Verifier \
+  --rpc-url https://celo-sepolia.drpc.org \
+  --private-key "$(cat wallets/owner.key)" --broadcast --gas-price 50000000000
+```
+
+### On-chain verification (independent viem reads against drpc Sepolia)
+
+- `eth_getCode` at the address: non-empty, 2,095 bytes.
+- `verifyProof` with a fresh real 80% proof from `src/proof/proof.cjs`
+  (fixture: face 100, advance 80, quote `0x1234`) → `true`.
+- Same proof with tampered public signals (signal 8 → 4661) → `false`.
+- `tests/sepolia-deploy.test.cjs` verifier test passes live with
+  `SEPOLIA_VERIFIER_ADDRESS=0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486`.
+
+### Fixture-only zkey warning (Sepolia)
+
+Same warning as above applies on Sepolia: the verifier derives from a
+single-operator fixture-only setup, NOT a trusted setup. **Never use this
+Sepolia verifier for real financing.** It is a test deployment for the
+Sepolia binding/recorded-run tasks only.

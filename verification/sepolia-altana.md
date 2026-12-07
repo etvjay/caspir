@@ -19,7 +19,7 @@ Outcome: **BLOCKED**.
 - Spend cap: exactly the advance, `1,463,462,509` raw TNGN per day (token `0x3D9B49d4730eB8882c793d7750187B74eE26fb88`).
 - Allowlist: settlement `close()` (`0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C`) + Sepolia USDT `transfer` (`0xd077A400968890Eacc75cdc901F0356c943e4fDb`) + TNGN `transfer` (`0x3D9B49d4730eB8882c793d7750187B74eE26fb88`).
 - The Textile LimitOrderReactor has NO Sepolia deployment and is NOT allowlisted; the mainnet reactor address was NOT put in a Sepolia allowlist.
-- Expiry: 24h from grant (unix 1796705869).
+- Expiry: 24h from grant (unix 1796705968).
 
 ## Relay fee quote (quoteGrantSession — nothing signed or sent)
 

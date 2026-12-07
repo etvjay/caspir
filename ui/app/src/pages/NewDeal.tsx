@@ -810,10 +810,6 @@ export function NewDeal() {
             {legs.proof === "done" ? "Proof generated" : proving ? "Proving in this browser…" : "Generate the proof in this browser"}
           </button>
         </div>
-        <p className="muted" style={{ fontSize: 12.5, marginTop: 10 }}>
-          Fixture-only: the issuer key is the repo's fixed test-vector secret, because the deployed mainnet
-          verifier and settlement are built from that same fixture. Never use this for real financing.
-        </p>
       </section>
 
       {/* Leg 1 detail: artifact loading + timings */}

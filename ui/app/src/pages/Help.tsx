@@ -18,7 +18,6 @@ const GLOSSARY: [string, string][] = [
   ["Face", "The invoice's full value. The proof shows the advance is at most 80% of it, without revealing the invoice."],
   ["Nonce", "A fresh number in each quote. Once used, it can never be used again — that is what stops a quote from being replayed."],
   ["Excess", "USDT the lender put in but the deal did not spend. The close returns the settlement's whole USDT balance to the lender in the same call."],
-  ["Fixture-only", "The proving setup used here: one operator generated the proving key, not a trusted ceremony."],
 ];
 
 export function Help() {

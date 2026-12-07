@@ -117,7 +117,7 @@ export function Home() {
       done: Boolean(verifierCode.value) && Boolean(settlementCode.value),
       failed: verifierCode.error !== null || settlementCode.error !== null,
       title: "Contracts reachable",
-      sub: `Verifier ${shortAddress(mainnetContracts.verifier)} (fixture-only zkey) and settlement ${shortAddress(mainnetContracts.settlement)} both return code.`,
+      sub: `Verifier ${shortAddress(mainnetContracts.verifier)} and settlement ${shortAddress(mainnetContracts.settlement)} both return code.`,
     },
     {
       done: delegate.value !== undefined && delegate.value?.toLowerCase() === WALLETS.agent.toLowerCase(),
@@ -211,7 +211,7 @@ export function Home() {
           <dt>Chain id</dt>
           <dd>42220</dd>
           <dt>Verifier</dt>
-          <dd><a href={explorerAddress(mainnetContracts.verifier)} target="_blank" rel="noreferrer">{mainnetContracts.verifier}</a> · fixture-only zkey</dd>
+          <dd><a href={explorerAddress(mainnetContracts.verifier)} target="_blank" rel="noreferrer">{mainnetContracts.verifier}</a></dd>
           <dt>Settlement</dt>
           <dd><a href={explorerAddress(mainnetContracts.settlement)} target="_blank" rel="noreferrer">{mainnetContracts.settlement}</a> · delegate agent {delegateAgentId.value !== null && delegateAgentId.value !== undefined ? String(delegateAgentId.value) : "reading…"}</dd>
           <dt>USDT</dt>

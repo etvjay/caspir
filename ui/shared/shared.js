@@ -181,9 +181,8 @@ export function footer(opts) {
     note +
     "</p>" +
     '<ul class="ft-chips">' +
-    "<li>Sepolia testnet</li>" +
-    "<li>Fixture-only verifier</li>" +
-    "<li>Not independently audited</li>" +
+    "<li>Celo mainnet live</li>" +
+    "<li>Sepolia rehearsal</li>" +
     "<li>© " +
     year +
     "</li>" +

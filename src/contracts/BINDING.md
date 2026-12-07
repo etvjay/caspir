@@ -13,7 +13,7 @@ An Altana `CallPermission` carries only `{to, signature}` (plus, for
 spending, a per-token per-day cap). It can say:
 
 - "the session key may call `close()` (selector `0x187ec212`) on the
-  settlement contract `0x0c626F…` (Task 3.2 binding build)",
+  settlement contract `0xA21DDc…` (Task 3.2 fix-round-1 build)",
 - "the session key may call the Textile LimitOrderReactor",
 - "the session key may call `transfer`/`approve` on USDT, up to exactly
   the advance per day".
@@ -54,34 +54,42 @@ with the converted cNGN) is Task 4.2's acceptance gate; see
 ## 3. How `close()` enforces the binding
 
 `close(quote, accept, proof)` — signature unchanged from Task 4.1 — now
-enforces, in order:
+enforces, in order (fix round 1: every binding failure reverts with a
+distinct error, so a revert proves the binding reason):
 
 1. **Quote not expired:** `block.timestamp >= t.deadline` reverts
-   `Denied`. Same semantics as the Sepolia source (deadline is
+   `QuoteExpired`. Same semantics as the Sepolia source (deadline is
    exclusive: a close must land strictly before it). The check is
    before tag/nonce consumption, so an expired close consumes nothing.
-2. **Lender quote:** the EIP-712 `Quote` must recover to `lenderSigner`
-   (Task 4.1, unchanged). The lender signature alone authorises nothing
-   without the agent `Accept` below.
-3. **Current delegate:** `currentDelegate()` reads the ERC-8004 agent
-   wallet for the configured agentId **live** from the Identity Registry,
-   and the EIP-712 `Accept(quote, tag)` must recover to it. An agent
-   replacement via `setAgentWallet` rotates the delegate with no
-   contract change; an `Accept` from the rotated-out agent reverts
-   `Denied`. The delegate source is configured per deployment by the
-   governed lender via `setDelegateSource(registry, agentId)`.
-4. **Quote hash bound to the proof:** the proof's `quoteHi`/`quoteLo`
+2. **Tag and nonce unused:** `financed[tag]` reverts `TagAlreadyFinanced`;
+   `usedQuote[t.nonce]` reverts `NonceAlreadyUsed` (Task 4.1, now with
+   distinct reasons).
+3. **Lender quote:** the EIP-712 `Quote` must recover to `lenderSigner`
+   (Task 4.1), else `WrongLenderSignature`. The lender signature alone
+   authorises nothing without the agent `Accept` below.
+4. **Current delegate (fail-closed):** `currentDelegate()` reads the
+   ERC-8004 agent wallet for the configured agentId **live** from the
+   Identity Registry. When no delegate source is configured, or the
+   registry read fails or returns zero, the delegate is `address(0)` and
+   `close()` reverts `DelegateUnset` — there is no unbound close. The
+   EIP-712 `Accept(quote, tag)` must recover to the delegate, else
+   `AcceptNotCurrentDelegate`. An agent replacement via `setAgentWallet`
+   rotates the delegate with no contract change; an `Accept` from the
+   rotated-out agent reverts `AcceptNotCurrentDelegate`. The delegate
+   source is configured per deployment by the governed lender via
+   `setDelegateSource(registry, agentId)` — one-time and validated; see §5.
+5. **Quote hash bound to the proof:** the proof's `quoteHi`/`quoteLo`
    signals must equal the hi/lo halves of the presented quote digest,
-   and the Groth16 verifier must accept the proof. See §4 for the
-   `dealBinding` / Poseidon analysis.
-5. **Quote nonce unused:** `usedQuote[t.nonce]` reverts (Task 4.1,
-   unchanged).
+   else `WrongQuoteHash`; the remaining public signals must match the
+   terms and the Groth16 verifier must accept the proof, else
+   `InvalidProof`. See §4 for the `dealBinding` / Poseidon analysis.
 
-Tests: `test/PerQuoteBinding.t.sol` (6 tests, forge, Anvil fork). The
-positive rotation control (close succeeds after rotation with the
-current delegate's `Accept`) proves the rotated-out revert is the
-binding reason, not a misconfigured allowlist or delegate source — that
-control pair is the shape Task 5.1's negative control needs.
+Tests: `test/PerQuoteBinding.t.sol` (11 tests, forge, Anvil fork) and
+`test/InvoiceCloseCelo.t.sol` (8 tests). The positive rotation control
+(close succeeds after rotation with the current delegate's `Accept`)
+proves the rotated-out revert is the binding reason, not a misconfigured
+allowlist or delegate source — that control pair is the shape Task 5.1's
+negative control needs.
 
 ## 4. `dealBinding == Poseidon(tag, quoteHi, quoteLo)` — enforced without an on-chain Poseidon
 
@@ -121,41 +129,47 @@ the audited circomlib Poseidon contract and check
 `signals[1] == poseidon(signals[0], signals[7], signals[8])` explicitly
 — not to write a new one.
 
-## 5. Fail-open when the delegate source is unset — read this before trusting a deployment
+## 5. Fail-closed when the delegate source is unset — read this before trusting a deployment
 
 `currentDelegate()` returns `address(0)` when no delegate source is
 configured, or when the registry read fails (unknown agentId, no code at
-the registry address). `close()` then enforces **no** `Accept` binding.
-That is deliberate, not an oversight, and it is the one place this
-contract diverges from Sepolia (which fails closed: its `currentDelegate()`
-returns `address(0)` when the ENS ownership checks fail, and `close()`
-denies on `delegate == address(0)`).
+the registry address). `close()` then reverts `DelegateUnset`: there is
+no unbound close. This is the fix-round-1 correction of the Task 3.2
+fail-open: the original build skipped the `Accept` check when the
+delegate was zero, so the binding held only on deployments where someone
+remembered to configure the source, and any registry misconfiguration
+silently degraded to the same unbound state. The review (Finding 1,
+Critical) rejected that; the fail-closed rule makes the Accept binding a
+property of `close()` itself.
 
-Why the divergence: Sepolia always has its registry — the ENS
-`InvoiceRegistry` and subregistry exist by construction, so "no
-delegate" always means "misconfigured or revoked". Celo has no
-equivalent always-present registry: the ERC-8004 registry address and
-the agentId are deployment configuration, and the Task 4.1 in-test
-deployments never configure them. Failing closed on unset would break
-those tests, which the brief requires to pass unchanged. So unset means
-unenforced, and the safety moves to the deployment procedure:
+The deployment procedure still matters, but as a liveness requirement
+rather than a safety one:
 
-- the fork deployment script (`src/contracts/Deployment.s.sol`) calls
-  `setDelegateSource` with the real registry
-  (`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`) and the live agentId
-  (`10310` on the current fork) immediately after deploying;
+- the fork deployment script (`src/contracts/Deployment.s.sol`) reverts
+  without `AGENT_ID` and calls `setDelegateSource` with the real
+  registry (`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`) and the live
+  agentId (`10310` on the current fork) immediately after deploying — a
+  deployment with no source set can never settle, so forgetting the
+  wiring is a visible deployment failure, not a silent unbound close;
 - the deployment record (`src/contracts/DEPLOYMENT.md`) verifies
   `currentDelegate()` returns the agent wallet
   (`0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17`);
-- a deployment with no source set is an **unbound close** and must be
-  treated as such — never as evidence of binding.
+- the Task 4.1 in-test deployments configure a source mechanically in
+  `setUp`.
 
-`setDelegateSource` is governed-only (the lender): the lender is
-already trusted to sign quotes and call `close()`, and the delegate
-source is deployment configuration, not per-close data. It may be
-called again if the agent is re-registered under a new agentId; a mere
-agent-wallet rotation needs no call, because `currentDelegate()` reads
-the wallet live.
+`setDelegateSource` is governed-only (the lender) and one-time: once
+set, any further call reverts `DelegateSourceAlreadySet`, and the setter
+rejects a no-code registry or agentId 0 (`InvalidDelegateSource`). The
+one-time rule is what stops the governed lender — the same party that
+signs quotes and calls `close()` — from re-pointing the delegate to an
+address it controls and closing with an `Accept` it signed itself,
+collapsing the two-party requirement to lender-only (review Finding 2,
+Important). A legitimate re-registration under a new agentId is not a
+reason to re-point: agent replacement changes the agent wallet inside
+the ERC-8004 registry for the SAME agentId (`setAgentWallet`), which
+`currentDelegate()` reads live — the registry + agentId pair the source
+points at never changes. A deployment that genuinely needs a different
+registry or agentId must be redeployed.
 
 ## 6. What this does NOT prove
 

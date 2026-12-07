@@ -44,7 +44,7 @@ function loadSdk() {
 }
 
 // --- Addresses (verified, see wallets/ALTANA.md and src/contracts) ---
-const SETTLEMENT_CONTRACT = '0x0c626FC4A447b01554518550e30600136864640B'; // InvoiceCloseCelo, Task 3.2 binding build (fork; supersedes 0x33E45b…)
+const SETTLEMENT_CONTRACT = '0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94'; // InvoiceCloseCelo, Task 3.2 fix-round-1 build (fork; supersedes 0x0c626F… and 0x33E45b…)
 const TEXTILE_REACTOR = '0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3'; // Textile LimitOrderReactor
 const USDT = '0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e';
 const CNGN = '0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f';

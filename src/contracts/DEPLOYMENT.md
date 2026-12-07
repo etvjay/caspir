@@ -2,6 +2,24 @@
 
 Phase 4, Task 4.1. Local Anvil fork only; no mainnet, no real funds, no real keys.
 
+## DO NOT USE — superseded deployments
+
+- **`0x33E45b187da34826aBCEDA1039231Be46f1b05Af` — DO NOT USE.** Task 4.1
+  code: no deadline check, no Accept/delegate check, no binding checks
+  of any kind. It still has code on the fork, but it is an **unbound
+  close** — any test or trace run against it proves nothing about
+  per-quote binding. Downstream tasks must use the current bound
+  deployment below (`0xA21DDc…`). If you arrived here from an old note
+  naming `0x33E45b…`, that note is stale.
+- **`0x0c626FC4A447b01554518550e30600136864640B` — SUPERSEDED.** Task 3.2
+  binding build, but fail-open: `close()` skipped the `Accept` check
+  when no delegate source was configured. Superseded by the fix-round-1
+  build (`0xA21DDc…`, fail-closed). Do not use it for the Task 5.1
+  negative control.
+
+Current bound deployment: **`0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94`**
+(see "Redeployment — Task 3.2 fix round 1" at the end of this file).
+
 ## Deployment
 
 | Field | Value |
@@ -143,7 +161,64 @@ It is still NOT a fully bound close in the submission sense: the guards
 are proven by `test/PerQuoteBinding.t.sol` (6/6), but the recorded
 replacement trace is Task 5.1's job.
 
+> **SUPERSEDED by the Task 3.2 fix-round-1 redeploy below
+> (`0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94`).** This build is
+> fail-open: `close()` skips the `Accept` check when no delegate source
+> is configured (review Finding 1, Critical). Do not use it for the
+> Task 5.1 negative control; use `0xA21DDc…`.
+
 ## Fixture-only zkey — NOT a trusted setup
 
 The verifier was built from a fixture-only zkey (single-operator setup).
 Never use this deployment, or its verifier, for real financing.
+
+## Redeployment — Task 3.2 fix round 1 (2026-12-07 ~01:50 WAT)
+
+After the fix-round-1 changes landed (`6b967e1`: fail-closed `close()`,
+one-time validated `setDelegateSource`, distinct binding errors), the
+settlement was redeployed with the new code and the delegate source wired
+in the same run. The 01:35 WAT deployment above (`0x0c626F…`, Task 3.2
+binding build) is superseded — it still has code on the fork, but it is
+the fail-open build; see the DO-NOT-USE block at the top of this file.
+
+| Field | Value |
+|---|---|
+| Contract | `InvoiceCloseCelo` (`src/contracts/InvoiceCloseCelo.sol`, Task 3.2 fix-round-1 build) |
+| Address | `0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94` |
+| Create tx | `0x36fb04520795996311e36566389eb8a5650722e90d5cc14439d92491faf17dc0` |
+| Create block | 84700590 |
+| Create gas used | 1,089,336 |
+| Deployed code | 3,659 bytes (`eth_getCode` non-empty, verified) |
+| setDelegateSource tx | `0xdcf61bf56441aa7d038b70e4ac2f336fd3a12fd705ef61e2c1c63f4d63a27e03` (from governed `0x70997970C51812dc3A010C7d01b50e0d17dc79C8`, block 84700591, status 1, gas 72,644; `DelegateSourceSet` event emitted) |
+| Network | Anvil fork of Celo mainnet, `http://127.0.0.1:8545` |
+| Chain ID | 42220 |
+| Deployer | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (Anvil default test account 0) |
+| Status | 1 (success) |
+| Verifier | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf` (unchanged) |
+| Delegate source | registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, agentId `10310` |
+| Anvil | PID 1817 |
+
+On-fork verification (cast, 01:50 WAT):
+
+- `currentDelegate()` → `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (the
+  registered agent wallet).
+- `delegateRegistry()` → `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`;
+  `delegateAgentId()` → `10310`.
+- `financed(<tag>)` / `usedQuote(<nonce>)` fresh (new deployment).
+
+Command (from repo root; `Deployment.s.sol` now reverts without
+`AGENT_ID` — verified by dry run before this broadcast):
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+AGENT_ID=10310 \
+forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
+  --rpc-url http://127.0.0.1:8545 --unlocked \
+  --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast
+```
+
+This is the deployment Task 5.1's negative control must run against.
+It is still NOT a fully bound close in the submission sense: the guards
+are proven by `test/PerQuoteBinding.t.sol` (11/11) and
+`test/InvoiceCloseCelo.t.sol` (8/8), but the recorded replacement trace
+is Task 5.1's job.

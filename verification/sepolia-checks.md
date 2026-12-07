@@ -237,11 +237,16 @@ dead fork, and the other six assert the deployment test ran first
 **No-regression — VERIFIED by comparison.** Per the brief, the
 fork-dependent suites were run against a clean checkout of the
 pre-Sepolia commit `a74b06a` in `/tmp/s4-clean(2)` (symlinked
-`node_modules`): the failure list is IDENTICAL to the current code
-— the same 16 tests, the same connection-error root cause. The
-Sepolia identity tests pass 2/2 on the pre-Sepolia code as well
-once the gitignored `wallets/*.key` files are present (see §6 for
-what that comparison run cost). The full-suite run also re-ran the
+`node_modules`): the clean-checkout run first failed 18 tests —
+the same 16 fork-dead failures plus the 2 Sepolia identity tests
+failing on missing gitignored keys (`ENOENT
+/tmp/s4-clean/wallets/agent.key`). After the keys were copied, the
+Sepolia identity tests passed 2/2 on the pre-Sepolia code; the 16
+fork-dependent failures are identical, so the no-regression
+conclusion stands. The raw traces are preserved in this directory
+as `s4-full-suite.log`, `s4-clean-fork.log`, `s4-clean-fails.txt`,
+and `s4-current-fails.txt` (copied from `/tmp`, behind the 53/16/1
+classification and the clean-checkout comparison). The full-suite run also re-ran the
 Sepolia suites a second time — binding 7/7, Altana 3/3, deploy 4/4,
 proof 1/1, identity Sepolia 2/2, all passing — and its binding trace
 (block 43335593 start) is what `verification/sepolia-binding.md`
@@ -285,7 +290,7 @@ treated the registration as absent and minted a fresh token:
 | setAgentURI tx | `0xf252c4a55afd5e504fe3bee7d7cf9e39b327cf64d3f266df367a0cb952b99439` |
 | Block / gas | 43335735 / 314,861 |
 | Cost of the two txs | 47,966,909,319,000,000 wei = **0.04796691 CELO** |
-| AgentId 1253 now | owner = agent wallet, `getAgentWallet(1253)` = agent wallet, `tokenURI(1253)` = the same data: URI as 1252 |
+| AgentId 1253 now | owner = agent wallet, `getAgentWallet(1253)` = agent wallet, `tokenURI(1253)` = the same document as 1252 except the Sepolia registration entry names agentId 1253 |
 
 What did NOT change: agentId **1252** is untouched —
 `ownerOf(1252)`, `getAgentWallet(1252)` and `tokenURI(1252)` still

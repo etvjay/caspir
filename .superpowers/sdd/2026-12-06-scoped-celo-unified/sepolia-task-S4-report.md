@@ -136,9 +136,12 @@ is in `verification/sepolia-checks.md` §5.
 **No-regression — VERIFIED by comparison.** The fork-dependent
 suites were run against a clean checkout of the pre-Sepolia commit
 `a74b06a` in `/tmp/s4-clean(2)` (symlinked `node_modules`): the
-failure list is IDENTICAL to the current code — the same 16 tests,
-the same connection-error root cause — and the Sepolia identity
-tests pass 2/2 on the pre-Sepolia code as well. **The full suite is
+clean-checkout run first failed 18 tests — the same 16 fork-dead
+failures plus the 2 Sepolia identity tests failing on missing
+gitignored keys (`ENOENT /tmp/s4-clean/wallets/agent.key`); after
+the keys were copied, the Sepolia identity tests passed 2/2 on the
+pre-Sepolia code; the 16 fork-dependent failures are identical, so
+the no-regression conclusion stands. **The full suite is
 NOT green and is not presented as green.**
 
 The full-suite run re-ran the Sepolia suites a second time — all
@@ -218,7 +221,7 @@ treated the registration as absent and minted a fresh token:
 | setAgentURI tx | `0xf252c4a55afd5e504fe3bee7d7cf9e39b327cf64d3f266df367a0cb952b99439` |
 | Block / gas | 43335735 / 314,861 |
 | Cost | 47,966,909,319,000,000 wei = **0.04796691 CELO** |
-| AgentId 1253 now | owner = agent wallet, `getAgentWallet(1253)` = agent wallet, `tokenURI(1253)` = the same data: URI as 1252 |
+| AgentId 1253 now | owner = agent wallet, `getAgentWallet(1253)` = agent wallet, `tokenURI(1253)` = the same document as 1252 except the Sepolia registration entry names agentId 1253 |
 
 AgentId **1252 is untouched**: `ownerOf(1252)`,
 `getAgentWallet(1252)` and `tokenURI(1252)` still return the agent

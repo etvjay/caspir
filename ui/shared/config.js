@@ -15,6 +15,29 @@ export const PRODUCT_NAME = "Vouch"; // WORKING PLACEHOLDER, Jason's pick pendin
 export const PRODUCT_TAGLINE = "Private documents. Public proof. Paid in local money.";
 export const PRODUCT_LEDE = "Prove the fact, not the file. Scope the key, not the wallet. Pay in the money people spend.";
 
+// Name candidates (Jason's pick pending — no rename until he picks).
+// The product is zk privacy, not just "private documents": the proof is
+// public, the document is never revealed. Shortlist, zk-factored:
+export const NAME_CANDIDATES = [
+  { name: "zkVeil", why: "Says both halves in one word: zk proof, veiled document." },
+  { name: "Veil", why: "The document stays veiled; only the proof is seen." },
+  { name: "Vouch", why: "The proof vouches for the fact without showing the file." },
+  { name: "Witness", why: "The chain witnesses the proof, never the document." },
+  { name: "Whisper", why: "The proof is whispered; the document never speaks." },
+  { name: "Hush", why: "Short, privacy-first; the document stays hushed." },
+  { name: "Cipher", why: "The document stays enciphered; only the proof is public." },
+  { name: "Shroud", why: "The document stays shrouded; the proof stands in the open." },
+  { name: "Underwrite", why: "The financing verb — underwrite the advance on a proof, not a file." },
+];
+
+// zk framing (Jason, 2026-12-07): the privacy is zero-knowledge.
+// Headline direction: "Prove it without showing it."
+export const ZK_FRAMING = {
+  headline: "Prove it without showing it.",
+  proofLine: "The Groth16 proof reveals one fact — the advance is at most 80% of the face — and nothing else about the document. The proof is public; the document is never revealed.",
+  documentLine: "The document never leaves the business. Only the proof leaves the device.",
+};
+
 // Chains. Sepolia is the live network in this build. Mainnet writes
 // are DISABLED in the app (pre-flight read-only checks only).
 export const CHAINS = {

@@ -271,6 +271,118 @@ test/dev, the independent recipient is still TBD.
 > rotation `0xfca96634…`). Both runs exist on the fork and paid the same
 > amounts to the same TEST/DEV recipient; the LEDGER cites the latest run.
 
+## Sepolia deployment — task S1 (2026-12-07 ~05:24 WAT) — BLOCKED
+
+**Status: NOT DEPLOYED.** The settlement deployment on Celo Sepolia
+(chain 11142220, RPC `https://celo-sepolia.drpc.org`) reverts in the
+constructor, so there is no Sepolia `InvoiceCloseCelo` address, no create
+tx, and no `setDelegateSource` tx. No gas was spent on the settlement
+attempt: `forge script --broadcast` simulates first and refuses to
+broadcast a failing simulation (owner balance unchanged at
+0.973649049999979000 CELO across all three attempts below).
+
+### Root cause (verified, not inferred)
+
+`InvoiceCloseCelo`'s constructor requires code at the USDT and cNGN
+addresses:
+
+```solidity
+require(
+    cfg.verifier.code.length != 0 && cfg.usdt.code.length != 0 && cfg.cngn.code.length != 0
+);
+```
+
+The script hardcodes the MAINNET token addresses
+(USDT `0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`,
+cNGN `0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f`), and on Sepolia both
+return `eth_getCode` = `0x` (verified live 2026-12-07 ~05:23 WAT).
+The deployment therefore reverts before any state is created. This is
+NOT the limitation the brief assumed: the brief said deployment would
+succeed and only `close()` settlement would be blocked at the ERC-20
+transfer step. In fact the constructor blocks the deployment itself —
+there is no Sepolia settlement to test binding against (tasks S2/S5 are
+blocked on this until a decision is made).
+
+Exact revert, from the `forge script` trace (dry run and `--broadcast`
+run, identical):
+
+```
+[132876] → new <unknown>@0x3D9B49d4730eB8882c793d7750187B74eE26fb88
+  └─ ← [Revert] call to non-contract address 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e
+└─ ← [Revert] EvmError: Revert
+Error: script failed: EvmError: Revert
+```
+
+### Intended config (never deployed — recorded so the retry is exact)
+
+| Field | Value |
+|---|---|
+| governed (close caller) | `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` (lender) |
+| payout (recipient) | `0xC933D26230F9D2124b315b037c71d7DC7271EFBF` — RECIPIENT-DEV, TEST/DEV only, never an independent recipient |
+| lenderSigner | `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` (lender) |
+| verifier | `0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486` (Sepolia verifier, task S1 — see `src/proof/DEPLOYMENT.md`) |
+| USDT | `0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e` (mainnet address — **no code on Sepolia**; the blocking address) |
+| cNGN | `0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f` (mainnet address — **no code on Sepolia**) |
+| issuerX / issuerY | fixture test-vector issuer (secret `Buffer.alloc(32, 12)`), as in `Deployment.s.sol` |
+| business | `7` (fixture) |
+| maxInput | `1_000_000_000` (1000 USDT, raw units) |
+| delegate source (intended) | registry `0x8004A818BFB912233c491871b3d84c89A494BD9e`, agentId `1252` |
+| deployer (intended) | `0x32DBeA56742A41fBAE70252DCd46847720086c69` (owner) |
+
+### Commands attempted (from repo root; keys read at run time, never printed)
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+VERIFIER=0xe1b0A5055Cb5cc1fdA68B7ed90a34567b5d83486 \
+GOVERNED=0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78 \
+PAYOUT=0xC933D26230F9D2124b315b037c71d7DC7271EFBF \
+LENDER_SIGNER=0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78 \
+DELEGATE_REGISTRY=0x8004A818BFB912233c491871b3d84c89A494BD9e \
+AGENT_ID=1252 \
+forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
+  --rpc-url https://celo-sepolia.drpc.org --broadcast \
+  --private-keys "$(cat wallets/owner.key)" --private-keys "$(cat wallets/lender.key)" \
+  --sender 0x32DBeA56742A41fBAE70252DCd46847720086c69
+```
+
+Notes: a dry run without `--broadcast` (owner key only) reverted
+identically first. Two `--private-keys` flag forms were tried before the
+working one: a single comma-separated value failed with
+`Failed to decode private key`, and two space-separated values failed
+with `encode length mismatch: expected 0 types, got 1` (forge 1.10.1);
+repeated `--private-keys` flags parse correctly. This flag issue is
+moot for the outcome — the deployment reverts in simulation before any
+broadcast, so the second (lender) signer is never reached.
+
+### What was NOT done (per brief constraints)
+
+- No USDT/cNGN env overrides were added and no test/fake token was
+  deployed (parent instruction).
+- `src/contracts/InvoiceCloseCelo.sol` was NOT changed.
+- No `close()` was attempted or presented as settled on Sepolia — there
+  is no settlement contract to call.
+
+### Decision needed (for the coordinator / Jason)
+
+One of these must be chosen before tasks S2/S5 can run on Sepolia:
+
+1. Deploy minimal ERC-20 stand-ins for USDT/cNGN on Sepolia and deploy
+   the settlement against them (breaks "same artifact/config as the
+   fork"; the constructor check then passes, but `close()` settles in
+   stand-in tokens, not real USDT/cNGN — binding checks still fully
+   testable, settlement still not real).
+2. Change the constructor to drop the `usdt`/`cngn` code-length check
+   (or make it Sepolia-conditional) and redeploy the same script —
+   a contract change, needs review; binding checks unaffected.
+3. Accept no Sepolia settlement and run S2/S5 binding checks against
+   the fork deployment only (fork is dead — Anvil PID 1817 died
+   ~05:05 WAT — so this needs a fork restart, which task S1 was told
+   not to do).
+
+No Sepolia settlement address exists, so `SEPOLIA_SETTLEMENT_ADDRESS`
+is unset and the settlement test in `tests/sepolia-deploy.test.cjs`
+fails (1 fail) until one of the above lands.
+
 ## Deferred minors — Task 4.1 settlement contract (recorded 2026-12-07 01:45 WAT, final-branch review F-8)
 
 These Task 4.1 review minors were previously recorded only in gitignored

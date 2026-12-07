@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  Browser-side Groth16 proving — EVIDENCE TOOLING ONLY, local only.
+  Not a product surface. Not published. Serve from the repo root:
+    python3 -m http.server 8123 --bind 127.0.0.1
+  then open http://127.0.0.1:8123/verification/browser-proof.html
+
+  What this page does: loads snarkjs 0.7.6's shipped browser bundle
+  (node_modules/snarkjs/build/snarkjs.min.js, UMD, exposes `snarkjs`),
+  fetches the project's own proving artifacts
+  (src/proof/invoice_js/invoice.wasm, src/proof/invoice.zkey,
+  src/proof/verification.json), and runs the SAME calls the Node
+  path uses — groth16.fullProve + groth16.verify — on a FIXED
+  test-vector input (the same fixture proof.cjs uses: face 100,
+  advance 80, quote 0x1234, fixed test secret). It proves and verifies
+  in the browser and reports timings.
+
+  What it does NOT do: it does not build the input from a private
+  document. That is the integration step still to build: read the
+  document locally in the page, compute the EdDSA-Poseidon attestation
+  in-page (circomlibjs ships a browser build), and call fullProve with
+  the resulting input. Only the proof leaves the device; the document
+  never does. See verification/browser-proof.md.
+
+  The setup is fixture-only (single-operator zkey, NOT a trusted
+  ceremony). A browser proof proves the statement under that fixture
+  setup only. Never use it for real financing.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser-side Groth16 proof — real invoice figures (evidence only)</title>
+<script src="../node_modules/snarkjs/build/snarkjs.min.js"></script>
+<style>
+  body { font-family: monospace; max-width: 720px; margin: 2em auto; }
+  pre { background: #f4f4f4; padding: 1em; white-space: pre-wrap; }
+  button { font-size: 1em; padding: 0.5em 1em; }
+</style>
+</head>
+<body>
+<h1>Browser-side Groth16 proof — real invoice figures (evidence only)</h1>
+<p>REAL invoice input: INV-2026-1187, face 5,412,625,000,000 raw cNGN (NGN 5,412,625), advance 1,463,719,612 raw cNGN ($1 test size), quote 0x1234 (fixture placeholder — no real quote exists; proof test only).
+Same wasm/zkey and same snarkjs calls as <code>src/proof/proof.cjs</code>. The document is a TRAINING COPY / CLASSROOM SAMPLE — figures are realistic, the transaction is invented.</p>
+<button id="run">Prove + verify in this browser</button>
+<pre id="out">Not run yet.</pre>
+<script>
+const INPUT = {
+  invoiceId: "20261187",
+  face: "5412625000000",
+  business: "7",
+  asset: "8",
+  advance: "1463719612",
+  quoteHi: "0",
+  quoteLo: "4660",
+  issuerX: "14055244305785228081133285362552340461524792130245357136176820361743972525916",
+  issuerY: "303932848471108007452083691844520979836913019261148595334393175411257875235",
+  rX: "10817199845218077335752428083915960844257227139732086866994284269390094738847",
+  rY: "469483554858773594992486159051480932880358709245620586874094075386283276552",
+  s: "5554983762984222464760693357814324568270534496748155581592246841409481972",
+};
+
+document.getElementById('run').addEventListener('click', async () => {
+  const out = document.getElementById('out');
+  const log = (s) => { out.textContent += '\n' + s; };
+  out.textContent = 'Running…';
+  try {
+    const t0 = performance.now();
+    const { proof, publicSignals } = await snarkjs.groth16.fullProve(
+      INPUT,
+      '../src/proof/invoice_js/invoice.wasm',
+      '../src/proof/invoice.zkey',
+      undefined, undefined, { singleThread: true });
+    const t1 = performance.now();
+    const vk = await (await fetch('../src/proof/verification.json')).json();
+    const ok = await snarkjs.groth16.verify(vk, publicSignals, proof);
+    const t2 = performance.now();
+    log('proveMs: ' + Math.round(t1 - t0));
+    log('verifyMs: ' + Math.round(t2 - t1));
+    log('verify: ' + ok);
+    log('publicSignals: ' + publicSignals.length);
+    document.title = 'DONE verify=' + ok;
+  } catch (e) {
+    log('ERROR: ' + (e && e.message ? e.message : e));
+    document.title = 'DONE ERROR';
+  }
+});
+</script>
+</body>
+</html>

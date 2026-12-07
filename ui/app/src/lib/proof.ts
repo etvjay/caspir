@@ -61,14 +61,28 @@ export type ArtifactKey = keyof typeof ARTIFACTS;
 let eddsaPromise: Promise<Awaited<ReturnType<typeof BuildEddsa>>> | null = null;
 let snarkjsPromise: Promise<typeof import("snarkjs")> | null = null;
 
-/** Fetch with progress. Calls onProgress(loaded, total) as bytes arrive. */
+/**
+ * Fetch with progress. Calls onProgress(loaded, total) as bytes arrive.
+ *
+ * `expectedTotal` is the DECOMPRESSED size of the artifact (from
+ * ARTIFACT_SIZES) and is authoritative. The `content-length` header
+ * must NOT be used as the total: servers that gzip (GitHub Pages
+ * gzips .wasm/.zkey/.json) report the COMPRESSED size there, while
+ * `fetch` transparently decompresses the stream — so the reader yields
+ * decompressed bytes against a compressed total. That is exactly how
+ * the live app reported "Loaded 8.31 MiB of 3.77 MiB": 8.31 MiB is the
+ * decompressed wasm+zkey (3,322,893 + 5,386,560 bytes) and 3.77 MiB is
+ * the sum of the gzipped content-lengths (1,029,582 + 2,921,847 + 2,130).
+ * Without an expected total the header is used as a fallback.
+ */
 export async function fetchWithProgress(
   url: string,
   onProgress: (loaded: number, total: number) => void,
+  expectedTotal?: number,
 ): Promise<Uint8Array> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not fetch ${url} (HTTP ${res.status})`);
-  const total = Number(res.headers.get("content-length") || 0);
+  const total = expectedTotal ?? Number(res.headers.get("content-length") || 0);
   if (!res.body) {
     const buf = new Uint8Array(await res.arrayBuffer());
     onProgress(buf.length, total || buf.length);
@@ -162,7 +176,7 @@ export async function proveInBrowser(
     fetchWithProgress(ARTIFACTS.wasm, (loaded, total) => {
       progress.wasm = { loaded, total: total || ARTIFACT_SIZES.wasm, done: false };
       report();
-    }).then((b) => {
+    }, ARTIFACT_SIZES.wasm).then((b) => {
       progress.wasm.done = true;
       report();
       return b;
@@ -170,7 +184,7 @@ export async function proveInBrowser(
     fetchWithProgress(ARTIFACTS.zkey, (loaded, total) => {
       progress.zkey = { loaded, total: total || ARTIFACT_SIZES.zkey, done: false };
       report();
-    }).then((b) => {
+    }, ARTIFACT_SIZES.zkey).then((b) => {
       progress.zkey.done = true;
       report();
       return b;
@@ -178,7 +192,7 @@ export async function proveInBrowser(
     fetchWithProgress(ARTIFACTS.vk, (loaded, total) => {
       progress.vk = { loaded, total: total || ARTIFACT_SIZES.vk, done: false };
       report();
-    }).then((b) => {
+    }, ARTIFACT_SIZES.vk).then((b) => {
       progress.vk.done = true;
       report();
       return b;

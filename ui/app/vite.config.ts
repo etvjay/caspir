@@ -23,7 +23,18 @@ function cspMeta(walletConnect: boolean): string {
   }
   const policy = [
     "default-src 'self'",
-    "script-src 'self'",
+    // 'wasm-unsafe-eval' (not 'unsafe-eval'): snarkjs fullProve compiles
+    // the invoice wasm in this tab. Without it the browser refuses
+    // WebAssembly.compile() and the in-browser proof fails — surfaced
+    // 2026-12-07 once the Buffer shim unblocked proving. No eval() of
+    // JavaScript is allowed; this only permits WASM compilation.
+    "script-src 'self' 'wasm-unsafe-eval'",
+    // snarkjs spawns its proving workers from Blob URLs (the worker code
+    // is bundled with the app; the blob only wraps it). Without
+    // worker-src, script-src is the fallback and 'self' does not cover
+    // blob: — worker creation is blocked and fullProve hangs with no
+    // error. Surfaced 2026-12-07 as 4 blocked blob-worker errors.
+    "worker-src 'self' blob:",
     "style-src 'self' 'sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='", // RainbowKit injects one inline <style> ([data-rk] vars, 2309 chars); allowed by hash only — verified live in the browser, no 'unsafe-inline'.
     "img-src 'self' data:",
     "font-src 'self'",

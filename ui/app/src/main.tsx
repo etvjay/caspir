@@ -1,4 +1,5 @@
 import { StrictMode } from "react";
+import "./polyfills"; // Buffer shim — must run before snarkjs/circomlibjs load.
 import { createRoot } from "react-dom/client";
 import "@rainbow-me/rainbowkit/styles.css";
 import "./tokens.css";

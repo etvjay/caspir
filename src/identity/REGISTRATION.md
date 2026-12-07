@@ -170,3 +170,8 @@ hand-edited.
 node --test tests/identity.test.cjs   # Sepolia 2/2 pass; fork 2/2 pass only while Anvil is live (dead since 2026-12-07 ~05:05 WAT)
 npm test                              # full suite (fork legs need a live Anvil)
 ```
+
+> Note: `npm test` is no longer side-effect-free on Sepolia — any fork
+> re-registration rewrites `agent.json`, and the next full-suite run then
+> sends a Sepolia `setAgentURI` (~0.016 CELO) via the re-point path in
+> `registerAgent()` before the Sepolia entry is current again.

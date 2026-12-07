@@ -28,7 +28,7 @@ BLOCKED / UNVERIFIED: none on the fork. The ORIGINAL deployment
 84695562) is on the dead Anvil PID 3367 — it has no code on the current fork
 and must not be used.
 
-## ERC-8004 identity — LANDED (fork)
+## ERC-8004 identity — LANDED (fork + Sepolia)
 
 | Item | Evidence |
 |---|---|

@@ -42,7 +42,7 @@ the SelfAgentRegistry on Celo Sepolia.
   `0xba44ab640` = 50.001 gwei; Forno `0xc393e6d00` = 52.5 gwei.
   (An early working note misread `0xba43b7400` as 795 gwei — wrong;
   `0xba43b7400` is 50 gwei. The receipts below are the authority.)
-- `eth_estimateGas` register (729-char base URI): `0xa4a5b` = 674,651
+- `eth_estimateGas` register (729-char base URI): `0xa4a5b` = 674,395
   gas; viem `estimateGas` 674,395; `eth_call` binary search 671,422.
   Fork register receipt for comparison: 644,458 gas.
 - `setAgentURI` gas: fork receipt 223,030 gas (same code family; Sepolia
@@ -50,7 +50,7 @@ the SelfAgentRegistry on Celo Sepolia.
 - L1 data fee: GasPriceOracle (`0x4200…000F`) `getL1Fee(bytes)` = 0 for
   both calldata blobs (`l1BaseFee` 1,016,202 wei); both receipts confirm
   `l1Fee: 0`.
-- Estimated total at 50 gwei: (674,651 + ~223,030) × 50 gwei ≈ 0.045
+- Estimated total at 50 gwei: (674,395 + ~223,030) × 50 gwei ≈ 0.045
   CELO — well within the 1 CELO balance, so the brief's STOP condition
   (estimate exceeds balance) did NOT trigger.
 

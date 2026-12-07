@@ -353,7 +353,7 @@ not exist; deployment records live in `src/proof/DEPLOYMENT.md`,
   the recorded traces were executed by the lender EOA via the test
   harness, not a session key.
 - **No mainnet transaction.** Every tx hash in this repo is an
-  Anvil-fork tx. All wallets are unfunded on mainnet.
+  Anvil-fork tx except the two Celo Sepolia ERC-8004 txs. All wallets are unfunded on mainnet.
 - **No trusted setup.** The verifier is built from a fixture-only
   zkey (single-operator setup). Never use it for real financing.
 - **No Sepolia leg except identity.** Sepolia ERC-8004 registration

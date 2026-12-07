@@ -220,7 +220,7 @@
   function openResult(i) {
     var item = results[i];
     if (!item) return;
-    var url = docRoot + "content/" + item.entry.url;
+    var url = docRoot + item.entry.url;
     if (item.heading) url += "#" + item.heading.id;
     window.location.href = url;
   }

@@ -199,6 +199,49 @@ function readState(statePath) {
   }
 }
 
+// A read that reverts on-chain proves the recorded token does not exist:
+// the ERC-8004 registry is an ERC-721, and ownerOf/tokenURI revert for a
+// nonexistent tokenId (revert signature 0x7e273289,
+// ERC721NonexistentToken). viem surfaces that as a
+// ContractFunctionExecutionError whose cause is a
+// ContractFunctionRevertedError — walk the cause chain, because the outer
+// error's own name is ContractFunctionExecutionError. A transport/RPC
+// failure (HttpRequestError, TimeoutError, ...) has no such cause and
+// proves nothing.
+function isTokenAbsentError(err) {
+  let cur = err;
+  while (cur) {
+    if (cur.name === 'ContractFunctionRevertedError') return true;
+    cur = cur.cause;
+  }
+  return false;
+}
+
+// Decide what a recorded registration means, given a read function
+// (injected so tests can stub the read without sending a live tx).
+// Returns { outcome: 'current', onchain } when the recorded token exists
+// and belongs to the agent, or { outcome: 'absent' } when the read PROVES
+// the token absent (on-chain revert) or owned by someone else. Any other
+// read error is rethrown: on Sepolia a transient drpc failure must never
+// fall through to a fresh register(), which would mint a second agentId
+// (~0.033 CELO) and orphan the recorded one.
+async function checkRecordedRegistration(readFn, agentId) {
+  let onchain;
+  try {
+    onchain = await readFn(agentId);
+  } catch (err) {
+    if (isTokenAbsentError(err)) return { outcome: 'absent' };
+    throw err;
+  }
+  if (
+    onchain.owner.toLowerCase() !== AGENT_ADDRESS.toLowerCase() ||
+    onchain.agentWallet.toLowerCase() !== AGENT_ADDRESS.toLowerCase()
+  ) {
+    return { outcome: 'absent' };
+  }
+  return { outcome: 'current', onchain };
+}
+
 // Upsert the registration for this network into agent.json, keeping the
 // other networks' entries. Appending a Sepolia entry changes the published
 // file, which makes the fork entry's on-chain URI stale — the fork leg is
@@ -223,7 +266,7 @@ async function sepoliaFees(client) {
   return {
     baseFee,
     maxFeePerGas: baseFee + 10_000_000n, // 0.01 gwei headroom over base fee
-    maxPriorityFeePerGas: 1_000_000n, // 0.000001 gwei, matches viem's default
+    maxPriorityFeePerGas: 1_000_000n, // 0.001 gwei, matches viem's default
   };
 }
 
@@ -275,22 +318,41 @@ async function registerAgent(rpcUrl) {
   // instead of minting a new token.
   const state = readState(config.statePath);
   if (state && state.agentId !== undefined) {
-    // Stale state (e.g. Anvil restarted on a fresh fork) throws on the
+    // Stale state (e.g. Anvil restarted on a fresh fork) reverts on the
     // read — only then do we fall through to re-register below. A failed
     // re-point must NOT fall through: it would mint a second agentId.
-    let onchain = null;
-    try {
-      onchain = await readIdentityRegistry(rpcUrl, state.agentId);
-    } catch {
-      onchain = null;
-    }
-    if (onchain
-      && onchain.owner.toLowerCase() === AGENT_ADDRESS.toLowerCase()
-      && onchain.agentWallet.toLowerCase() === AGENT_ADDRESS.toLowerCase()) {
+    // Any other read error (RPC down, timeout) throws and sends nothing.
+    const { outcome, onchain } = await checkRecordedRegistration(
+      (id) => readIdentityRegistry(rpcUrl, id),
+      state.agentId,
+    );
+    if (outcome === 'current') {
       if (onchain.agentURI === publishedAgentJsonUrl()) {
         return state;
       }
       const agentURI = publishedAgentJsonUrl();
+      if (config.label === 'sepolia') {
+        // Affordability gate for the re-point setAgentURI (same gate as
+        // the fresh-register path below): estimate first, and stop with
+        // the exact shortfall instead of sending a tx the balance
+        // cannot pay for.
+        const fees = await sepoliaFees(client);
+        const gas = await client.estimateGas({
+          account,
+          address: config.registry,
+          abi: IDENTITY_REGISTRY_ABI,
+          functionName: 'setAgentURI',
+          args: [BigInt(state.agentId), agentURI],
+        });
+        const cost = gas * fees.maxFeePerGas;
+        const balance = await client.getBalance({ address: account.address });
+        if (cost > balance) {
+          throw new Error(
+            `Sepolia setAgentURI() (re-point) unaffordable: estimated ${gas} gas x ${fees.maxFeePerGas} wei = ${cost} wei, ` +
+              `balance ${balance} wei, shortfall ${cost - balance} wei. No tx sent.`,
+          );
+        }
+      }
       const { hash, receipt } = await setAgentURI(client, wallet, config, state.agentId, agentURI);
       const updated = {
         ...state,
@@ -430,4 +492,5 @@ module.exports = {
   registerAgent,
   readIdentityRegistry,
   publishedAgentJsonUrl,
+  checkRecordedRegistration,
 };

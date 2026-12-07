@@ -14,6 +14,88 @@ nothing on mobile, and docs search from the docs home page navigates to
 a 404. Plus one axe failure on every surface, a CSP violation on every
 app route, and mobile horizontal overflow in the app. Details below.
 
+## Fix loop — D1–D3 (2026-12-07 ~07:00–07:03 WAT)
+
+All three HIGH defects are fixed, re-tested in headless Chromium
+(Playwright, same harness, `python3 -m http.server 8130` serving
+`ui/`), and committed separately on top of `b2a26f9`. `check-tokens`
+still PASS (51 tokens, no literals). First-load budget still holds:
+the changed JS measures landing.js 5.8 KB, motion.js 8.9 KB,
+docs.js 3.2 KB (gzip -9) — roughly 1 KB over the pre-fix first-load
+total of 180,696 B against the 300 KB budget. D4–D6 remain open
+(out of scope for this loop — see "Still open" at the end).
+
+### D1 — FIXED (commit `f496aab`)
+`ui/shared/motion.js`: `initMotion()` now returns the nav handle
+(`{ nav, destroy() }`); `destroy()` unchanged, drop-down nav path
+untouched. `ui/landing/landing.js`: `motionNav` is true only when
+`handle.nav` is non-null, so `installBurgerFallback()` now runs for
+the plain nav. The fallback gained a double-install guard, focus to
+the first menu link on open, Tab past the last link closes the menu,
+Shift+Tab from the first link closes and returns focus to the burger,
+Escape closes and returns focus (kept), link click closes (kept);
+open/close is a synchronous class + `hidden` toggle, so it works
+instantly under Calm water. Re-test: 31/31 checks PASS
+(`fix-d1.json`) — mobile 390×844 real click/Enter/Space toggle,
+`aria-expanded` true, `#nav-mobile` 223px, Tab walks all 4 links,
+Escape returns focus, 0 focused elements hidden under the nav;
+desktop 1440×900 unchanged; Calm water instant. Screenshot:
+`fix-d1-burger-open-mobile.png` (open menu — replaces the old
+closed-state evidence). Follow-up, not a failure: after clicking an
+in-page anchor link (#product / #how) focus stays on the now-hidden
+link; external links navigate away so it only matters for the two
+anchors.
+
+### D2 — FIXED (commit `f57c7d2`)
+`ui/docs/docs.js:223`, one line: `openResult()` now builds
+`url = docRoot + item.entry.url` instead of
+`docRoot + "content/" + item.entry.url`. `data-root` and the search
+index URLs were both already content-relative, so the old formula
+doubled `content/` from the docs home only; no `build.mjs` change was
+needed. Docs rebuilt (`node ui/docs/build.mjs`: 8 pages, search-index
+unchanged in shape; generated pages byte-identical, they load
+`docs.js` by `<script src>`). Re-test: 5/5 PASS (`fix-d2.json`) —
+docs home + Enter on "WrongQuoteHash" lands on
+`/docs/content/guide/the-loop.html` (200, H1 "Guide / The loop"),
+same by click, same from the nested page, quickstart result lands on
+`get-started/quickstart.html`, heading-anchor result lands with
+`#replacing-the-agent` in view; no URL contains `/content/content/`.
+Screenshot: `fix-d2-search-result.png`.
+
+### D3 — FIXED (commit `09f252e`)
+`ui/app/vite.config.ts:28`: `style-src 'self'` →
+`style-src 'self' 'sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='`.
+The hash was verified, not taken on faith: the pre-fix app's live
+`securitypolicyviolation` event plus the injected `<style>` element's
+textContent (2,309 chars, RainbowKit `[data-rk]{...}`) hashed in Node
+to exactly the reported hash; the browser's console error named it
+independently. Two consecutive `npm run build`s are byte-identical
+(`dist/index.html`, bundle `index-CFjdT6bX.js`), so the hash is stable
+across builds. `ui/app/index.html:9`: static title
+`Scoped-on-Celo — …` → `Caspir — Prove it without showing it`
+(matches the runtime title). Re-test: all 4 routes × desktop
+1440×900 + mobile 390×844 — 0 `securitypolicyviolation` events, 0
+CSP console errors, Connect wallet widget + "MAINNET WRITES DISABLED"
+pill present everywhere (`fix-d3.json`); pre-JS title confirmed with
+JS disabled. Screenshot: `fix-d3-app-home-desktop.png`. Note:
+`ui/app/dist/` is gitignored, so the rebuilt dist exists on disk
+(it is what was re-tested) but is not in the commit — the fix itself
+is in source and committed. The one remaining CSP console message per
+route is the D8 `frame-ancestors`-in-`<meta>` warning, not a
+violation; out of scope here.
+
+## Still open after this loop
+
+D4 (app 33px overflow at 390px), D5 (axe contrast, `--ink3`), D6
+(flaky mobile CLS) — unchanged, not attempted. The app DOM proof
+path (click → prove in a real browser) and a live end-to-end deal
+from the app are still unexecuted. Live Sepolia reads remain
+unmeasurable from this VM's headless Chromium (egress-proxy CONNECT
+failure — environment artifact, same as before); the Unverified
+fallback is what was verified. `ui/app/dist/assets/motion-*.js`
+contains a stale minified copy of motion.js (frozen build artifact);
+it is not a live caller of the shared module and was not touched.
+
 ## Per-surface results
 
 | Surface | Console errors | Page errors | Failed requests | CSP violations | Axe violations | CLS | Overflow @390px |

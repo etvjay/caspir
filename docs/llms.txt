@@ -1,7 +1,7 @@
 # Caspir
 > Private documents. Public proof. Paid in local money.
 
-These docs describe the product as it runs on Celo Sepolia (chain 11142220). Nothing here is a mainnet claim: no mainnet transaction has run yet.
+These docs describe the product as it runs on Celo mainnet (chain 42220), with the Celo Sepolia rehearsal alongside it. The mainnet run settled: agentId 10324 registered, the Groth16 verifier and settlement deployed, a Textile swap filled (1 USDT → 1,463,719,612 cNGN), and a close settled exactly the advance to Simeon Jude. The Altana session key was not granted on mainnet; the close ran under the lender-EOA fallback.
 
 ## Start here
 
@@ -12,10 +12,10 @@ These docs describe the product as it runs on Celo Sepolia (chain 11142220). Not
 
 - [The loop](content/guide/the-loop.md): Seven steps from a private document to a paid advance — and the eight checks the chain runs, in order, before a single token moves.
 - [Proofs and quotes](content/guide/proofs-and-quotes.md): The proof reveals one fact and nothing else. The quote binds one deal to one proof. This page says exactly what each one proves — and what neither proves.
-- [Verify a run](content/guide/verify-a-run.md): Re-read the recorded Sepolia run on Celoscan yourself: the close transaction, the payout, and the two markers the contract leaves behind.
+- [Verify a run](content/guide/verify-a-run.md): Re-read the recorded mainnet run on Celoscan yourself: the close transaction, the payout, and the two markers the contract leaves behind — then the Sepolia rehearsal.
 
 ## Reference
 
-- [Evidence](content/reference/evidence.md): Every deployment, transaction, and test result behind the Sepolia claims — each hash linked to Celoscan, each leg with its status.
+- [Evidence](content/reference/evidence.md): Every deployment, transaction, and test result behind the mainnet and Sepolia claims — each hash linked to Celoscan, each leg with its status.
 - [Limits](content/reference/limits.md): The six honest limits of this build, in full — plus the funding-model note: the settlement contract has no rescue, so the pre-flight checks are the safety.
-- [FAQ](content/reference/faq.md): What happens when a close reverts, whether the agent can be replaced, why the payout is in TNGN on Sepolia, and what mainnet needs.
+- [FAQ](content/reference/faq.md): What happens when a close reverts, whether the agent can be replaced, why the payout is in TNGN on Sepolia, and what mainnet still needs.

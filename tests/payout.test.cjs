@@ -329,7 +329,11 @@ async function buildCloseArgs(recipient, nonce) {
     asset: BigInt(CNGN),
     advance: ADVANCE,
     quote,
-    invoiceId: 1029384756n,
+    // Fresh invoiceId per run: the circuit tag is Poseidon(issuerX,
+    // issuerY, invoiceId), so a fixed invoiceId would reuse the same tag
+    // and a re-run would revert TagAlreadyFinanced on the persistent fork
+    // deployment. (Forge tests dodge this with a fresh contract per test.)
+    invoiceId: 1029384756n + nonce,
   });
   const { solidity: p } = await prove(input);
   const proof = {

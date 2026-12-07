@@ -3,14 +3,14 @@
   "name": "Caspir — Celo invoice-financing agent",
   "registrations": [
     {
-      "chainId": 42220,
-      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
-      "agentId": 10310
-    },
-    {
       "chainId": 11142220,
       "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
       "agentId": 1252
+    },
+    {
+      "chainId": 42220,
+      "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "agentId": 10324
     }
   ],
   "services": [

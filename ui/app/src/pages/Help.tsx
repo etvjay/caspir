@@ -1,5 +1,5 @@
-// Help: plain-words glossary, from config.js. The honest limits live
-// in the docs, not in the app.
+// Help: plain-words glossary, from config.js. The record of the run's
+// bounds lives in the repo, not in the app.
 import { NAME_CANDIDATES, PRODUCT_NAME, ZK_FRAMING } from "../../../shared/config.js";
 import { Pill } from "../components/Pill";
 import { PageHead } from "../components/Shell";

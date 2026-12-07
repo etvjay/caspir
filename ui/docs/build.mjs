@@ -81,7 +81,6 @@ const NAV = [
     section: "Reference",
     pages: [
       { slug: "reference/evidence" },
-      { slug: "reference/limits" },
       { slug: "reference/faq" },
     ],
   },
@@ -467,10 +466,11 @@ function expandTokens(body) {
 // ui/shared/shared.js when the landing agent ships it.
 function footerHtml(page) {
   const r = (t) => relTo(page.slug, t);
+  const up = "../".repeat(page.slug === "index" ? 0 : page.slug.split("/").length - 1);
   const app = relToRoot(page.slug, `ui/app/${APP_HASH}`);
   const landing = relToRoot(page.slug, "ui/landing/index.html");
   return `<footer class="ft" id="site-foot"><div class="ft-panel">
-<div class="ft-brand"><p class="ft-name"><span class="ft-name-grey">${esc(PRODUCT_NAME)}</span> docs</p>
+<div class="ft-brand"><p class="ft-name"><img class="ft-mark-img" src="${up}../../shared/brand/caspir-mark-light-64.png" alt="" width="28" height="28"><span class="ft-name-grey">${esc(PRODUCT_NAME)}</span> docs</p>
 <p class="ft-tag">${esc(PRODUCT_TAGLINE)}</p></div>
 <div class="ft-grid">
 <div class="ft-side"><h2 class="ft-h">Docs</h2>
@@ -478,8 +478,7 @@ function footerHtml(page) {
 <a href="${r("get-started/quickstart.html")}">Quickstart</a>
 <a href="${r("guide/the-loop.html")}">The loop</a>
 <a href="${r("guide/verify-a-run.html")}">Verify a run</a>
-<a href="${r("reference/evidence.html")}">Evidence</a>
-<a href="${r("reference/limits.html")}">Limits</a></div>
+<a href="${r("reference/evidence.html")}">Evidence</a></div>
 <div class="ft-side"><h2 class="ft-h">Product</h2>
 <a href="${app}">Open the app</a>
 <a href="${landing}">Landing page</a>
@@ -492,9 +491,10 @@ function footerHtml(page) {
 
 function navHtml(page) {
   const r = (t) => relTo(page.slug, t);
+  const up = "../".repeat(page.slug === "index" ? 0 : page.slug.split("/").length - 1);
   const app = relToRoot(page.slug, `ui/app/${APP_HASH}`);
   return `<header class="nav-wrap"><nav class="nav" aria-label="Main">
-<a class="logo" href="${r("index.html")}" aria-label="${esc(PRODUCT_NAME)} docs home"><span class="logo-disc" aria-hidden="true">${esc(PRODUCT_NAME[0])}</span><span class="logo-name">${esc(PRODUCT_NAME)}</span><span class="logo-sub">Docs</span></a>
+<a class="logo" href="${r("index.html")}" aria-label="${esc(PRODUCT_NAME)} docs home"><span class="logo-disc" aria-hidden="true"><img src="${up}../../shared/brand/caspir-mark-64.png" alt="" width="28" height="28"></span><span class="logo-name">${esc(PRODUCT_NAME)}</span><span class="logo-sub">Docs</span></a>
 <div class="nav-links">
 <a href="${r("get-started/quickstart.html")}">Quickstart</a>
 <a href="${r("guide/the-loop.html")}">The loop</a>
@@ -554,6 +554,9 @@ function renderPage(page, ctx) {
 <meta name="description" content="${esc(page.fm.description ?? "")}">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" sizes="32x32" href="${up}../../shared/brand/favicon-32.png">
+<link rel="icon" type="image/x-icon" href="${up}../../shared/brand/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="${up}../../shared/brand/favicon-180.png">
 <link rel="stylesheet" href="${up}../../shared/tokens.css">
 <link rel="stylesheet" href="${up}../docs.css">
 <script src="${up}../../shared/boot.js"></script>

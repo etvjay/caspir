@@ -8,6 +8,9 @@
 <meta name="description" content="Re-read the recorded mainnet run on Celoscan yourself: the close transaction, the payout, and the two markers the contract leaves behind — then the Sepolia rehearsal.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../shared/brand/favicon-32.png">
+<link rel="icon" type="image/x-icon" href="../../../shared/brand/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../shared/brand/favicon-180.png">
 <link rel="stylesheet" href="../../../shared/tokens.css">
 <link rel="stylesheet" href="../../docs.css">
 <script src="../../../shared/boot.js"></script>
@@ -15,7 +18,7 @@
 <body>
 <a class="skip" href="#doc">Skip to content</a>
 <header class="nav-wrap"><nav class="nav" aria-label="Main">
-<a class="logo" href="../index.html" aria-label="Caspir docs home"><span class="logo-disc" aria-hidden="true">C</span><span class="logo-name">Caspir</span><span class="logo-sub">Docs</span></a>
+<a class="logo" href="../index.html" aria-label="Caspir docs home"><span class="logo-disc" aria-hidden="true"><img src="../../../shared/brand/caspir-mark-64.png" alt="" width="28" height="28"></span><span class="logo-name">Caspir</span><span class="logo-sub">Docs</span></a>
 <div class="nav-links">
 <a href="../get-started/quickstart.html">Quickstart</a>
 <a href="./the-loop.html">The loop</a>
@@ -28,7 +31,7 @@
 </nav></header>
 <div class="shell">
 <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-nav">Docs menu</button>
-<nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav"><h2 class="side-h">Start here</h2><ul><li><a href="../index.html">What Caspir is</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li></ul><h2 class="side-h">Guide</h2><ul><li><a href="./the-loop.html">The loop</a></li><li><a href="./proofs-and-quotes.html">Proofs and quotes</a></li><li><a href="./verify-a-run.html" aria-current="page">Verify a run</a></li></ul><h2 class="side-h">Reference</h2><ul><li><a href="../reference/evidence.html">Evidence</a></li><li><a href="../reference/limits.html">Limits</a></li><li><a href="../reference/faq.html">FAQ</a></li></ul></div></nav>
+<nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav"><h2 class="side-h">Start here</h2><ul><li><a href="../index.html">What Caspir is</a></li><li><a href="../get-started/quickstart.html">Quickstart</a></li></ul><h2 class="side-h">Guide</h2><ul><li><a href="./the-loop.html">The loop</a></li><li><a href="./proofs-and-quotes.html">Proofs and quotes</a></li><li><a href="./verify-a-run.html" aria-current="page">Verify a run</a></li></ul><h2 class="side-h">Reference</h2><ul><li><a href="../reference/evidence.html">Evidence</a></li><li><a href="../reference/faq.html">FAQ</a></li></ul></div></nav>
 <main class="doc" id="doc"><article>
 <header class="doc-head">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Docs</a><span aria-hidden="true"> / </span><span>Guide</span></nav>
@@ -102,7 +105,7 @@ cast call 0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C \
 <details class="toc-inline"><summary>On this page</summary><ul><li class="toc-2"><a href="#the-recorded-mainnet-run" data-toc="the-recorded-mainnet-run">The recorded mainnet run</a></li><li class="toc-2"><a href="#the-three-checks" data-toc="the-three-checks">The three checks</a></li><li class="toc-3"><a href="#1-read-the-close-transaction" data-toc="1-read-the-close-transaction">1. Read the close transaction</a></li><li class="toc-3"><a href="#2-read-the-two-markers" data-toc="2-read-the-two-markers">2. Read the two markers</a></li><li class="toc-3"><a href="#3-read-the-balances" data-toc="3-read-the-balances">3. Read the balances</a></li><li class="toc-2"><a href="#the-sepolia-rehearsal" data-toc="the-sepolia-rehearsal">The Sepolia rehearsal</a></li><li class="toc-3"><a href="#the-recorded-sepolia-run" data-toc="the-recorded-sepolia-run">The recorded Sepolia run</a></li><li class="toc-2"><a href="#the-three-checks-sepolia" data-toc="the-three-checks-sepolia">The three checks (Sepolia)</a></li><li class="toc-3"><a href="#1-read-the-close-transaction" data-toc="1-read-the-close-transaction">1. Read the close transaction</a></li><li class="toc-3"><a href="#2-read-the-two-markers" data-toc="2-read-the-two-markers">2. Read the two markers</a></li><li class="toc-3"><a href="#3-read-the-balances" data-toc="3-read-the-balances">3. Read the balances</a></li><li class="toc-2"><a href="#the-replacement-close" data-toc="the-replacement-close">The replacement close</a></li><li class="toc-2"><a href="#what-a-failed-close-looks-like" data-toc="what-a-failed-close-looks-like">What a failed close looks like</a></li></ul></details>
 </div>
 <footer class="ft" id="site-foot"><div class="ft-panel">
-<div class="ft-brand"><p class="ft-name"><span class="ft-name-grey">Caspir</span> docs</p>
+<div class="ft-brand"><p class="ft-name"><img class="ft-mark-img" src="../../../shared/brand/caspir-mark-light-64.png" alt="" width="28" height="28"><span class="ft-name-grey">Caspir</span> docs</p>
 <p class="ft-tag">Private documents. Public proof. Paid in local money.</p></div>
 <div class="ft-grid">
 <div class="ft-side"><h2 class="ft-h">Docs</h2>
@@ -110,8 +113,7 @@ cast call 0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C \
 <a href="../get-started/quickstart.html">Quickstart</a>
 <a href="./the-loop.html">The loop</a>
 <a href="./verify-a-run.html">Verify a run</a>
-<a href="../reference/evidence.html">Evidence</a>
-<a href="../reference/limits.html">Limits</a></div>
+<a href="../reference/evidence.html">Evidence</a></div>
 <div class="ft-side"><h2 class="ft-h">Product</h2>
 <a href="../../../../ui/app/index.html#/home">Open the app</a>
 <a href="../../../../ui/landing/index.html">Landing page</a>

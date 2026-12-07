@@ -8,6 +8,9 @@
 <meta name="description" content="A business hands a job to an agent without handing over the document or more authority than the job needs. The agent proves one fact about the private document, acts under a key scoped to exactly one action, and the business is paid in local stablecoin.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" sizes="32x32" href="../../shared/brand/favicon-32.png">
+<link rel="icon" type="image/x-icon" href="../../shared/brand/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="../../shared/brand/favicon-180.png">
 <link rel="stylesheet" href="../../shared/tokens.css">
 <link rel="stylesheet" href="../docs.css">
 <script src="../../shared/boot.js"></script>
@@ -15,7 +18,7 @@
 <body>
 <a class="skip" href="#doc">Skip to content</a>
 <header class="nav-wrap"><nav class="nav" aria-label="Main">
-<a class="logo" href="./index.html" aria-label="Caspir docs home"><span class="logo-disc" aria-hidden="true">C</span><span class="logo-name">Caspir</span><span class="logo-sub">Docs</span></a>
+<a class="logo" href="./index.html" aria-label="Caspir docs home"><span class="logo-disc" aria-hidden="true"><img src="../../shared/brand/caspir-mark-64.png" alt="" width="28" height="28"></span><span class="logo-name">Caspir</span><span class="logo-sub">Docs</span></a>
 <div class="nav-links">
 <a href="./get-started/quickstart.html">Quickstart</a>
 <a href="./guide/the-loop.html">The loop</a>
@@ -28,7 +31,7 @@
 </nav></header>
 <div class="shell">
 <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-nav">Docs menu</button>
-<nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav"><h2 class="side-h">Start here</h2><ul><li><a href="./index.html" aria-current="page">What Caspir is</a></li><li><a href="./get-started/quickstart.html">Quickstart</a></li></ul><h2 class="side-h">Guide</h2><ul><li><a href="./guide/the-loop.html">The loop</a></li><li><a href="./guide/proofs-and-quotes.html">Proofs and quotes</a></li><li><a href="./guide/verify-a-run.html">Verify a run</a></li></ul><h2 class="side-h">Reference</h2><ul><li><a href="./reference/evidence.html">Evidence</a></li><li><a href="./reference/limits.html">Limits</a></li><li><a href="./reference/faq.html">FAQ</a></li></ul></div></nav>
+<nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav"><h2 class="side-h">Start here</h2><ul><li><a href="./index.html" aria-current="page">What Caspir is</a></li><li><a href="./get-started/quickstart.html">Quickstart</a></li></ul><h2 class="side-h">Guide</h2><ul><li><a href="./guide/the-loop.html">The loop</a></li><li><a href="./guide/proofs-and-quotes.html">Proofs and quotes</a></li><li><a href="./guide/verify-a-run.html">Verify a run</a></li></ul><h2 class="side-h">Reference</h2><ul><li><a href="./reference/evidence.html">Evidence</a></li><li><a href="./reference/faq.html">FAQ</a></li></ul></div></nav>
 <main class="doc" id="doc"><article>
 <header class="doc-head">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="./index.html">Docs</a><span aria-hidden="true"> / </span><span>Start here</span></nav>
@@ -45,11 +48,11 @@
 <p>A business holds a private invoice. An agent computes a zero-knowledge proof — a short mathematical object that convinces a checker that one statement about the invoice is true, without revealing the invoice — that the advance the business wants is at most 80% of the invoice's face value. A lender signs a quote for that advance. The agent accepts the quote under a session key scoped to this one close. The settlement contract checks the proof, the quote, and that the caller is the current agent — and then pays the exact advance in local money to the recipient and returns any excess to the lender. If any check fails, the whole close is refused and nothing moves. Read the loop step by step in <a href="./guide/the-loop.html">the loop</a>.</p>
 <h2 id="mainnet-live">Mainnet live</h2>
 <p>This build's recorded run is on <strong>Celo mainnet</strong> (chain 42220). On 2026-12-07 the loop ran end to end on mainnet at the 1 USDT size: ERC-8004 agentId 10324 registered, the Groth16 verifier and the settlement deployed, a Textile firm quote filled (1 USDT → 1,463,719,612 cNGN), and the close settled exactly the advance to the named, independent recipient Simeon Jude. The tag is operative, not provisional: <code>[celo_b836e07bbac8 (Loops-assigned), celo_b4f5e7ee7c29 (repo-derived from etvjay/caspir)]</code>. The <a href="./reference/evidence.html">evidence</a> page links every deployment and transaction to Celoscan, and <a href="./guide/verify-a-run.html">verify a run</a> walks through the mainnet close transaction by transaction. Nothing has been filed.</p>
-<p>Two honest limits remain on mainnet. The Altana session key was not granted — the mainnet relay refused with <code>Invalid auth item nonce</code>, 0 CELO spent — so the close was executed by the lender's wallet, the documented fallback, not a session key. And the verifier still runs on a fixture-only zkey, not a trusted setup. The <a href="./reference/limits.html">limits</a> page states all of this in full.</p>
+<p>How the mainnet close ran: the Altana session key was not granted — the mainnet relay refused with <code>Invalid auth item nonce</code>, 0 CELO spent — so the close was executed by the lender's wallet, the documented fallback, not a session key. And the verifier runs on a fixture-only zkey, not a trusted setup.</p>
 <h2 id="sepolia-rehearsal">Sepolia rehearsal</h2>
 <p>Before mainnet, the same loop ran on <strong>Celo Sepolia</strong> (chain 11142220), the test network, as the rehearsal. The recorded Sepolia run settles in a stand-in token, not real cNGN — Textile has no Celo Sepolia corridor — and the payout went to a team-generated test address. Sepolia is where the binding denials, the replacement close, and the reverted-close behaviour were proven; mainnet is where the conversion and the independent payout ran.</p>
 <h2 id="where-to-go-next">Where to go next</h2>
-<ul><li><a href="./get-started/quickstart.html">Quickstart</a> — open the app, connect a wallet on Celo Sepolia, and get test CELO.</li><li><a href="./guide/the-loop.html">The loop</a> — the seven steps, in plain words, and what the chain checks, in order.</li><li><a href="./guide/proofs-and-quotes.html">Proofs and quotes</a> — the 80% bound, the deal binding, and what the proof does not verify.</li><li><a href="./guide/verify-a-run.html">Verify a run</a> — re-read the recorded mainnet run on Celoscan yourself, then the Sepolia rehearsal.</li><li><a href="./reference/evidence.html">Evidence</a> — deployments, transactions, and the per-leg status table, mainnet first.</li><li><a href="./reference/limits.html">Limits</a> — the six honest limits, and the funding-model note.</li><li><a href="./reference/faq.html">FAQ</a> — what happens when a close reverts, agent replacement, and what mainnet still needs.</li></ul>
+<ul><li><a href="./get-started/quickstart.html">Quickstart</a> — open the app, connect a wallet on Celo Sepolia, and get test CELO.</li><li><a href="./guide/the-loop.html">The loop</a> — the seven steps, in plain words, and what the chain checks, in order.</li><li><a href="./guide/proofs-and-quotes.html">Proofs and quotes</a> — the 80% bound, the deal binding, and what the proof does not verify.</li><li><a href="./guide/verify-a-run.html">Verify a run</a> — re-read the recorded mainnet run on Celoscan yourself, then the Sepolia rehearsal.</li><li><a href="./reference/evidence.html">Evidence</a> — deployments, transactions, and the per-leg status table, mainnet first.</li><li><a href="./reference/faq.html">FAQ</a> — what happens when a close reverts, agent replacement, and what mainnet still needs.</li></ul>
 <aside class="callout note"><p class="callout-label">Note</p><p>The product is named Caspir — decided by Jason on 2026-12-07. The name lives in one constant (<code>PRODUCT_NAME</code> in <code>ui/shared/config.js</code>), so the docs, the app, and the landing all follow it. The repo, the files, and the ERC-8021 tag are not renamed.</p></aside>
 <h2 id="the-second-document">The second document</h2>
 <p>The same pattern is planned for a second document: payroll compliance. A private payroll ledger for one pay period; the agent proves the run fits the approved budget, every employee clears the agreed minimum, and tax plus benefits lines sum exactly to the transfers — without seeing a salary. That document is specified, not built. The spec is <code>docs/superpowers/plans/2026-12-07-payroll-compliance-document.md</code> in the repo.</p>
@@ -60,7 +63,7 @@
 <details class="toc-inline"><summary>On this page</summary><ul><li class="toc-2"><a href="#the-loop-in-one-paragraph" data-toc="the-loop-in-one-paragraph">The loop, in one paragraph</a></li><li class="toc-2"><a href="#mainnet-live" data-toc="mainnet-live">Mainnet live</a></li><li class="toc-2"><a href="#sepolia-rehearsal" data-toc="sepolia-rehearsal">Sepolia rehearsal</a></li><li class="toc-2"><a href="#where-to-go-next" data-toc="where-to-go-next">Where to go next</a></li><li class="toc-2"><a href="#the-second-document" data-toc="the-second-document">The second document</a></li></ul></details>
 </div>
 <footer class="ft" id="site-foot"><div class="ft-panel">
-<div class="ft-brand"><p class="ft-name"><span class="ft-name-grey">Caspir</span> docs</p>
+<div class="ft-brand"><p class="ft-name"><img class="ft-mark-img" src="../../shared/brand/caspir-mark-light-64.png" alt="" width="28" height="28"><span class="ft-name-grey">Caspir</span> docs</p>
 <p class="ft-tag">Private documents. Public proof. Paid in local money.</p></div>
 <div class="ft-grid">
 <div class="ft-side"><h2 class="ft-h">Docs</h2>
@@ -68,8 +71,7 @@
 <a href="./get-started/quickstart.html">Quickstart</a>
 <a href="./guide/the-loop.html">The loop</a>
 <a href="./guide/verify-a-run.html">Verify a run</a>
-<a href="./reference/evidence.html">Evidence</a>
-<a href="./reference/limits.html">Limits</a></div>
+<a href="./reference/evidence.html">Evidence</a></div>
 <div class="ft-side"><h2 class="ft-h">Product</h2>
 <a href="../../../ui/app/index.html#/home">Open the app</a>
 <a href="../../../ui/landing/index.html">Landing page</a>

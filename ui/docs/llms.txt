@@ -17,5 +17,4 @@ These docs describe the product as it runs on Celo mainnet (chain 42220), with t
 ## Reference
 
 - [Evidence](content/reference/evidence.md): Every deployment, transaction, and test result behind the mainnet and Sepolia claims — each hash linked to Celoscan, each leg with its status.
-- [Limits](content/reference/limits.md): The six honest limits of this build, in full — plus the funding-model note: the settlement contract has no rescue, so the pre-flight checks are the safety.
 - [FAQ](content/reference/faq.md): What happens when a close reverts, whether the agent can be replaced, why the payout is in TNGN on Sepolia, and what mainnet still needs.

@@ -665,7 +665,7 @@ Sepolia.
 | config.payout | \`${RECIPIENT_DEV}\` — RECIPIENT-DEV, **TEST/DEV only, never an independent recipient** |
 | config.cngn | \`${TNGN}\` — "Sepolia Test Naira" / TNGN stand-in, **Sepolia ONLY, NOT cNGN, NOT a real stablecoin** |
 | config.usdt | \`${USDT}\` — real Sepolia USDT |
-| Settlement TNGN balance before | \`${TRACE.settlementTngnBefore}\` (0 — no close can settle in this task) |
+| Settlement TNGN balance before | \`${TRACE.settlementTngnBefore}\` (no close can settle in this task) |
 | Control economics | face \`200,000,000\` raw, advance \`160,000,000\` raw (80%), amountIn \`100,000,000\` raw; proof generated fresh for THESE values via \`src/proof/proof.cjs\` (not the 100/80 fixture proof) |
 
 ## Pre-control checks (no broadcast)

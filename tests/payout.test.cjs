@@ -45,6 +45,7 @@ const {
   FORK_RPC,
 } = require('../src/payout/textile.cjs');
 const { fixture, prove } = require('../src/proof/proof.cjs');
+const { decodeTag } = require('../src/attribution/tag.cjs');
 const { createPublicClient, http } = require('viem');
 const { celo } = require('viem/chains');
 const { privateKeyToAccount } = require('viem/accounts');
@@ -415,6 +416,9 @@ test('full-flow close on the fork settles the funding-model gate', { timeout: 30
     proof,
   });
   assert.match(txHash, /^0x[0-9a-f]{64}$/);
+  // Task 4.3: the close() tx itself carries the ERC-8021 tag (executePayout
+  // sends it via viem dataSuffix) — decode it back from the fork tx input.
+  assert.equal(await decodeTag(txHash), ERC8021_TAG, 'close() tx did not decode back to the attribution tag');
   // Funding-model gate: lender gains amountIn MINUS the USDT actually spent
   // on the conversion — not the full amountIn (over-refund is a violation).
   assert.equal(await tokenBalance(CNGN, PAYOUT_TEST) - recipientBefore, ADVANCE, 'recipient cNGN != advance');

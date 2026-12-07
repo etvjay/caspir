@@ -34,23 +34,31 @@ const {
 } = require('../src/attribution/tag.cjs');
 const { createPublicClient, createWalletClient, http } = require('viem');
 const { celo } = require('viem/chains');
-const { privateKeyToAccount } = require('viem/accounts');
 
-// Anvil default test account 0 — well-known, public, fork-only. Never real funds.
-const ANVIL0_PK = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f3f80';
-const ANVIL0 = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+// Probe sender: Anvil default test account 2 (0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC).
+// Accounts 0 and 1 CANNOT be used for a self-send probe on this fork: both
+// carry EIP-7702 delegation code on Celo mainnet (eth_getCode returns
+// 0xef0100...), so a self-send executes the delegated contract and reverts
+// on arbitrary calldata. Account 2 is a clean EOA (code 0x). It is used as
+// an UNLOCKED account — Anvil holds the key, so no private key is needed
+// here (viem sends via eth_sendTransaction). Never real funds, fork only.
+const PROBE_FROM = '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC';
+// Explicit gas: viem's gas estimation reverts on the fork for a self-send
+// carrying arbitrary calldata, so the probe passes a generous limit and
+// skips estimation. A plain transfer with a ~35-byte suffix costs ~21.6k.
+const PROBE_GAS = 100_000n;
 
 // Sends a REAL tx on the Anvil fork from an Anvil test account (EOA), with
 // the tag as a calldata suffix, and returns its hash. The tag must survive
 // on the wire and decode back from the tx input via decodeTag.
 async function sendTaggedProbe() {
-  const account = privateKeyToAccount(ANVIL0_PK);
-  const walletClient = createWalletClient({ account, chain: celo, transport: http(FORK_RPC) });
+  const walletClient = createWalletClient({ account: PROBE_FROM, chain: celo, transport: http(FORK_RPC) });
   const publicClient = createPublicClient({ chain: celo, transport: http(FORK_RPC) });
   const txHash = await walletClient.sendTransaction({
-    to: ANVIL0, // self-send: no contract semantics, the suffix is the payload
+    to: PROBE_FROM, // self-send: no contract semantics, the suffix is the payload
     value: 0n,
     data: tagCalldata('0x'),
+    gas: PROBE_GAS,
   });
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
   assert.equal(receipt.status, 'success', 'probe tx did not succeed on the fork');
@@ -58,10 +66,9 @@ async function sendTaggedProbe() {
 }
 
 async function sendRawTx(data) {
-  const account = privateKeyToAccount(ANVIL0_PK);
-  const walletClient = createWalletClient({ account, chain: celo, transport: http(FORK_RPC) });
+  const walletClient = createWalletClient({ account: PROBE_FROM, chain: celo, transport: http(FORK_RPC) });
   const publicClient = createPublicClient({ chain: celo, transport: http(FORK_RPC) });
-  const txHash = await walletClient.sendTransaction({ to: ANVIL0, value: 0n, data });
+  const txHash = await walletClient.sendTransaction({ to: PROBE_FROM, value: 0n, data, gas: PROBE_GAS });
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
   assert.equal(receipt.status, 'success', 'raw probe tx did not succeed on the fork');
   return txHash;

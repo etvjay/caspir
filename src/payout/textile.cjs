@@ -34,6 +34,15 @@
 const { createPublicClient, createWalletClient, http } = require('viem');
 const { celo } = require('viem/chains');
 const { privateKeyToAccount } = require('viem/accounts');
+// ERC-8021 tagging lives in the canonical helper (Task 4.3, single source
+// of truth). This module re-exports it; do NOT re-implement it here.
+const {
+  appendAttributionTag,
+  decodeAttributionTag,
+  erc8021Suffix,
+  tagCalldata,
+  ERC8021_TAG,
+} = require('../attribution/tag.cjs');
 
 const CHAIN_ID = 42220;
 const FORK_RPC = 'http://127.0.0.1:8545';
@@ -47,56 +56,16 @@ const REACTOR = '0xA9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3';
 // Bound settlement, Task 3.2 fix round 1 (src/contracts/DEPLOYMENT.md).
 const SETTLEMENT = '0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94';
 
-// Provisional ERC-8021 attribution tag for the Loops event. Appended to
-// transactions.swap.data before sending; if a Textile API key is used,
-// leave includeAttribution off so this tag is the only one.
-const ERC8021_TAG = 'celo_6da5a2dee2e2';
-// ERC-8021 marker: "8021" repeated (16 bytes), Schema 0 layout:
-// [code ASCII][codesLength:1][schemaId 0x00][marker:16].
-const ERC8021_MARKER = '80218021802180218021802180218021';
+// Provisional ERC-8021 attribution tag for the Loops event — canonical
+// definition lives in src/attribution/tag.cjs (PROVISIONAL: txs tagged with
+// it are NOT credited until the Loops-assigned code is in the suffix).
+// Appended to transactions.swap.data before sending; if a Textile API key
+// is used, leave includeAttribution off so this tag is the only one.
 
 const USDT_DECIMALS = 6;
 const CNGN_DECIMALS = 6;
 // Taker fee on Celo: 2 bps, baked into the quoted rate.
 const FEE_BPS = 2;
-
-// --- ERC-8021 tag ------------------------------------------------------------
-
-function erc8021Suffix(code) {
-  if (typeof code !== 'string' || code.length === 0 || code.length > 32) {
-    throw new Error(`ERC-8021 code must be 1-32 ASCII chars, got: ${JSON.stringify(code)}`);
-  }
-  if (!/^[\x20-\x7e]+$/.test(code) || code.includes(',')) {
-    throw new Error(`ERC-8021 code must be printable ASCII without commas, got: ${JSON.stringify(code)}`);
-  }
-  const codeHex = Buffer.from(code, 'ascii').toString('hex');
-  const len = codeHex.length / 2;
-  return '0x' + codeHex + len.toString(16).padStart(2, '0') + '00' + ERC8021_MARKER;
-}
-
-function decodeAttributionTag(data) {
-  if (typeof data !== 'string' || !data.startsWith('0x')) return null;
-  const hex = data.slice(2).toLowerCase();
-  const marker = ERC8021_MARKER;
-  if (hex.length < marker.length + 4 || !hex.endsWith(marker)) return null;
-  const schemaId = hex.slice(-marker.length - 2, -marker.length);
-  if (schemaId !== '00') return null; // only Schema 0 (canonical registry) decoded here
-  const codesLen = parseInt(hex.slice(-marker.length - 4, -marker.length - 2), 16);
-  const codesHex = hex.slice(-marker.length - 4 - codesLen * 2, -marker.length - 4);
-  if (codesHex.length !== codesLen * 2) return null;
-  const codes = Buffer.from(codesHex, 'hex').toString('ascii').split(',');
-  return { schema: 0, codes };
-}
-
-function appendAttributionTag(swapData, code = ERC8021_TAG) {
-  if (typeof swapData !== 'string' || !swapData.startsWith('0x')) {
-    throw new Error(`swap data must be 0x-prefixed hex, got: ${String(swapData).slice(0, 40)}`);
-  }
-  if (decodeAttributionTag(swapData) !== null) {
-    throw new Error('calldata already tagged: refusing to append a second ERC-8021 suffix (indexers read only the last tag)');
-  }
-  return swapData + erc8021Suffix(code).slice(2);
-}
 
 // --- RFQ API v2 --------------------------------------------------------------
 
@@ -257,7 +226,7 @@ async function executeSwap(quote, { executor } = {}) {
     );
   }
   const swap = quote.transactions.swap;
-  const taggedData = appendAttributionTag(swap.data, ERC8021_TAG);
+  const taggedData = tagCalldata(swap.data, ERC8021_TAG);
   return executor({ to: swap.to, data: taggedData, value: swap.value ?? '0', chainId: CHAIN_ID });
 }
 
@@ -363,11 +332,17 @@ async function executePayout({ rpcUrl = FORK_RPC, settlement = SETTLEMENT, lende
     args,
     account: lenderAccount,
   });
+  // Tag the settlement tx itself (Task 4.3): viem appends dataSuffix after
+  // the encoded close() calldata, so the counted close carries the ERC-8021
+  // tag on-chain. The EVM discards the trailing bytes; close() semantics
+  // are unchanged. Verified by the decodeTag assertion on the fork close in
+  // tests/payout.test.cjs.
   const txHash = await walletClient.writeContract({
     address: settlement,
     abi: CLOSE_ABI,
     functionName: 'close',
     args,
+    dataSuffix: erc8021Suffix(ERC8021_TAG),
   });
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
   if (receipt.status !== 'success') {
@@ -384,6 +359,7 @@ module.exports = {
   appendAttributionTag,
   decodeAttributionTag,
   erc8021Suffix,
+  tagCalldata,
   CHAIN_ID,
   FORK_RPC,
   RFQ_API,

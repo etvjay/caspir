@@ -24,7 +24,7 @@ Nothing in this task fakes a grant, a tx hash, or a KeyStore registration.
 | Wallet address (counterfactual) | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (recorded probe wallet; see below — each fresh signer gets its own counterfactual address) |
 | Admin (fork) | No default admin: the caller passes the admin signer explicitly to `createWallet(adminSigner)`. Fork tests use fresh SDK-generated signers; the wallet address is that signer's address (Porto-style counterfactual account, same address on every chain). |
 | Admin (production) | Lender EOA `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` — **NOT created here; Jason-only, at run time**, passed explicitly as the admin signer (see "To grant live" below) |
-| Session key | Agent key `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (ERC-8004 agentId 10308) |
+| Session key | Agent key `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (ERC-8004 agentId 10310) |
 | KeyStore (Celo) | `0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c` — code present on the fork (8,756 bytes, verified 00:57 WAT) |
 | KeyStore registration | **NOT REGISTERED** — no grant executed |
 
@@ -122,9 +122,14 @@ full-flow test is the gate for the forwarding itself.
    session can call, never WHICH quote it may close — a session key could
    call `close()` with a wrong quote, an expired quote, or an Accept from a
    rotated-out agent, and the allowlist would admit it. That binding is
-   Task 3.2 (`src/contracts/BINDING.md`), and `close()` itself does not yet
-   enforce it (see `InvoiceCloseCelo.sol` header). Do not treat this session
-   as a bound close.
+   Task 3.2 (`src/contracts/BINDING.md`), and `close()` DOES enforce it
+   since the Task 3.2 fix round (fail-closed `DelegateUnset`, distinct
+   binding errors; negative control passed in Task 5.1, replacement close
+   tx `0x54c617eb…`, block 84700678). The session itself is still
+   DESIGNED-ONLY — no live grant exists — so do not treat this session as
+   a bound close in the live sense. (Corrected 2026-12-07 01:45 WAT per
+   final-branch review I-3; the earlier "does not yet enforce" wording was
+   stale.)
 4. **Live paths untested.** `execute()` under a live grant and the on-chain
    `revokeSession()` leg are implemented but cannot run on the fork (no live
    grant can exist there). They are UNVERIFIED until a funded mainnet grant.
@@ -147,7 +152,7 @@ No Sepolia grant was attempted. Do not attempt unfunded Sepolia txs.
 ## Fork note (Anvil restart)
 
 The Anvil fork died with a service restart during this task (PID 3367 gone)
-and was restarted 00:57 WAT as PID 1815 (`anvil --fork-url
+and was restarted 00:57 WAT as PID 1817 (`anvil --fork-url
 https://forno.celo.org --chain-id 42220 --host 127.0.0.1 --port 8545`),
 block `0x50c6da4` (84,696,484). A fresh fork does **not** retain local
 deployments: `InvoiceCloseCelo` at `0x33E45b...` has no code on the restarted

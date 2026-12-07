@@ -5,6 +5,20 @@ fork block 84700670 at run start. No Sepolia, no mainnet
 broadcast, no real funds. Verdict: **PASS** — the denials held and the
 replacement close paid the exact advance. The claim is NOT falsified.
 
+> **REGENERATION WARNING (final-branch review I-4, 2026-12-07 01:45 WAT):**
+> This file is REWRITTEN by every `node --test tests/replacement.test.cjs`
+> run (the test self-deploys a fresh verifier + settlement and re-runs the
+> whole trace). The version committed here records the run pinned in
+> `evidence/LEDGER.md` (blocks 84700674–84700679; replacement close
+> `0x54c617eb…`, block 84700678) — a REGENERATED run of the same trace, not
+> the run from the reviewed Task 5.1 commit `87eb896` (that earlier run is
+> recorded in full in `src/contracts/DEPLOYMENT.md` and in the LEDGER).
+> Re-running the suite overwrites this file with a newer run; the LEDGER is
+> the pin, not this file. The test's "pinned commit" claim is unenforced in
+> code — `deployFresh()` deploys working-tree source with no commit hash
+> pinned or recorded. Do not cite this file's tx hashes without checking
+> them against the LEDGER first.
+
 ## Fresh deployment (this trace only)
 
 Deployed fresh from the pinned commit for this recorded run. The previous

@@ -260,3 +260,30 @@ tx `0xa7e4887f68701820c500e7c0dc47e0d8ffc8cd497e860212f23676c6dc21a599`).
 Verdict: PASS — the close is now fully bound in the recorded-trace
 sense. This does NOT make it a counted payout: RECIPIENT-DEV is
 test/dev, the independent recipient is still TBD.
+
+> Correction (final-branch review I-1, 2026-12-07 01:45 WAT): the trace
+> above is the EARLIER run (the one reviewed at Task 5.1 commit `87eb896`,
+> fork block 84,700,657 at run start). The run now in
+> `evidence/replacement.md` and pinned in `evidence/LEDGER.md` is a LATER
+> REGENERATED run of the same trace (blocks 84700674–84700679; replacement
+> close `0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc`,
+> block 84700678; denials `0x9a479581…`, `0x1dba9a31…`, `0x94cd48d2…`;
+> rotation `0xfca96634…`). Both runs exist on the fork and paid the same
+> amounts to the same TEST/DEV recipient; the LEDGER cites the latest run.
+
+## Deferred minors — Task 4.1 settlement contract (recorded 2026-12-07 01:45 WAT, final-branch review F-8)
+
+These Task 4.1 review minors were previously recorded only in gitignored
+review/ledger files; they are tracked here so they are not lost:
+
+- **Minor 7 — tag/nonce-before-payout ordering.** Tag and nonce are consumed
+  before external calls (see `InvoiceCloseCelo.sol`); the ordering relative
+  to the payout itself was flagged for review and left as-is.
+- **Minor 8 — cNGN remainder pooled across closes.** Any cNGN left in the
+  contract after a close is pooled across closes rather than returned per
+  close; no per-close remainder accounting exists.
+- **Minor 9 — `Financed` event logs no USDT excess.** The event records the
+  tag, quote, recipient, and advance, but not the USDT excess returned to
+  the lender.
+- **Minor 10 — `ffi=true` trust surface.** The Foundry config enables
+  `ffi`; the test harness trusts the local scripts it shells out to.

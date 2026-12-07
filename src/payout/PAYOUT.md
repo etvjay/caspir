@@ -129,8 +129,9 @@ After the close (asserted in-test, all three gate conditions hold):
   less than `amountIn`);
 - contract USDT balance after the close = **0** (whole balance swept).
 
-Note: the fork settlement currently holds 170,000,000 cNGN + 25,000,000
-USDT. That is the RECIPIENT-DEV refusal test's setup funding (it re-funds
+Note: the fork settlement (`0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94`,
+the Task 3.2 bound deployment) currently holds 170,000,000 cNGN +
+25,000,000 USDT. That is the RECIPIENT-DEV refusal test's setup funding (it re-funds
 to absolute balances, then the close is refused, so nothing moved) — not
 a payout. Re-running the suite re-funds to absolute balances each time.
 
@@ -147,9 +148,12 @@ set to that recipient.
 RECIPIENT-DEV (`0xC933D26230F9D2124b315b037c71d7DC7271EFBF`) is a TEST/DEV
 address only. The refusal test proves `close()` will NOT pay it on this
 deployment: `executePayout` with recipient RECIPIENT-DEV reverts
-(`Denied`, surfaced by the pre-send simulation) and its cNGN balance
-stays 0. No payout to RECIPIENT-DEV is presented anywhere as an
-independent-recipient payout.
+(`Denied`, surfaced by the pre-send simulation) and its cNGN balance is
+unchanged by the refusal — the test asserts a zero DELTA, not an absolute
+zero (corrected 2026-12-07 01:45 WAT per final-branch review M-2: later
+Task 5.1 runs legitimately paid it 160,000,000 cNGN per run, 1.28B
+cumulative per the LEDGER, so the absolute balance is not 0). No payout to
+RECIPIENT-DEV is presented anywhere as an independent-recipient payout.
 
 ## Replay key: the circuit tag, not the nonce
 

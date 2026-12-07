@@ -231,7 +231,7 @@ contract InvoiceCloseCelo {
         ) revert InvalidProof();
         if (IERC20(config.cngn).balanceOf(address(this)) < t.advance) revert PayoutFailed();
         // Consume tag + nonce BEFORE any external call (reentrancy guard by
-        // construction: a re-entered close() for the same tag/nonce reverts Denied).
+        // construction: a re-entered close() for the same tag/nonce reverts TagAlreadyFinanced).
         financed[p.signals[0]] = true;
         usedQuote[t.nonce] = true;
         _payout(t);

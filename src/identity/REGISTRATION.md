@@ -100,7 +100,7 @@ hand-edited.
     to bind the session to an existing key). The Self-registered agent will
     therefore be `0xD207ECAd8300070a4949Ba4cC8a5f8430E8968F5`, NOT the
     ERC-8004 agent key `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17`
-    (agentId 10308 above). The two identities are distinct unless Jason
+    (agentId 10310 above). The two identities are distinct unless Jason
     re-inits in `linked` mode with his human wallet address (which was not
     available to this task) and the team aligns the keys afterwards.
   - `wallet-free` was chosen because `linked` mode requires

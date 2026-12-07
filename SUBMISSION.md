@@ -21,6 +21,7 @@ below.
 |---|---|---|
 | Groth16 80% proof verifies on the fork; tampered public signals are rejected | LANDED (fork) | Create tx `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` (block 84700586); `tests/proof.test.cjs`; `src/proof/DEPLOYMENT.md` |
 | ERC-8004 agentId 10310 registered on the fork; owner and agentWallet are the agent key `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` | LANDED (fork) | Register tx `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4` (block 84700584); `src/identity/REGISTRATION.md`; `tests/identity.test.cjs` |
+| Self Agent ID session started (scan Jason-only, DO-NOT-SCAN-YET — the session binds a fresh key `0xD207ECAd8300070a4949Ba4cC8a5f8430E8968F5`, not the agent key) | STARTED | Session `2f240d101fa4faf5465fa9495ab55172`, expires 2026-12-07T23:24:08Z; `src/identity/REGISTRATION.md`; `tests/environment.test.cjs` |
 | Altana session designed (allowlist, exact-advance spend cap, 24h expiry); live grant BLOCKED — relay refused for insufficient funds | DESIGNED-ONLY | `src/authority/SESSION.md`; `tests/authority.test.cjs` |
 | Textile RFQ preview prices 100 USDT → 146,355.108009 cNGN at 1,463.55108009 cNGN/USDT (read-only, indicative only) | PARTIAL | `src/payout/PAYOUT.md`; `tests/payout.test.cjs` |
 | Fork close-side settlement pays the exact 160,000,000 cNGN advance and returns 25,000,000 USDT excess to the lender | LANDED (fork) | Close tx `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364` (block 84700592); `tests/payout.test.cjs`; `src/payout/PAYOUT.md` |
@@ -59,6 +60,11 @@ below.
   within its 60 s TTL.
 - **Altana session grant** — fund the wallet with ~23 CELO on Celo mainnet
   and grant the session with the lender signer as admin.
+- **Self passport scan + linked-mode re-init** — Jason scans the Self QR
+  with the Self app ONLY after the session is re-initialised in linked
+  mode with his human wallet address, so the attested key aligns with
+  agentId 10310 (the current session binds a fresh key; a scan now would
+  attest a distinct identity — DO-NOT-SCAN-YET, Ruling 14).
 - **Loops-assigned tag code** — re-derive the ERC-8021 tag from the actual
   entry repo and put the Loops-assigned code in the suffix, or the txs will
   not be credited.

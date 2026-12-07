@@ -176,8 +176,12 @@ registry or agentId must be redeployed.
   recorded trace — a pre-replacement agent attempting a spend above the
   bound / outside the invoice hash, reverting for the binding reason,
   then the replacement agent closing with the same quote and proof —
-  is Task 5.1's job. Do not present the close as fully bound until
-  that negative control passes.
+  is Task 5.1's job. That negative control HAS passed (Task 5.1,
+  replacement close tx `0x54c617eb…`, block 84700678; see
+  `evidence/replacement.md`): the close is fully bound in the
+  recorded-trace sense on the fork. It is still not a counted payout
+  (test/dev recipient only) and not a live session close. (Corrected
+  2026-12-07 01:45 WAT per final-branch review I-3.)
 - **Not the session.** The Altana session is DESIGNED-ONLY (Task 3.1):
   no live grant exists, and the live grant/revoke paths are
   UNVERIFIED until a funded mainnet grant. Nothing here grants a

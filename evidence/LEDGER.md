@@ -58,6 +58,7 @@ BLOCKED / UNVERIFIED:
 |---|---|
 | Session started | Session `2f240d101fa4faf5465fa9495ab55172`, stage `handoff_opened`, created 2026-12-06T23:24:08Z, expires 2026-12-07T23:24:08Z; SelfAgentRegistry `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944` — `src/identity/REGISTRATION.md` |
 | Session binds a FRESH key, not the agent key | Session agent `0xD207ECAd8300070a4949Ba4cC8a5f8430E8968F5` ≠ ERC-8004 agent key `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` — `src/identity/REGISTRATION.md` |
+| Registry address + code on the fork | SelfAgentRegistry `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944` verified present on the fork — `tests/environment.test.cjs` |
 
 BLOCKED / UNVERIFIED:
 - **Passport scan Jason-only and DO-NOT-SCAN-YET** (Ruling 14): a scan now
@@ -128,7 +129,7 @@ BLOCKED / UNVERIFIED:
 | Item | Evidence |
 |---|---|
 | Tag derived | `celo_6da5a2dee2e2` from candidate entry repo `etvjay/scoped-celo` via `codeFromRepo` (`"celo_" + sha256("etvjay/scoped-celo").hex.slice(0, 12)`); derivation independently verified by sha256sum — `src/attribution/TAG.md`, `src/attribution/tag.cjs`, `tests/attribution.test.cjs` (7/7) |
-| Fork probe tx decodes to the tag | Probe tx `0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c`, block 84700605, status success; `decodeTag` returned `celo_6da5a2dee2e2` — `tests/attribution.test.cjs` |
+| Fork probe tx decodes to the tag | Probe tx `0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c`, block 84700605, status success; `decodeTag` returned `celo_6da5a2dee2e2` — `tests/attribution.test.cjs` (proves the decode; the test generates a fresh probe tx each run, so this hash is recorded in the Task 4.3 report, not in the test file) |
 
 BLOCKED / UNVERIFIED:
 - **PROVISIONAL — NOT credited until the Loops-assigned code is in the

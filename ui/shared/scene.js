@@ -22,18 +22,16 @@
 // corner, never an empty card. Until the first frame places, the canvas
 // stays faded in over --tide.
 //
-// Calm-water contract (motion.js / shared.js do not exist yet at the
-// time of writing, so this file defines the channel and both sides can
-// converge on it):
-//   - `window.dispatchEvent(new CustomEvent("calm-change",
-//     { detail: { calm: true|false } }))` — the toggle in shared.js /
-//     motion.js should dispatch this when Calm water flips.
+// Calm-water contract (motion.js now exists and is canonical):
+//   - `onCalmChange(fn)` from ui/shared/motion.js — the channel long-lived
+//     motion subscribes to. This file subscribes to it when the module is
+//     present (dynamic import; a missing module is not an error).
 //   - `setCalm(on)` — exported below; shared.js / motion.js may call it
-//     directly instead of (or as well as) the event.
+//     directly instead of (or as well as) the subscription.
 //   - This file ALSO watches the source of truth directly: a
 //     MutationObserver on <html>'s `data-calm` attribute (set by boot.js
 //     and by the toggle) and the `prefers-reduced-motion` media query,
-//     so it reacts even if no event is ever dispatched.
+//     so it reacts even if the motion module never loads.
 //   - While running, Calm on freezes the scene on its last frame;
 //     Calm off resumes it (or starts loading it if it never loaded).
 //     While not yet loaded, Calm on shows the static fallback; Calm off
@@ -449,13 +447,15 @@ function wireCalm() {
   if (state.calmWired) return;
   state.calmWired = true;
   state.calm = isCalm();
-  window.addEventListener("calm-change", (event) => {
-    const calm =
-      event && event.detail && typeof event.detail.calm === "boolean"
-        ? event.detail.calm
-        : isCalm();
-    setCalm(calm);
-  });
+  // Canonical channel: motion.js onCalmChange. A missing module is not
+  // an error — the watchers below cover the same source of truth.
+  import("./motion.js")
+    .then((motion) => {
+      if (motion && typeof motion.onCalmChange === "function") {
+        motion.onCalmChange((calm) => setCalm(calm));
+      }
+    })
+    .catch(() => {});
   // Watch the source of truth directly: boot.js and the toggle set
   // data-calm on <html>.
   const observer = new MutationObserver(() => setCalm(isCalm()));

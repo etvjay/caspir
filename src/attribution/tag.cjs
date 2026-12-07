@@ -6,16 +6,16 @@
 // that builds and sends transactions (never in the smart contract); the EVM
 // discards trailing bytes, so the suffix never changes execution semantics.
 //
-// PROVISIONAL TAG — READ BEFORE FILING:
-//   ERC8021_TAG = 'celo_6da5a2dee2e2', derived from the candidate entry repo
-//   `etvjay/scoped-celo` via codeFromRepo (sha256("etvjay/scoped-celo")[:12];
-//   see src/attribution/TAG.md and resources/loops/attribution-tags/BUILDERS.md).
-//   The final Loops-assigned code at registration may differ. Txs tagged
-//   with this provisional code are NOT credited until the Loops-assigned code
-//   is in the suffix — re-derive from the actual public entry repo once Jason
-//   creates it and update ERC8021_TAG (and TAG.md) before any filing.
-//   A code derived from the wrong repo tags transactions that credit nobody,
-//   and nothing on-chain tells you.
+// TAG — OPERATIVE (2026-12-07, see src/attribution/TAG.md):
+//   Repo-derived code ERC8021_TAG = 'celo_b4f5e7ee7c29', from the public
+//   entry repo `etvjay/caspir` via codeFromRepo (sha256("etvjay/caspir")[:12]).
+//   The operative mainnet-flip suffix is MULTI-code, assigned FIRST, repo
+//   second: [celo_b836e07bbac8, celo_b4f5e7ee7c29] — see
+//   src/attribution/tagged-client.cjs, which attaches it once via viem
+//   dataSuffix. The old provisional `celo_6da5a2dee2e2` (from candidate repo
+//   `etvjay/scoped-celo`) is SUPERSEDED for credit purposes; do not file
+//   with it alone. A code derived from the wrong repo tags transactions
+//   that credit nobody, and nothing on-chain tells you.
 //
 // Interfaces (plan Task 4.3):
 //   tagCalldata(calldata) -> taggedCalldata   (append the suffix; default code ERC8021_TAG)
@@ -35,9 +35,10 @@ const { celo } = require('viem/chains');
 
 const FORK_RPC = 'http://127.0.0.1:8545';
 
-// Provisional ERC-8021 attribution tag for the Loops event. See the
-// PROVISIONAL warning at the top of this file before relying on it.
-const ERC8021_TAG = 'celo_6da5a2dee2e2';
+// Repo-derived ERC-8021 code for the Loops event (public entry repo
+// etvjay/caspir). The operative flip suffix is multi-code — see the
+// header above and src/attribution/tagged-client.cjs.
+const ERC8021_TAG = 'celo_b4f5e7ee7c29';
 // ERC-8021 marker: "8021" repeated (16 bytes), Schema 0 layout:
 // [code ASCII][codesLength:1][schemaId 0x00][marker:16].
 const ERC8021_MARKER = '80218021802180218021802180218021';

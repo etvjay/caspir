@@ -3,7 +3,9 @@
 // The product name is a single constant: change PRODUCT_NAME and the
 // landing, app and docs all follow. The name is DECIDED (Caspir,
 // Jason 2026-12-07); nothing here renames the repo, the files, or
-// the ERC-8021 tag (celo_6da5a2dee2e2 derives from etvjay/scoped-celo).
+// the ERC-8021 tag (operative suffix [celo_b836e07bbac8 assigned,
+// celo_b4f5e7ee7c29 repo-derived from etvjay/caspir]; see
+// src/attribution/TAG.md).
 // No address, hash or figure in this file is typed from memory: every
 // value comes from the repo's evidence (see SOURCES below) and is
 // labelled recorded where it is not a live read.
@@ -126,6 +128,11 @@ export const EVIDENCE = {
     feeUsdt: "0.000199",
   },
   tag: {
+    // Operative for the mainnet flip (src/attribution/TAG.md): assigned
+    // code FIRST, repo code second. The old provisional is superseded
+    // for credit purposes; the fork probe below still decodes to it.
+    assigned: "celo_b836e07bbac8",
+    repo: "celo_b4f5e7ee7c29",
     provisional: "celo_6da5a2dee2e2",
     forkProbeTx: "0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c",
     forkProbeBlock: 84700605,
@@ -140,7 +147,7 @@ export const LIMITS = [
   { title: "Fixture-only verifier", body: "The Groth16 verifier is built from a single-operator fixture zkey, not a trusted setup. Never use it for real financing." },
   { title: "Test recipient only", body: "Recorded payouts went to a team-generated test address (RECIPIENT-DEV), not a named, consented, independent recipient." },
   { title: "No mainnet transaction yet", body: "Every hash on this site is a Celo Sepolia or Anvil-fork hash. Nothing has run on Celo mainnet." },
-  { title: "Tag is provisional", body: "The ERC-8021 tag is provisional until the Loops-assigned code is in the suffix and the entry repo exists." },
+  { title: "Tag: assigned + repo suffix", body: "The operative suffix is [celo_b836e07bbac8 (Loops-assigned), celo_b4f5e7ee7c29 (repo-derived from etvjay/caspir)]; the old provisional celo_6da5a2dee2e2 is superseded for credit purposes. See src/attribution/TAG.md." },
 ];
 
 // SOURCES: README.md (leg table), verification/sepolia-run.md (§1–§6),

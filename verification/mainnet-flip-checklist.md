@@ -107,26 +107,14 @@ checklist is the list of how.
 
 ## (g) Loops tag code
 
-- [ ] **OPEN — build.** Re-derive the ERC-8021 tag from the final
-  entry repo name. Provisional tag is `celo_6da5a2dee2e2` — it
-  re-derives when the repo is renamed.
-- [ ] **OPEN — Jason-only.** At registration, take the Loops-assigned
-  code and put it in the tag suffix — **a Loops-assigned code at
-  registration must be in the suffix or txs will not be credited**.
-- [ ] **OPEN — build.** Verify a tagged tx decodes back to the tag
-  before filing (fork probe only so far: tx `0x0f19c49c…`, block
-  84700605).
+- [x] **DONE — build (2026-12-07).** Tag re-derived from the final entry repo name: repo code `celo_b4f5e7ee7c29` = codeFromRepo(`etvjay/caspir`), verified by recomputation (shasum + `src/attribution/tag.cjs`); recorded in `src/attribution/TAG.md` (commit `2ac4f0d`) and `src/attribution/tag.cjs` ERC8021_TAG. Old provisional `celo_6da5a2dee2e2` (from `etvjay/scoped-celo`) superseded for credit purposes.
+- [x] **DONE — build (2026-12-07).** Loops-assigned code `celo_b836e07bbac8` (supplied by Jason from the event form) is in the flip suffix, assigned FIRST: `[celo_b836e07bbac8, celo_b4f5e7ee7c29]` — one multi-code Schema 0 suffix attached via viem `dataSuffix` in `src/attribution/tagged-client.cjs` (commit `2ac4f0d`); mainnet registration txs tagged with it (agentId 10324, commit `860e7ac`).
+- [ ] **OPEN — build.** Verify a tagged tx decodes back to the tag before filing (fork probe only so far: tx `0x0f19c49c…`, block 84700605 — decodes to the superseded provisional; no decode of a mainnet tagged tx on file yet; `verification/mainnet-flip-run.md` does not exist yet).
 
 ## (h) Public entry repo
 
-- [ ] **OPEN — Jason-only.** Decide the repo name (the project will
-  NOT be called Scoped; no new name has been picked — renaming
-  re-derives the tag, see (g)) and the tapeout visibility decision
-  (repo still private).
-- [ ] **OPEN — build (after the name decision).** Create the public
-  entry repo, push the pinned commit, and verify the code-from-repo
-  derivation (the provisional tag `celo_6da5a2dee2e2` was derived
-  from `etvjay/scoped-celo`).
+- [x] **DONE — Jason-only (2026-12-07).** Repo name decided: Caspir. (The `etvjay/tapeout` visibility decision is a separate item, still open.)
+- [x] **DONE — build (2026-12-07).** Public entry repo created: https://github.com/etvjay/caspir (public); main pushed (HEAD `6a0c2bd`, flip commits `2ac4f0d`..`35f6ee6` go up with the tag-update push); code-from-repo derivation verified (repo code `celo_b4f5e7ee7c29`). GitHub Pages publishes the UI from the `gh-pages` branch — live at https://etvjay.github.io/caspir/ with real `/app` and `/docs` routes (publish tree built by `ui/scripts/build-publish.py`).
 
 ## (i) Demo video + Loops form
 
@@ -169,13 +157,18 @@ checklist is the list of how.
 | (d) | Mainnet ERC-8004 registration | Jason-only (approval) / build (tx) | open |
 | (e) | Altana mainnet grant (~22.76 CELO) | build / Jason-only (top-up) | blocked (unfunded) |
 | (f) | Firm Textile quote + proof-of-control | Jason-only / build | open |
-| (g) | Loops tag code | build / Jason-only | open |
-| (h) | Public entry repo | Jason-only / build | open |
+| (g) | Loops tag code | build / Jason-only | done (decode check open) |
+| (h) | Public entry repo | Jason-only / build | done |
 | (i) | Demo video + Loops form | Jason-only | open |
 | (j) | Filing clock (08:00 WAT hard stop) | Jason-only | open |
 | (k) | Pre-flight re-checks before mainnet close | build | open |
 
 **Done on Sepolia (does not carry over):** verifier, settlement,
 per-quote binding, recorded run — see `verification/sepolia-run.md`.
+**Note (2026-12-07 ~08:30 WAT):** rows (d)/(e) below are stale — the
+mainnet registration LANDED (agentId 10324, commit `860e7ac`) and the
+Altana grant was attempted and FAILED on the relay nonce bug
+(commit `35f6ee6`, 0 CELO spent); the flip record owes the table
+update. Rows (g)/(h) are current.
 **Still Jason-only / still open:** independent recipient, Altana
 session, trusted setup for the verifier, mainnet flip itself.

@@ -1,4 +1,4 @@
-# Scoped-on-Celo
+# Caspir
 
 Private documents. Public proof. Paid in local money.
 
@@ -156,7 +156,7 @@ the build (funds, a Jason-only step, or a missing market). **STARTED**
 | Altana session | DESIGNED-ONLY (live grant BLOCKED) | Mainnet relay refused: `insufficient_funds`, needs ~22.76 CELO, has 0 — no tx sent. Sepolia testnet relay refused deterministically before any tx: `Invalid auth item nonce, expected 6, got 0` (S3; expected 10 on the S4 re-run) — NOT a funding refusal, the quote says the wallet can pay; design tested `tests/authority.test.cjs` (8/8); Sepolia attempt `tests/sepolia-altana.test.cjs` (3/3, records the BLOCKED outcome); `src/authority/SESSION.md`, `verification/sepolia-altana.md` |
 | Textile payout (USDT→cNGN) | PARTIAL | Live RFQ preview 100 USDT → 146,355.108009 cNGN (read-only, no tx); latest 1 USDT preview → 1,463.462509 cNGN, fee 0.000199 USDT; fork close-side settlement tx `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364` (block 84700592); firm quote BLOCKED; NO Celo Sepolia corridor — firm quote + swap NOT RUNNABLE on Sepolia (mainnet-only); `tests/payout.test.cjs` (11/11); `src/payout/PAYOUT.md` |
 | Recorded Sepolia run | LANDED (Sepolia, stand-in, TEST/DEV only) | Funding `0x32da1af9e93f81cd2452b19cd207582ec52fd5c5b3b2c0fff4a000bbfe93fdce` (block 43336157): lender → settlement exactly 1,463,462,509 raw TNGN. Close `0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701` (block 43336158, gas 413,973, status 1, sender lender EOA — documented Altana fallback, NOT a session-key close): RECIPIENT-DEV received exactly 1,463,462,509 raw TNGN; settlement ends 0 TNGN / 0 USDT; tag + nonce consumed. NOT real cNGN, NOT a Textile conversion, NOT a counted/independent payout. `tests/sepolia-run.test.cjs` (5/5); `verification/sepolia-run-trace.md`, `verification/sepolia-run.md` |
-| Attribution tag (ERC-8021) | PROVISIONAL | Tag `celo_6da5a2dee2e2`; fork probe tx `0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c` (block 84700605) decodes to the tag; NOT credited until the Loops-assigned code is in the suffix; `tests/attribution.test.cjs` (7/7); `src/attribution/TAG.md` |
+| Attribution tag (ERC-8021) | OPERATIVE | Suffix `[celo_b836e07bbac8 (Loops-assigned), celo_b4f5e7ee7c29 (repo-derived from etvjay/caspir)]`; fork probe tx `0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c` (block 84700605) decodes to the superseded provisional `celo_6da5a2dee2e2`; mainnet registration txs tagged with the assigned code (agentId 10324); `tests/attribution.test.cjs` (7/7); `src/attribution/TAG.md` |
 | Replacement control | LANDED (fork) | Denials reverted for binding reasons; replacement close tx `0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc` (block 84700678), exactly 160,000,000 cNGN to RECIPIENT-DEV (TEST/DEV ONLY); `tests/replacement.test.cjs` (7/7); `evidence/replacement.md` |
 | Uniswap settlement | BLOCKED (by design) | No USDT/cNGN pool; USDT/USDC pools zero liquidity — every quote reverts. Control only: 1 WCELO → 48,212 raw USDC, 0.1 CELO → 4,829 raw USDC; `tests/control-uniswap.test.cjs` (3/3); `src/payout/CONTROL.md` |
 
@@ -410,16 +410,17 @@ file and none is claimed.
 
 ## A note on names and history
 
-This project will NOT be called Scoped, and no new name has been
-picked yet. "Scoped-on-Celo" is a placeholder H1, and the rename is
-an open decision. The repo, files, and ERC-8021 tag have NOT been
-renamed: the provisional tag `celo_6da5a2dee2e2` derives from the
-candidate entry repo `etvjay/scoped-celo` via `codeFromRepo`, so
-renaming the repo re-derives the tag — record the new tag from
-`src/attribution/TAG.md` whenever the name is picked. Internal
-identifiers keep the scoped vocabulary on purpose (the `invoice`
-circuit, `InvoiceCloseCelo.sol`, the `scoped-celo` working tree), so
-the evidence and the reproducible build still match.
+This project is Caspir — named by Jason on 2026-12-07 (zk-ghost
+framing: the document is invisible, only the proof appears). The
+public entry repo is `etvjay/caspir` (created 2026-12-07, public), and
+the ERC-8021 tag was re-derived from it: repo code
+`celo_b4f5e7ee7c29` via `codeFromRepo`, operative suffix
+`[celo_b836e07bbac8 (Loops-assigned), celo_b4f5e7ee7c29]` — see
+`src/attribution/TAG.md`. The old provisional `celo_6da5a2dee2e2`
+(from candidate repo `etvjay/scoped-celo`) is superseded for credit
+purposes. Internal identifiers keep the scoped vocabulary on purpose
+(the `invoice` circuit, `InvoiceCloseCelo.sol`, the `scoped-celo`
+working tree), so the evidence and the reproducible build still match.
 
 History: Jason proposed reimplementing etvjay/scoped unified on Celo
 on 2026-12-06, ran it through the Reed Council first (verdict DROP),

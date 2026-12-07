@@ -38,8 +38,8 @@ export function WalletWidget() {
     return <ConnectButton label="Connect wallet" showBalance={false} chainStatus="none" />;
   }
 
-  const onSepolia = chainId === CHAINS.sepolia.id;
-  const explorer = chainId === CHAINS.sepolia.id ? CHAINS.sepolia.explorer : CHAINS.mainnet.explorer;
+  const onMainnet = chainId === CHAINS.mainnet.id;
+  const explorer = CHAINS.mainnet.explorer;
 
   return (
     <div className="wallet-menu" ref={menuRef}>
@@ -51,14 +51,14 @@ export function WalletWidget() {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span aria-hidden="true">{onSepolia ? "●" : "○"}</span>
-        {onSepolia ? "Celo Sepolia" : `Chain ${chainId ?? "?"}`} · {shortAddress(address)}
+        <span aria-hidden="true">{onMainnet ? "●" : "○"}</span>
+        {onMainnet ? "Celo mainnet" : `Chain ${chainId ?? "?"}`} · {shortAddress(address)}
       </button>
       {open && (
         <div className="wallet-pop" role="menu" aria-label="Wallet">
           <div className="row">
             <div className="mono">{address}</div>
-            <div>{onSepolia ? "Celo Sepolia — the live network in this build." : "Not on Celo Sepolia. Switch networks to use the app."}</div>
+            <div>{onMainnet ? "Celo mainnet — the live network in this build." : "Not on Celo mainnet. Switch networks to use the app."}</div>
           </div>
           <button
             type="button"

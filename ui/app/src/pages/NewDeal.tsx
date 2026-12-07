@@ -1,4 +1,4 @@
-// New deal: the scoped close, end to end on Sepolia.
+// New deal: the scoped close, end to end on Celo mainnet.
 //
 // Prove it without showing it. The proof reveals one fact — the
 // advance is at most 80% of the face — and nothing else; the document
@@ -15,13 +15,17 @@
 //   4. Fund + close — simulated first (a failing simulation says so in
 //      plain words and the wallet is NEVER asked), then signed one
 //      step at a time; each receipt is read back; payout + excess are
-//      verified by re-reading balances.
+//      verified by re-reading balances. Every transaction carries the
+//      ERC-8021 attribution suffix [celo_b836e07bbac8, celo_b4f5e7ee7c29]
+//      via viem's dataSuffix — the same encoding as
+//      src/attribution/tagged-client.cjs.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { recoverTypedDataAddress, type Hex } from "viem";
 import { useAccount, useSignTypedData, useWalletClient } from "wagmi";
-import { celoSepolia } from "wagmi/chains";
-import { EVIDENCE, SEPOLIA_AGENT_ID, WALLETS, ZK_FRAMING } from "../../../shared/config.js";
-import { ERC20_ABI, explorerTx, sepolia, sepoliaContracts, SETTLEMENT_ABI } from "../lib/chain";
+import { celo } from "wagmi/chains";
+import { WALLETS, ZK_FRAMING } from "../../../shared/config.js";
+import { ERC20_ABI, explorerTx, mainnet, mainnetContracts, SETTLEMENT_ABI } from "../lib/chain";
+import { DATA_SUFFIX, MAINNET_AGENT_ID, MAINNET_RECORDED_RUN, MAINNET_RECIPIENT_NAME } from "../lib/mainnet";
 import { acceptanceDigestLocal, DOMAIN, ACCEPT_TYPES, QUOTE_TYPES, quoteDigestLocal, splitSignature, type SplitSig, type Terms } from "../lib/eip712";
 import { formatUnits6, shortAddress } from "../lib/format";
 import { emptyProgress, proveInBrowser, type ProgressState, type ProveResult } from "../lib/proof";
@@ -72,11 +76,11 @@ export function NewDeal() {
 
   // ---- form (the document's numbers; the document itself is never entered)
   const [amountIn, setAmountIn] = useState("1"); // USDT, human
-  const [face, setFace] = useState(String(EVIDENCE.recordedRun.faceRaw)); // raw TNGN units
-  const [advance, setAdvance] = useState(String(EVIDENCE.recordedRun.advanceRaw)); // raw TNGN units
+  const [face, setFace] = useState(String(MAINNET_RECORDED_RUN.faceRaw)); // raw cNGN units
+  const [advance, setAdvance] = useState(String(MAINNET_RECORDED_RUN.advanceRaw)); // raw cNGN units
   const [business, setBusiness] = useState("7");
   const [invoiceId, setInvoiceId] = useState(randomInvoiceId);
-  const [recipient, setRecipient] = useState(WALLETS.recipientDev);
+  const [recipient, setRecipient] = useState<string>(mainnetContracts.payout);
   const [formError, setFormError] = useState<string | null>(null);
 
   // ---- flow state
@@ -97,7 +101,7 @@ export function NewDeal() {
   const [delegateError, setDelegateError] = useState<string | null>(null);
   const [fundingTx, setFundingTx] = useState<Hex | null>(null);
   const [closeTx, setCloseTx] = useState<Hex | null>(null);
-  const [readback, setReadback] = useState<{ financed: boolean; used: boolean; recipientTngn: bigint | null; settlementTngn: bigint | null; settlementUsdt: bigint | null } | null>(null);
+  const [readback, setReadback] = useState<{ financed: boolean; used: boolean; recipientCngn: bigint | null; settlementCngn: bigint | null; settlementUsdt: bigint | null } | null>(null);
   const [dealId] = useState(newDealId);
   const startedRef = useRef(false);
 
@@ -188,7 +192,7 @@ export function NewDeal() {
           invoiceId: parsed.invoiceIdRaw,
           face: parsed.faceRaw,
           business: parsed.businessRaw,
-          asset: BigInt(sepoliaContracts.tngn),
+          asset: BigInt(mainnetContracts.cngn),
           advance: parsed.advanceRaw,
           quote: digest,
         },
@@ -201,10 +205,10 @@ export function NewDeal() {
       // Live checks before any signature: digest matches the chain's
       // own quoteDigest(), the tag is unused, the nonce is unused.
       const [chainDigest, tagUsed, nonceUsed, del] = await Promise.all([
-        sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "quoteDigest", args: [t] }),
-        sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(result.tag)] }),
-        sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "usedQuote", args: [n] }),
-        sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "currentDelegate" }),
+        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "quoteDigest", args: [t] }),
+        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(result.tag)] }),
+        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "usedQuote", args: [n] }),
+        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "currentDelegate" }),
       ]);
       setDigestMatchesChain(chainDigest.toLowerCase() === digest.toLowerCase());
       setDelegate(del);
@@ -313,7 +317,7 @@ export function NewDeal() {
   async function refreshDelegate() {
     setDelegateError(null);
     try {
-      const del = await sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "currentDelegate" });
+      const del = await mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "currentDelegate" });
       setDelegate(del);
     } catch (e) {
       setDelegateError(e instanceof Error ? e.message.split("\n")[0] : "Delegate read failed");
@@ -321,29 +325,34 @@ export function NewDeal() {
   }
 
   // ---- legs 4–5: fund + close (TxRunner: simulate, then sign one at a time)
+  // Every send carries the ERC-8021 attribution suffix via viem's
+  // dataSuffix (same encoding as src/attribution/tagged-client.cjs).
+  // Simulation needs no suffix: trailing calldata bytes never change
+  // execution semantics, so a simulation without it is equivalent.
   const fundSteps: PreparedStep[] = useMemo(() => {
     if (!terms || !address || !walletClient) return [];
     return [
       {
-        label: `Send ${parsed.ok ? formatUnits6(parsed.advanceRaw) : "?"} TNGN (stand-in) from the lender to the settlement`,
-        detail: `transfer(${shortAddress(sepoliaContracts.settlement)}, ${parsed.ok ? parsed.advanceRaw.toString() : "?"}) on the TNGN stand-in ${shortAddress(sepoliaContracts.tngn)}`,
+        label: `Send ${parsed.ok ? formatUnits6(parsed.advanceRaw) : "?"} cNGN from the lender to the settlement`,
+        detail: `transfer(${shortAddress(mainnetContracts.settlement)}, ${parsed.ok ? parsed.advanceRaw.toString() : "?"}) on cNGN ${shortAddress(mainnetContracts.cngn)}`,
         simulate: async () => {
-          await sepolia.simulateContract({
-            address: sepoliaContracts.tngn,
+          await mainnet.simulateContract({
+            address: mainnetContracts.cngn,
             abi: ERC20_ABI,
             functionName: "transfer",
-            args: [sepoliaContracts.settlement, terms.advance],
+            args: [mainnetContracts.settlement, terms.advance],
             account: address,
           });
         },
         send: async () => {
           const hash = await walletClient.writeContract({
-            address: sepoliaContracts.tngn,
+            address: mainnetContracts.cngn,
             abi: ERC20_ABI,
             functionName: "transfer",
-            args: [sepoliaContracts.settlement, terms.advance],
+            args: [mainnetContracts.settlement, terms.advance],
             account: address,
-            chain: celoSepolia,
+            chain: celo,
+            dataSuffix: DATA_SUFFIX,
           });
           return hash;
         },
@@ -356,11 +365,11 @@ export function NewDeal() {
     if (!terms || !lenderSig || !agentSig || !proveResult || !address || !walletClient) return [];
     return [
       {
-        label: `Close the deal: pay exactly ${formatUnits6(terms.advance)} TNGN to the recipient, return any unspent USDT to the lender`,
-        detail: `close(terms, lenderSig, agentSig, proof) on the settlement ${shortAddress(sepoliaContracts.settlement)}`,
+        label: `Close the deal: pay exactly ${formatUnits6(terms.advance)} cNGN to the recipient, return any unspent USDT to the lender`,
+        detail: `close(terms, lenderSig, agentSig, proof) on the settlement ${shortAddress(mainnetContracts.settlement)}`,
         simulate: async () => {
-          await sepolia.simulateContract({
-            address: sepoliaContracts.settlement,
+          await mainnet.simulateContract({
+            address: mainnetContracts.settlement,
             abi: SETTLEMENT_ABI,
             functionName: "close",
             args: [terms, lenderSig, agentSig, proveResult.solidity],
@@ -369,12 +378,13 @@ export function NewDeal() {
         },
         send: async () => {
           const hash = await walletClient.writeContract({
-            address: sepoliaContracts.settlement,
+            address: mainnetContracts.settlement,
             abi: SETTLEMENT_ABI,
             functionName: "close",
             args: [terms, lenderSig, agentSig, proveResult.solidity],
             account: address,
-            chain: celoSepolia,
+            chain: celo,
+            dataSuffix: DATA_SUFFIX,
           });
           return hash;
         },
@@ -395,16 +405,16 @@ export function NewDeal() {
     recordDeal({ closeTx: hash, status: "settled" });
     // Read back: payout + excess verified by re-reading balances.
     try {
-      const [financed, used, rBal, sTngn, sUsdt] = await Promise.all([
-        sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(proveResult?.tag ?? "0")] }),
-        sepolia.readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "usedQuote", args: [terms?.nonce ?? 0n] }),
-        sepolia.readContract({ address: sepoliaContracts.tngn, abi: ERC20_ABI, functionName: "balanceOf", args: [terms?.recipient ?? "0x0000000000000000000000000000000000000000"] }),
-        sepolia.readContract({ address: sepoliaContracts.tngn, abi: ERC20_ABI, functionName: "balanceOf", args: [sepoliaContracts.settlement] }),
-        sepolia.readContract({ address: sepoliaContracts.usdt, abi: ERC20_ABI, functionName: "balanceOf", args: [sepoliaContracts.settlement] }),
+      const [financed, used, rBal, sCngn, sUsdt] = await Promise.all([
+        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(proveResult?.tag ?? "0")] }),
+        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "usedQuote", args: [terms?.nonce ?? 0n] }),
+        mainnet.readContract({ address: mainnetContracts.cngn, abi: ERC20_ABI, functionName: "balanceOf", args: [terms?.recipient ?? "0x0000000000000000000000000000000000000000"] }),
+        mainnet.readContract({ address: mainnetContracts.cngn, abi: ERC20_ABI, functionName: "balanceOf", args: [mainnetContracts.settlement] }),
+        mainnet.readContract({ address: mainnetContracts.usdt, abi: ERC20_ABI, functionName: "balanceOf", args: [mainnetContracts.settlement] }),
       ]);
-      setReadback({ financed, used, recipientTngn: rBal, settlementTngn: sTngn, settlementUsdt: sUsdt });
+      setReadback({ financed, used, recipientCngn: rBal, settlementCngn: sCngn, settlementUsdt: sUsdt });
     } catch {
-      setReadback({ financed: false, used: false, recipientTngn: null, settlementTngn: null, settlementUsdt: null });
+      setReadback({ financed: false, used: false, recipientCngn: null, settlementCngn: null, settlementUsdt: null });
     }
   }
 
@@ -417,7 +427,7 @@ export function NewDeal() {
       <PageHead
         section="New deal"
         title={ZK_FRAMING.headline}
-        lede="A scoped close on Celo Sepolia. The document stays a ghost — invisible. Only the proof appears."
+        lede="A scoped close on Celo mainnet. The document stays a ghost — invisible. Only the proof appears."
       />
 
       {/* The privacy promise, at the point where the numbers are entered. */}
@@ -449,7 +459,7 @@ export function NewDeal() {
                   {leg === "proof" && "The proof is built and verified in this browser. The document never leaves the device."}
                   {leg === "quote" && "The lender signs the quote (EIP-712). The digest is checked against the settlement's own quoteDigest() first."}
                   {leg === "accept" && "The agent accepts (EIP-712). The current delegate is read live first — a rotated-out agent is refused."}
-                  {leg === "fund" && "The lender funds the settlement with exactly the advance, in the TNGN stand-in."}
+                  {leg === "fund" && "The lender funds the settlement with exactly the advance, in cNGN."}
                   {leg === "close" && "The settlement pays exactly the advance to the recipient and returns any unspent USDT to the lender."}
                 </p>
               </div>
@@ -472,12 +482,12 @@ export function NewDeal() {
             <span className="hint">What the lender puts in. At most 1,000 USDT (the settlement's maxInput).</span>
           </div>
           <div className="field">
-            <label htmlFor="f-face">Invoice face (raw TNGN units, 6 decimals)</label>
+            <label htmlFor="f-face">Invoice face (raw cNGN units, 6 decimals)</label>
             <input id="f-face" inputMode="numeric" value={face} onChange={(e) => setFace(e.target.value)} disabled={startedRef.current} />
-            <span className="hint">The face value of the invoice, in the smallest TNGN unit.</span>
+            <span className="hint">The face value of the invoice, in the smallest cNGN unit.</span>
           </div>
           <div className="field">
-            <label htmlFor="f-advance">Advance (raw TNGN units, 6 decimals)</label>
+            <label htmlFor="f-advance">Advance (raw cNGN units, 6 decimals)</label>
             <input id="f-advance" inputMode="numeric" value={advance} onChange={(e) => setAdvance(e.target.value)} disabled={startedRef.current} />
             <span className="hint">What the recipient is paid. Must be at most 80% of the face — the circuit enforces it.</span>
             {parsed.ok && !capOk && <span className="err">Advance is more than 80% of face. The proof cannot be made.</span>}
@@ -495,13 +505,13 @@ export function NewDeal() {
           <div className="field">
             <label htmlFor="f-recipient">Recipient</label>
             <input id="f-recipient" className="mono" value={recipient} onChange={(e) => setRecipient(e.target.value)} disabled={startedRef.current} />
-            <span className="hint">The settlement only pays its configured payout address. The default is the team-generated test recipient — not an independent recipient.</span>
+            <span className="hint">The settlement only pays its configured payout address ({MAINNET_RECIPIENT_NAME}). Any other recipient makes the close revert.</span>
           </div>
         </div>
         {parsed.ok && (
           <p style={{ fontSize: 14 }}>
-            Plain words: advance <strong>{formatUnits6(parsed.advanceRaw)} TNGN</strong> on a face of{" "}
-            <strong>{formatUnits6(parsed.faceRaw)} TNGN</strong> ({((Number(parsed.advanceRaw) / Number(parsed.faceRaw)) * 100).toFixed(1)}%),
+            Plain words: advance <strong>{formatUnits6(parsed.advanceRaw)} cNGN</strong> on a face of{" "}
+            <strong>{formatUnits6(parsed.faceRaw)} cNGN</strong> ({((Number(parsed.advanceRaw) / Number(parsed.faceRaw)) * 100).toFixed(1)}%),
             funded by <strong>{amountIn} USDT</strong>.
           </p>
         )}
@@ -512,7 +522,7 @@ export function NewDeal() {
           </button>
         </div>
         <p className="muted" style={{ fontSize: 12.5, marginTop: 10 }}>
-          Fixture-only: the issuer key is the repo's fixed test-vector secret, because the deployed Sepolia
+          Fixture-only: the issuer key is the repo's fixed test-vector secret, because the deployed mainnet
           verifier and settlement are built from that same fixture. Never use this for real financing.
         </p>
       </section>
@@ -572,7 +582,7 @@ export function NewDeal() {
           </div>
           <dl className="kv" style={{ marginTop: 12 }}>
             <dt>Amount in</dt><dd>{terms.amountIn.toString()} raw USDT (6 decimals)</dd>
-            <dt>Advance</dt><dd>{terms.advance.toString()} raw TNGN</dd>
+            <dt>Advance</dt><dd>{terms.advance.toString()} raw cNGN</dd>
             <dt>Recipient</dt><dd>{terms.recipient}</dd>
             <dt>Deadline</dt><dd>{new Date(Number(terms.deadline) * 1000).toLocaleString()} (1 hour from the proof)</dd>
             <dt>Nonce</dt><dd>{terms.nonce.toString()}</dd>
@@ -608,7 +618,7 @@ export function NewDeal() {
           </div>
           <p className="muted" style={{ fontSize: 13.5, marginTop: 8 }}>
             The accept must recover to the current delegate, read live from the ERC-8004 registry (agent{" "}
-            {SEPOLIA_AGENT_ID}).{" "}
+            {MAINNET_AGENT_ID}).{" "}
             <button type="button" className="btn sm" onClick={refreshDelegate}>Read the delegate again</button>
           </p>
           <dl className="kv" style={{ marginTop: 12 }}>
@@ -688,13 +698,13 @@ export function NewDeal() {
           <dl className="kv" style={{ marginTop: 12 }}>
             <dt>financed(tag)</dt><dd>{String(readback.financed)}</dd>
             <dt>usedQuote(nonce)</dt><dd>{String(readback.used)}</dd>
-            <dt>Recipient TNGN now</dt><dd>{readback.recipientTngn !== null ? `${formatUnits6(readback.recipientTngn)} TNGN (stand-in)` : "Unverified"}</dd>
-            <dt>Settlement TNGN</dt><dd>{readback.settlementTngn !== null ? formatUnits6(readback.settlementTngn) : "Unverified"}</dd>
+            <dt>Recipient cNGN now</dt><dd>{readback.recipientCngn !== null ? `${formatUnits6(readback.recipientCngn)} cNGN` : "Unverified"}</dd>
+            <dt>Settlement cNGN</dt><dd>{readback.settlementCngn !== null ? formatUnits6(readback.settlementCngn) : "Unverified"}</dd>
             <dt>Settlement USDT (excess)</dt><dd>{readback.settlementUsdt !== null ? formatUnits6(readback.settlementUsdt) : "Unverified"}</dd>
           </dl>
           <p style={{ fontSize: 14, marginTop: 12 }}>
             The deal is recorded in this browser's history (<a href="#/deals">Deals</a>). The payout went to the
-            configured test recipient — a real deal needs a named, consented, independent recipient first.
+            settlement's configured payout address ({MAINNET_RECIPIENT_NAME}).
           </p>
         </section>
       )}
@@ -702,10 +712,10 @@ export function NewDeal() {
       <section className="card" aria-label="What is not part of this deal">
         <h3>Not part of this deal</h3>
         <ul style={{ margin: "10px 0 0", paddingLeft: 18, display: "grid", gap: 6, fontSize: 13.5, color: "var(--ink2)" }}>
-          <li><strong style={{ color: "var(--ink)" }}>Textile conversion</strong> — the USDT → cNGN swap is mainnet-only and not wired here. On Sepolia the deal settles in the TNGN stand-in.</li>
-          <li><strong style={{ color: "var(--ink)" }}>Altana session key</strong> — designed only. The close is called by the lender EOA, as in the recorded run.</li>
+          <li><strong style={{ color: "var(--ink)" }}>Textile conversion</strong> — the USDT → cNGN swap is not wired in this app. The lender funds the settlement with cNGN they already hold.</li>
+          <li><strong style={{ color: "var(--ink)" }}>Altana session key</strong> — not live. The mainnet grant failed before any transaction (relay nonce bug, 0 spent). The close is called by the lender EOA, as in the recorded run.</li>
           <li><strong style={{ color: "var(--ink)" }}>Self scan</strong> — no passport scan happens in this app.</li>
-          <li><strong style={{ color: "var(--ink)" }}>Mainnet</strong> — writes are disabled in this build.</li>
+          <li><strong style={{ color: "var(--ink)" }}>No live end-to-end deal has run from this app.</strong> The deal loop above targets the settled mainnet contracts, but the recorded run was executed by script — nothing here claims a deal has already run from the app.</li>
         </ul>
       </section>
     </>

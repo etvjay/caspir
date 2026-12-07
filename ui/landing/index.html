@@ -6,10 +6,11 @@
   <!-- No product name is typed in this file: landing.js sets the
        title, brand wordmark and aria-label from PRODUCT_NAME. -->
   <title>Private documents. Public proof. Paid in local money.</title>
-  <meta name="description" content="Hand an agent one job — not the document, not the wallet. It proves one fact about a private document, acts under one scoped key, and you are paid in local money. Recorded on Celo Sepolia.">
+  <meta name="description" content="Hand an agent one job — not the document, not the wallet. It proves one fact about a private document, acts under one scoped key, and you are paid in local money. Recorded on Celo mainnet.">
   <!-- Strict CSP: no inline script, no CDN, no style attributes.
-       The only network origin besides this site is the Celo Sepolia RPC. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+       The only network origins besides this site are the Celo mainnet
+       (Forno) and Celo Sepolia RPCs. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://forno.celo.org https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
   <script src="../shared/boot.js"></script>
   <link rel="stylesheet" href="../shared/fonts.css">
   <link rel="stylesheet" href="../shared/tokens.css">
@@ -62,7 +63,7 @@
                with the identical pill (statusPill "ok" "Recorded"),
                so the fill is a no-op. Keep the two in sync. -->
           <span id="hero-status"><span class="pill st-ok"><span class="dot" aria-hidden="true"></span>Recorded</span></span>
-          <span>Recorded on Celo Sepolia · agentId <span class="mono" id="hero-agent-id">1252</span></span>
+          <span>Recorded on Celo mainnet · agentId <span class="mono" id="hero-agent-id">10324</span></span>
         </p>
         <h1 id="hero-title">
           <span class="h-grey">Private documents. Public proof.</span>
@@ -93,7 +94,7 @@
             <div id="hero-scene" aria-hidden="true"></div>
             <div id="live-panel"></div>
             <div class="receipts" id="receipts" aria-label="Recorded runs">
-              <p class="micro muted">Recorded runs — Celo Sepolia</p>
+              <p class="micro muted">Recorded runs — Celo mainnet</p>
               <ul class="receipts-row" id="receipts-row"></ul>
             </div>
           </div>
@@ -103,7 +104,7 @@
     </section>
 
     <!-- Proof strip: shell + heading only; the backdrop agent's
-         live.js fills #proof-strip-body with live Sepolia reads.
+         live.js fills #proof-strip-body with live Celo mainnet reads.
          The static row inside is the labelled recorded fallback,
          replaced by live data when it arrives. -->
     <section class="proof-strip" id="proof-strip" aria-labelledby="proof-strip-title">
@@ -113,10 +114,28 @@
             <p class="tag">Evidence</p>
             <h2 id="proof-strip-title">The recorded run, on chain</h2>
           </div>
-          <p class="lede">Every figure is a live Sepolia read or a labelled recorded figure with its hash. Nothing here is a mainnet claim.</p>
+          <p class="lede">Every figure is a live Celo mainnet read or a labelled recorded figure with its hash. The Sepolia rehearsal is labelled separately below.</p>
         </div>
         <div id="proof-strip-body">
           <ul class="proof-facts" id="proof-facts"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rehearsal: the Sepolia run that came first, kept as evidence
+         and labelled as a rehearsal — it settles in stand-in TNGN,
+         not real cNGN, and its payouts went to a test address. -->
+    <section class="proof-strip" id="rehearsal" aria-labelledby="rehearsal-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">Rehearsal</p>
+            <h2 id="rehearsal-title">Rehearsal — Celo Sepolia</h2>
+          </div>
+          <p class="lede">The run that proved the loop before mainnet. Same shape, testnet money: stand-in TNGN, test recipient, no Textile corridor.</p>
+        </div>
+        <div id="rehearsal-body">
+          <ul class="proof-facts" id="rehearsal-facts"></ul>
         </div>
       </div>
     </section>
@@ -135,10 +154,10 @@
     </section>
 
     <!-- How it works: five stages. A leg is solid only because its
-         state was observed on Sepolia; each stage is labelled
-         Recorded and links its hash to Celoscan Sepolia. The session
-         key is the one leg that was not observed — it is shown
-         dashed, as designed-only. -->
+         state was observed on Celo mainnet; each stage is labelled
+         Recorded and links its hash to Celoscan. The session
+         key is the one leg that was not observed — the mainnet grant
+         failed, so it is shown as failed, not designed-only. -->
     <section class="section how" id="how" aria-labelledby="how-title">
       <div class="wrap">
         <div class="section-head" data-reveal>
@@ -176,7 +195,7 @@
           <li class="stage" data-reveal>
             <p class="stage-num">4</p>
             <h3>Scoped close</h3>
-            <p>The settlement verifies proof, binding and current delegate, pays the exact advance and returns the excess. This close was executed by the lender EOA — the session key is designed, not granted.</p>
+            <p>The settlement verifies proof, binding and current delegate, pays the exact advance and returns the excess. This close was executed by the lender EOA — the Altana session-key grant failed on mainnet, so no session key was live.</p>
             <p class="stage-state" id="stage-close"></p>
             <p class="stage-sub"><span class="conn-dashed" aria-hidden="true"></span><span id="stage-session"></span></p>
           </li>
@@ -184,7 +203,7 @@
           <li class="stage" data-reveal>
             <p class="stage-num">5</p>
             <h3>Local payout</h3>
-            <p>The exact advance lands in local stablecoin and the excess USDT goes back to the lender. On Sepolia the payout is stand-in TNGN, not real cNGN.</p>
+            <p>The exact advance lands in local stablecoin and the excess USDT goes back to the lender. On mainnet the payout is real cNGN to the named recipient; the Sepolia rehearsal paid stand-in TNGN to a test address.</p>
             <p class="stage-state" id="stage-payout"></p>
           </li>
         </ol>

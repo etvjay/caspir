@@ -9,7 +9,6 @@ import react from "@vitejs/plugin-react";
 function cspMeta(walletConnect: boolean): string {
   const connect = [
     "'self'",
-    "https://celo-sepolia.drpc.org",
     "https://forno.celo.org",
   ];
   if (walletConnect) {

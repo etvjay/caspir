@@ -1,6 +1,6 @@
 # Caspir — the app
 
-The in-browser app for the scoped close on Celo Sepolia. The product
+The in-browser app for the scoped close on Celo mainnet. The product
 name comes from `ui/shared/config.js` (`PRODUCT_NAME`, decided by
 Jason 2026-12-07: **Caspir** — Casper-the-ghost: the document is
 invisible like a ghost, only the proof appears). “Scoped” stays as
@@ -25,10 +25,11 @@ invoice.zkey 5.14 MiB + verification.json, ~9.7 MB first load).
 
 ## What is live vs disabled
 
-**Live on Celo Sepolia (chain 11142220, RPC `https://celo-sepolia.drpc.org`):**
+**Live on Celo mainnet (chain 42220, RPC `https://forno.celo.org`):**
 
-- Home checklist ticks itself from live reads: wallet, chain, Sepolia
-  CELO, contract code, current delegate, recorded run's tag financed.
+- Home checklist ticks itself from live reads: wallet, chain, CELO,
+  contract code, current delegate (agent 10324), recorded run's tag
+  financed.
 - New deal, end to end: the Groth16 proof is generated in the
   browser (snarkjs `fullProve`, ~3 s, lazy-loaded artifacts with a
   progress bar) and verified locally against `verification.json`
@@ -37,7 +38,10 @@ invoice.zkey 5.14 MiB + verification.json, ~9.7 MB first load).
   — signs the EIP-712 Accept; funding and close are simulated first
   (a failing simulation says so in plain words and the wallet is
   never asked), then signed one step at a time, each receipt read
-  back, payout + excess verified by re-reading balances. Every deal
+  back, payout + excess verified by re-reading balances. Every
+  transaction carries the ERC-8021 attribution suffix
+  `[celo_b836e07bbac8, celo_b4f5e7ee7c29]` via viem's `dataSuffix`
+  (same encoding as `src/attribution/tagged-client.cjs`). Every deal
   is recorded in this browser only (localStorage).
 - Verify: paste a tag, nonce, or tx hash; the page re-reads
   `financed(tag)`, `usedQuote(nonce)`, balances, `currentDelegate`.
@@ -46,23 +50,24 @@ invoice.zkey 5.14 MiB + verification.json, ~9.7 MB first load).
 
 **Disabled / labelled, not silently missing:**
 
-- **Mainnet writes DISABLED.** A visible pill in the top bar, disabled
-  buttons, never a silent no-op. Mainnet gets read-only pre-flight
-  checks only (chain id, code at USDT/cNGN). No mainnet settlement
-  exists to write to.
-- **Textile firm quote + swap: NOT wired.** Preview only — the
-  indicative 1 USDT → 1,463.462509 cNGN figure is labelled as such.
-  Textile has no Celo Sepolia corridor; firm quote + swap are
-  mainnet-only.
-- **Altana session: DESIGNED-ONLY / BLOCKED.** The Sepolia relay
-  refuses the grant (“Invalid auth item nonce”) before any
-  transaction. Recorded closes ran from the lender EOA; this app's
-  close does the same.
+- **Textile firm quote + swap: NOT wired.** The recorded swap (1 USDT
+  → 1,463.719612 cNGN) was run by script, not from this app. A deal
+  here funds from cNGN the lender already holds.
+- **Altana session: NOT LIVE.** The mainnet grant failed before any
+  transaction (relay nonce bug, 0 spent). Recorded closes ran from
+  the lender EOA; this app's close does the same.
 - **No Self scan.** No passport scan happens in this app.
 - **Fixture-only verifier.** The Groth16 verifier is built from a
   single-operator fixture zkey, not a trusted setup. Never use it
   for real financing. The app's issuer key is the repo's fixed
   test-vector secret for the same reason.
+- **No live end-to-end deal has run from this app.** The recorded
+  mainnet run was executed by script; the app's deal loop targets
+  the same settled contracts, but nothing here claims a deal has
+  already run from the app.
+- **Sepolia is rehearsal only.** The Sepolia run (agent 1252, TNGN
+  stand-in) is shown in the app only in clearly labelled rehearsal
+  notes; no live path touches Sepolia.
 
 ## Wallet path
 
@@ -87,8 +92,7 @@ visitor's wallet.
   mounted behind the main panel; the New Deal legs feed it through
   `setAppLegs()` — beads turn green only on a confirmed read.
 - CSP is generated at build time in `vite.config.ts` (connect-src:
-  self + the Sepolia + Forno RPCs, WalletConnect origins only when
-  configured). No inline script, no CDN.
+  self + the Forno RPC, WalletConnect origins only when configured). No inline script, no CDN.
 - Motion is CSS transitions/keyframes only, on the token durations.
   A leg stays dashed/pending until its on-chain read-back confirms
   it.

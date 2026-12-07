@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Scoped-on-Celo in-browser app (product name from ui/shared/config.js PRODUCT_NAME). Celo Sepolia live; mainnet writes disabled.",
+  "description": "Scoped-on-Celo in-browser app (product name from ui/shared/config.js PRODUCT_NAME). Celo mainnet live.",
   "scripts": {
     "predev": "node scripts/copy-proof-artifacts.mjs",
     "dev": "vite",

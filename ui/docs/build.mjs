@@ -17,12 +17,16 @@
 //                          [text](page:guide/the-loop#checks)
 //   app: / landing:        link targets for the app and the landing page,
 //                          resolved relative to the current page.
-//   tx:<64-hex>            Celoscan (Sepolia) transaction link. The build
-//                          FAILS on a hash that is not in the evidence
-//                          records (KNOWN_TXS below, built from config.js
-//                          plus the verification records).
-//   addr:<0x...>           Celoscan (Sepolia) address link. The build
-//                          FAILS on an address that is not in config.js.
+//   tx:<64-hex>            Celoscan transaction link. Mainnet hashes link
+//                          to celoscan.io, Sepolia hashes to
+//                          sepolia.celoscan.io, Anvil-fork hashes get no
+//                          link. The build FAILS on a hash that is not in
+//                          the evidence records (KNOWN_TXS below, built
+//                          from config.js plus the verification records).
+//   addr:<0x...>           Celoscan address link (mainnet addresses to
+//                          celoscan.io, the rest to Sepolia). The build
+//                          FAILS on an address that is not in config.js
+//                          or in MAINNET_ADDRS below.
 //   :::note | :::warning | :::critical ... :::   callout block.
 //   :::steps ... :::       numbered steps (an ordered list inside).
 //   {{productName}} {{productTagline}} {{limits}}   values from config.js.
@@ -55,6 +59,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DOCS = join(ROOT, "ui", "docs");
 const CONTENT = join(DOCS, "content");
 const EXPLORER = CHAINS.sepolia.explorer; // https://sepolia.celoscan.io
+const MAINNET_EXPLORER = CHAINS.mainnet.explorer; // https://celoscan.io
 const APP_HASH = "index.html#/home"; // the app is hash-routed
 
 // Every page, in sidebar order = prev/next order. slug is the path of
@@ -107,8 +112,27 @@ const EXTRA_TXS = [
   "0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc",
   "0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c",
 ];
+// Mainnet transactions from the 2026-12-07 flip, each copied from the
+// verification record named. These link to celoscan.io, not Sepolia.
+const MAINNET_TXS = [
+  // src/identity/.registration-mainnet.json (agentId 10324)
+  "0xa68241c48055772669d8b0b5a3e56ea5301f8d9b114bb66c4f825c44412ad96d", // funding (0.25 CELO to agent)
+  "0xebb98ecc2510820c5e34b6e5799e9ace616dc535afccbe22722330a121d12cda", // register
+  "0xa3a7cf73039adca0a833c4e7e4ec8ddb87b673c3a932febd47343be3052eda5e", // setAgentURI
+  // verification/mainnet-verifier.json
+  "0x2461a6c759d92d64bbae6b6c3cc7f65abcc0139d4cf8c2765ebff5a74c73b5bd", // verifier deploy
+  // verification/mainnet-settlement.json
+  "0xa7ba34da4fb407046d508637aa58e43eae241e95a1b7018a74647f0d694d8da9", // settlement deploy
+  "0x7059ae593d36ada64b4ebcc4a757154260d7a90c82a6e0e636815c2c41f8d1d5", // setDelegateSource
+  // verification/mainnet-swap.json
+  "0x60d1d6cf13c30b51f680ce1768bb133bd85500ece99340c74e5dd54f341d518f", // Textile swap (filled)
+  // verification/mainnet-close.json
+  "0x143b901ceb877fcd0cb7345f65317b90ed77c8b1f02bda04780ca28fc93693d9", // fund
+  "0x3695095f354aec1874f6322c0003fff0481ec129372e7a1a72fb7a7cc5a81855", // close (settled)
+];
 const KNOWN_TXS = new Set([
   ...EXTRA_TXS,
+  ...MAINNET_TXS,
   EVIDENCE.recordedRun.closeTx,
   EVIDENCE.recordedRun.fundingTx,
   EVIDENCE.replacementClose.closeTx,
@@ -119,10 +143,23 @@ const KNOWN_TXS = new Set([
   EVIDENCE.registration.setAgentUriTx,
   EVIDENCE.tag.forkProbeTx,
 ]);
+// Mainnet-only addresses cited in the docs that are not in config.js
+// (the mainnet verifier + settlement live in the verification records,
+// not in config.js yet) or that must resolve to celoscan.io rather than
+// the Sepolia explorer. Case variants included where the records differ.
+const MAINNET_ADDRS = new Set([
+  "0x6de72d84A3b6F8E9E053D4B97790613aa0FD4a01", // mainnet Groth16Verifier
+  "0x6de72d84a3b6f8e9e053d4b97790613aa0fd4a01", // same, file case
+  "0x8a7255018e7b707a7d49ce052bbc9a5b884f2930", // mainnet settlement
+  "0x60fca230712c9b6aeedb96245d192198fc41ca9e", // Simeon Jude, mainnet payout
+  "0x60fCa230712C9b6aEeDB96245d192198Fc41ca9e", // same, checksummed
+  ...Object.values(CONTRACTS.mainnet), // USDT, cNGN, registry, reactor
+]);
 const KNOWN_ADDRS = new Set([
   ...Object.values(CONTRACTS.sepolia),
   ...Object.values(CONTRACTS.mainnet),
   ...Object.values(WALLETS),
+  ...MAINNET_ADDRS,
 ]);
 const FORK_TXS = new Set([
   "0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc",
@@ -227,7 +264,8 @@ function linkHtml(label, target, ctx) {
       return `<code>${esc(hash)}</code>`;
     }
     const fork = FORK_TXS.has(hash);
-    const url = fork ? null : `${EXPLORER}/tx/${hash}`;
+    const mainnet = MAINNET_TXS.includes(hash);
+    const url = fork ? null : `${mainnet ? MAINNET_EXPLORER : EXPLORER}/tx/${hash}`;
     const short = `${hash.slice(0, 10)}…${hash.slice(-8)}`;
     return url
       ? `<a class="hash" href="${url}">${short}</a>`
@@ -240,7 +278,8 @@ function linkHtml(label, target, ctx) {
       return `<code>${esc(addr)}</code>`;
     }
     const short = `${addr.slice(0, 6)}…${addr.slice(-4)}`;
-    return `<a class="hash" href="${EXPLORER}/address/${addr}">${short}</a>`;
+    const base = MAINNET_ADDRS.has(addr) ? MAINNET_EXPLORER : EXPLORER;
+    return `<a class="hash" href="${base}/address/${addr}">${short}</a>`;
   }
   if (target.startsWith("app:")) {
     const rest = target.slice(4);
@@ -409,7 +448,7 @@ function parseBlocks(body, ctx) {
   return { html: html.join("\n"), headings };
 }
 
-// {{key}} values from config.js. {{limits}} renders the six LIMITS.
+// {{key}} values from config.js. {{limits}} renders the LIMITS.
 // The zk framing lines come from ZK_FRAMING — never retyped.
 function expandTokens(body) {
   return body
@@ -446,8 +485,8 @@ function footerHtml(page) {
 <a href="${landing}">Landing page</a>
 <a href="${r("reference/faq.html")}">Questions</a></div>
 </div>
-<div class="ft-base"><p class="ft-note">Recorded figures are Celo Sepolia, linked to Celoscan. Testnet only — nothing here is a mainnet claim. No cookies. Calm water is remembered in this browser.</p>
-<p class="ft-chips"><span class="chip">Sepolia only</span><span class="chip">No mainnet transaction yet</span><span class="chip">© 2026</span></p></div>
+<div class="ft-base"><p class="ft-note">Recorded figures are Celo mainnet (chain 42220) and Celo Sepolia, linked to Celoscan. The mainnet run settled 1 USDT to Simeon Jude; the Sepolia run is the rehearsal in a stand-in token. No cookies. Calm water is remembered in this browser.</p>
+<p class="ft-chips"><span class="chip">Celo mainnet live</span><span class="chip">Sepolia rehearsal</span><span class="chip">© 2026</span></p></div>
 </div></footer>`;
 }
 
@@ -623,8 +662,12 @@ const llms = [
   `# ${PRODUCT_NAME}`,
   `> ${PRODUCT_TAGLINE}`,
   "",
-  "These docs describe the product as it runs on Celo Sepolia (chain 11142220). " +
-    "Nothing here is a mainnet claim: no mainnet transaction has run yet.",
+  "These docs describe the product as it runs on Celo mainnet (chain 42220), " +
+    "with the Celo Sepolia rehearsal alongside it. The mainnet run settled: " +
+    "agentId 10324 registered, the Groth16 verifier and settlement deployed, " +
+    "a Textile swap filled (1 USDT → 1,463,719,612 cNGN), and a close settled " +
+    "exactly the advance to Simeon Jude. The Altana session key was not " +
+    "granted on mainnet; the close ran under the lender-EOA fallback.",
   "",
   ...NAV.map((g) => [
     `## ${g.section}`,

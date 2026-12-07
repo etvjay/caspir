@@ -1,9 +1,11 @@
-// Deals: my deals (localStorage only) + the recorded runs from
-// config.js, with Celoscan links. Nothing here is a claim about a
-// live deal unless the chain read says so.
+// Deals: my deals (localStorage only) + the recorded runs, with
+// Celoscan links. Nothing here is a claim about a live deal unless
+// the chain read says so. The recorded mainnet run is the live
+// evidence; the Sepolia rows are the rehearsal, labelled as such.
 import { useEffect, useState } from "react";
-import { EVIDENCE, SEPOLIA_AGENT_ID } from "../../../shared/config.js";
-import { explorerTx, sepolia, sepoliaContracts, SETTLEMENT_ABI } from "../lib/chain";
+import { CHAINS, EVIDENCE, SEPOLIA_AGENT_ID } from "../../../shared/config.js";
+import { explorerTx, mainnet, mainnetContracts, SETTLEMENT_ABI } from "../lib/chain";
+import { MAINNET_AGENT_ID, MAINNET_RECORDED_RUN, MAINNET_RECIPIENT_NAME } from "../lib/mainnet";
 import { formatUnits6, shortAddress } from "../lib/format";
 import { loadDeals, type StoredDeal } from "../lib/deals";
 import { Pill } from "../components/Pill";
@@ -24,8 +26,8 @@ function LiveFinanced({ tag }: { tag: string | null }) {
   useEffect(() => {
     if (!tag) return;
     let live = true;
-    sepolia
-      .readContract({ address: sepoliaContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(tag)] })
+    mainnet
+      .readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(tag)] })
       .then((v) => { if (live) setValue(v); })
       .catch(() => { if (live) setValue(null); });
     return () => { live = false; };
@@ -34,6 +36,8 @@ function LiveFinanced({ tag }: { tag: string | null }) {
   if (value === null) return <Pill status="unknown">Unverified</Pill>;
   return <Pill status={value ? "ok" : "pending"}>{value ? "Financed" : "Not financed"}</Pill>;
 }
+
+const sepoliaTx = (hash: string) => `${CHAINS.sepolia.explorer}/tx/${hash}`;
 
 export function Deals() {
   const [deals, setDeals] = useState<StoredDeal[]>(() => loadDeals());
@@ -49,7 +53,7 @@ export function Deals() {
       <PageHead
         section="Deals"
         title="My deals"
-        lede="Deals started in this browser, recorded in this browser only (localStorage). The recorded runs below are the evidence from config.js — labelled, with hashes."
+        lede="Deals started in this browser, recorded in this browser only (localStorage). The recorded runs below are the evidence — labelled, with hashes."
       />
 
       <section className="card" aria-label="My deals" style={{ marginBottom: 16 }}>
@@ -69,7 +73,7 @@ export function Deals() {
                 {deals.map((d) => (
                   <tr key={d.id}>
                     <td>{new Date(d.createdAt).toLocaleString()}</td>
-                    <td>{formatUnits6(BigInt(d.advanceRaw || "0"))} TNGN</td>
+                    <td>{formatUnits6(BigInt(d.advanceRaw || "0"))} cNGN</td>
                     <td className="mono">{d.tag ? shortAddress(d.tag) : "—"}</td>
                     <td><LiveFinanced tag={d.tag} /></td>
                     <td>{statusPill(d.status)}</td>
@@ -86,11 +90,34 @@ export function Deals() {
         )}
       </section>
 
-      <section className="card" aria-label="Recorded runs">
-        <div className="micro">Recorded — Celo Sepolia</div>
+      <section className="card" aria-label="Recorded runs" style={{ marginBottom: 16 }}>
+        <div className="micro">Recorded — Celo mainnet</div>
         <h2 style={{ marginTop: 6, marginBottom: 6 }}>Recorded runs</h2>
         <p className="muted" style={{ fontSize: 13.5, marginBottom: 12 }}>
-          Every figure here is a recorded Sepolia fact with its transaction hash. Nothing here is a mainnet claim.
+          Every figure here is a recorded mainnet fact with its transaction hash.
+        </p>
+        <div className="table-wrap">
+          <table className="tbl">
+            <thead>
+              <tr><th>Run</th><th>Close</th><th>Block</th><th>What it proves</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{MAINNET_RECORDED_RUN.label}</td>
+                <td className="mono"><a href={explorerTx(MAINNET_RECORDED_RUN.closeTx)} target="_blank" rel="noreferrer">{shortAddress(MAINNET_RECORDED_RUN.closeTx)}</a></td>
+                <td>{MAINNET_RECORDED_RUN.closeBlock}</td>
+                <td>1 USDT in, exactly {MAINNET_RECORDED_RUN.advanceDisplay} to {MAINNET_RECIPIENT_NAME}; settlement left 0 cNGN / 0 USDT. Closed by {MAINNET_RECORDED_RUN.closeBy}. Swap <a href={explorerTx(MAINNET_RECORDED_RUN.swapTx)} target="_blank" rel="noreferrer">{shortAddress(MAINNET_RECORDED_RUN.swapTx)}</a> (block {MAINNET_RECORDED_RUN.swapBlock}).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card" aria-label="Rehearsal runs — Celo Sepolia">
+        <div className="micro">Rehearsal — Celo Sepolia, not live</div>
+        <h2 style={{ marginTop: 6, marginBottom: 6 }}>Rehearsal runs</h2>
+        <p className="muted" style={{ fontSize: 13.5, marginBottom: 12 }}>
+          The Sepolia rehearsal that proved the loop before mainnet. Nothing here is a mainnet claim.
         </p>
         <div className="table-wrap">
           <table className="tbl">
@@ -100,21 +127,21 @@ export function Deals() {
             <tbody>
               <tr>
                 <td>{EVIDENCE.recordedRun.label}</td>
-                <td className="mono"><a href={explorerTx(EVIDENCE.recordedRun.closeTx)} target="_blank" rel="noreferrer">{shortAddress(EVIDENCE.recordedRun.closeTx)}</a></td>
+                <td className="mono"><a href={sepoliaTx(EVIDENCE.recordedRun.closeTx)} target="_blank" rel="noreferrer">{shortAddress(EVIDENCE.recordedRun.closeTx)}</a></td>
                 <td>{EVIDENCE.recordedRun.closeBlock}</td>
                 <td>1 USDT in, exactly {EVIDENCE.recordedRun.advanceDisplay} to the test recipient; settlement left 0 TNGN / 0 USDT. Closed by {EVIDENCE.recordedRun.closeBy}.</td>
               </tr>
               <tr>
                 <td>{EVIDENCE.replacementClose.label}</td>
-                <td className="mono"><a href={explorerTx(EVIDENCE.replacementClose.closeTx)} target="_blank" rel="noreferrer">{shortAddress(EVIDENCE.replacementClose.closeTx)}</a></td>
+                <td className="mono"><a href={sepoliaTx(EVIDENCE.replacementClose.closeTx)} target="_blank" rel="noreferrer">{shortAddress(EVIDENCE.replacementClose.closeTx)}</a></td>
                 <td>{EVIDENCE.replacementClose.closeBlock}</td>
-                <td>A replacement agent closed after rotation. The old agent's accept reverted {EVIDENCE.replacementClose.oldAgentDenial} (<a href={explorerTx(EVIDENCE.replacementClose.oldAgentDenialTx)} target="_blank" rel="noreferrer">denial tx</a>).</td>
+                <td>A replacement agent closed after rotation. The old agent's accept reverted {EVIDENCE.replacementClose.oldAgentDenial} (<a href={sepoliaTx(EVIDENCE.replacementClose.oldAgentDenialTx)} target="_blank" rel="noreferrer">denial tx</a>).</td>
               </tr>
               <tr>
                 <td>Registration · agent {SEPOLIA_AGENT_ID}</td>
-                <td className="mono"><a href={explorerTx(EVIDENCE.registration.registerTx)} target="_blank" rel="noreferrer">{shortAddress(EVIDENCE.registration.registerTx)}</a></td>
+                <td className="mono"><a href={sepoliaTx(EVIDENCE.registration.registerTx)} target="_blank" rel="noreferrer">{shortAddress(EVIDENCE.registration.registerTx)}</a></td>
                 <td>{EVIDENCE.registration.registerBlock}</td>
-                <td>ERC-8004 registration of the agent wallet; tokenURI matches the agent document on disk.</td>
+                <td>ERC-8004 registration of the agent wallet on Sepolia; tokenURI matches the agent document on disk. The mainnet agent is {MAINNET_AGENT_ID}.</td>
               </tr>
             </tbody>
           </table>

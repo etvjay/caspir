@@ -9,7 +9,7 @@
 //
 // Fixture-only: the issuer keypair is the repo's fixed test-vector
 // secret (src/proof/proof.cjs, SECRET = 32 bytes of 0x0c). The deployed
-// Sepolia verifier/settlement are built from that same fixture zkey,
+// mainnet verifier/settlement are built from that same fixture zkey,
 // so a proof from any other issuer would not verify on chain. This is
 // a demo of the pattern, never real financing.
 import type { buildEddsa as BuildEddsa } from "circomlibjs";
@@ -43,7 +43,6 @@ export interface ProveResult {
 
 // Fixed test-vector secret (same as src/proof/proof.cjs). Fixture only.
 const SECRET = new Uint8Array(32).fill(12);
-
 const BASE = import.meta.env.BASE_URL;
 const ARTIFACTS = {
   wasm: `${BASE}proof/invoice_js/invoice.wasm`,

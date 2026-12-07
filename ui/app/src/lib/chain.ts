@@ -1,19 +1,16 @@
-// Chain reads. All addresses come from ui/shared/config.js — never
-// typed here. Sepolia is the live network; mainnet is read-only
-// pre-flight (chain id, code, balances) — mainnet writes are DISABLED
-// in this build and no mainnet write path exists in this file.
+// Chain reads. All addresses come from ui/shared/config.js or from
+// the verified mainnet facts in ./mainnet — never typed from memory.
+// Celo mainnet (42220, Forno) is the live network in this build.
+// The Sepolia rehearsal values in config.js are NOT imported here:
+// no live path in this file touches Sepolia.
 import { createPublicClient, http } from "viem";
 import { CHAINS, CONTRACTS } from "../../../shared/config.js";
-
-export const sepolia = createPublicClient({
-  chain: {
-    id: CHAINS.sepolia.id,
-    name: CHAINS.sepolia.name,
-    nativeCurrency: { name: "CELO", symbol: "CELO", decimals: 18 },
-    rpcUrls: { default: { http: [CHAINS.sepolia.rpc] } },
-  },
-  transport: http(CHAINS.sepolia.rpc, { timeout: 30_000, retryCount: 1 }),
-});
+import {
+  MAINNET_AGENT_ID,
+  MAINNET_RECIPIENT,
+  MAINNET_SETTLEMENT,
+  MAINNET_VERIFIER,
+} from "./mainnet";
 
 export const mainnet = createPublicClient({
   chain: {
@@ -205,17 +202,22 @@ export const REGISTRY_ABI = [
   },
 ] as const;
 
-export const sepoliaContracts = {
-  verifier: CONTRACTS.sepolia.verifier as `0x${string}`,
-  settlement: CONTRACTS.sepolia.settlement as `0x${string}`,
-  tngn: CONTRACTS.sepolia.tngn as `0x${string}`,
-  usdt: CONTRACTS.sepolia.usdt as `0x${string}`,
-  registry: CONTRACTS.sepolia.registry as `0x${string}`,
+// Live mainnet contracts. Verifier + settlement are the verified
+// mainnet deployments (see ./mainnet); USDT, cNGN and the ERC-8004
+// registry come from ui/shared/config.js.
+export const mainnetContracts = {
+  verifier: MAINNET_VERIFIER as `0x${string}`,
+  settlement: MAINNET_SETTLEMENT as `0x${string}`,
+  cngn: CONTRACTS.mainnet.cngn as `0x${string}`,
+  usdt: CONTRACTS.mainnet.usdt as `0x${string}`,
+  registry: CONTRACTS.mainnet.registry as `0x${string}`,
+  payout: MAINNET_RECIPIENT as `0x${string}`,
+  agentId: MAINNET_AGENT_ID,
 };
 
 export function explorerTx(hash: string): string {
-  return `${CHAINS.sepolia.explorer}/tx/${hash}`;
+  return `${CHAINS.mainnet.explorer}/tx/${hash}`;
 }
 export function explorerAddress(address: string): string {
-  return `${CHAINS.sepolia.explorer}/address/${address}`;
+  return `${CHAINS.mainnet.explorer}/address/${address}`;
 }

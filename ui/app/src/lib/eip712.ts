@@ -1,14 +1,15 @@
-// EIP-712 Quote / Accept for InvoiceCloseCelo (Sepolia).
+// EIP-712 Quote / Accept for InvoiceCloseCelo (Celo mainnet).
 //
 // Domain (from the contract's _typed): name "InvoiceClose", version
-// "1", chainId of the deployment, verifyingContract = the settlement.
-// Types are the contract's keccak'd strings:
+// "1", chainId of the deployment (42220), verifyingContract = the
+// mainnet settlement. Types are the contract's keccak'd strings:
 //   Quote(uint256 amountIn,uint64 advance,address recipient,uint64 deadline,uint256 nonce)
 //   Accept(bytes32 quote,uint256 invoiceTag)
 // The digest is computed locally with viem AND checked against the
 // settlement's live quoteDigest() view before any signature is used.
 import { hashTypedData, type Hex } from "viem";
-import { CHAINS, CONTRACTS } from "../../../shared/config.js";
+import { CHAINS } from "../../../shared/config.js";
+import { MAINNET_SETTLEMENT } from "./mainnet";
 
 export interface Terms {
   amountIn: bigint;
@@ -21,8 +22,8 @@ export interface Terms {
 export const DOMAIN = {
   name: "InvoiceClose",
   version: "1",
-  chainId: CHAINS.sepolia.id,
-  verifyingContract: CONTRACTS.sepolia.settlement as `0x${string}`,
+  chainId: CHAINS.mainnet.id,
+  verifyingContract: MAINNET_SETTLEMENT as `0x${string}`,
 } as const;
 
 export const QUOTE_TYPES = {

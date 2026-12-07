@@ -44,7 +44,7 @@
 <p><strong>The advance is at most 80% of the face value.</strong></p>
 <p>In the circuit's own arithmetic: <code>5 * advance &lt;= 4 * face</code>. The proof is computed from the private invoice (face value, business, asset, the issuer's attestation) on the business's own device. What goes on chain is nine public signals and the proof itself — no face value, no invoice, no salary, no document of any kind.</p>
 <p>The public signals, in order, are: tag, deal binding, issuer public key (x, y), business, asset, advance, quote high, quote low. The verifier contract checks the proof against those signals; a tampered signal fails verification.</p>
-<aside class="callout warning"><p class="callout-label">Warning</p><p>The proof is built from a fixture-only zkey — a proving key made by a single operator, not by a trusted setup ceremony. It proves the statement under that fixture only. Never use it for real financing.</p></aside>
+<aside class="callout warning"><p class="callout-label">Warning</p><p>The proof is built from a fixture-only zkey — a proving key made by a single operator, not by a trusted setup ceremony. It proves the statement under that fixture only. The recorded mainnet run used this fixture at the 1 USDT size — a bounded demonstration, not a financing product. Do not use it for real financing.</p></aside>
 <h2 id="the-deal-binding">The deal binding</h2>
 <p>A proof on its own is not tied to any deal. The binding ties one proof to one quote, so a proof made for one advance cannot be reused for a different one. It is a Poseidon hash — Poseidon is a hash function designed for use inside proofs — over three values:</p>
 <p><code>dealBinding = Poseidon(tag, quoteHi, quoteLo)</code></p>
@@ -82,8 +82,8 @@
 <a href="../../../../ui/landing/index.html">Landing page</a>
 <a href="../reference/faq.html">Questions</a></div>
 </div>
-<div class="ft-base"><p class="ft-note">Recorded figures are Celo Sepolia, linked to Celoscan. Testnet only — nothing here is a mainnet claim. No cookies. Calm water is remembered in this browser.</p>
-<p class="ft-chips"><span class="chip">Sepolia only</span><span class="chip">No mainnet transaction yet</span><span class="chip">© 2026</span></p></div>
+<div class="ft-base"><p class="ft-note">Recorded figures are Celo mainnet (chain 42220) and Celo Sepolia, linked to Celoscan. The mainnet run settled 1 USDT to Simeon Jude; the Sepolia run is the rehearsal in a stand-in token. No cookies. Calm water is remembered in this browser.</p>
+<p class="ft-chips"><span class="chip">Celo mainnet live</span><span class="chip">Sepolia rehearsal</span><span class="chip">© 2026</span></p></div>
 </div></footer>
 <button class="calm" type="button" data-calm-toggle aria-pressed="false">Calm water</button>
 <dialog class="search" id="search-dialog" aria-label="Search the docs">

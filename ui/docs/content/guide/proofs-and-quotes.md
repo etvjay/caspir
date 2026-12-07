@@ -23,7 +23,7 @@ In the circuit's own arithmetic: `5 * advance <= 4 * face`. The proof is compute
 The public signals, in order, are: tag, deal binding, issuer public key (x, y), business, asset, advance, quote high, quote low. The verifier contract checks the proof against those signals; a tampered signal fails verification.
 
 :::warning
-The proof is built from a fixture-only zkey — a proving key made by a single operator, not by a trusted setup ceremony. It proves the statement under that fixture only. Never use it for real financing.
+The proof is built from a fixture-only zkey — a proving key made by a single operator, not by a trusted setup ceremony. It proves the statement under that fixture only. The recorded mainnet run used this fixture at the 1 USDT size — a bounded demonstration, not a financing product. Do not use it for real financing.
 :::
 
 ## The deal binding

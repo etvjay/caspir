@@ -20,19 +20,25 @@ Like a ghost: the document is invisible; only the proof appears.
 
 A business holds a private invoice. An agent computes a zero-knowledge proof — a short mathematical object that convinces a checker that one statement about the invoice is true, without revealing the invoice — that the advance the business wants is at most 80% of the invoice's face value. A lender signs a quote for that advance. The agent accepts the quote under a session key scoped to this one close. The settlement contract checks the proof, the quote, and that the caller is the current agent — and then pays the exact advance in local money to the recipient and returns any excess to the lender. If any check fails, the whole close is refused and nothing moves. Read the loop step by step in [the loop](page:guide/the-loop).
 
-## Sepolia first
+## Mainnet live
 
-This build runs on **Celo Sepolia** (chain 11142220), the test network. Every hash on this site is a Celo Sepolia or Anvil-fork hash. Nothing has run on Celo mainnet, nothing has been filed, and no end-to-end loop to a named, independent recipient is claimed. The recorded Sepolia run settles in a stand-in token, not real cNGN — Textile has no Celo Sepolia corridor — and the payout went to a team-generated test address. The [limits](page:reference/limits) page states all of this in full, and the [evidence](page:reference/evidence) page links every deployment and transaction to the explorer.
+This build's recorded run is on **Celo mainnet** (chain 42220). On 2026-12-07 the loop ran end to end on mainnet at the 1 USDT size: ERC-8004 agentId 10324 registered, the Groth16 verifier and the settlement deployed, a Textile firm quote filled (1 USDT → 1,463,719,612 cNGN), and the close settled exactly the advance to the named, independent recipient Simeon Jude. The tag is operative, not provisional: `[celo_b836e07bbac8 (Loops-assigned), celo_b4f5e7ee7c29 (repo-derived from etvjay/caspir)]`. The [evidence](page:reference/evidence) page links every deployment and transaction to Celoscan, and [verify a run](page:guide/verify-a-run) walks through the mainnet close transaction by transaction. Nothing has been filed.
+
+Two honest limits remain on mainnet. The Altana session key was not granted — the mainnet relay refused with `Invalid auth item nonce`, 0 CELO spent — so the close was executed by the lender's wallet, the documented fallback, not a session key. And the verifier still runs on a fixture-only zkey, not a trusted setup. The [limits](page:reference/limits) page states all of this in full.
+
+## Sepolia rehearsal
+
+Before mainnet, the same loop ran on **Celo Sepolia** (chain 11142220), the test network, as the rehearsal. The recorded Sepolia run settles in a stand-in token, not real cNGN — Textile has no Celo Sepolia corridor — and the payout went to a team-generated test address. Sepolia is where the binding denials, the replacement close, and the reverted-close behaviour were proven; mainnet is where the conversion and the independent payout ran.
 
 ## Where to go next
 
 - [Quickstart](page:get-started/quickstart) — open the app, connect a wallet on Celo Sepolia, and get test CELO.
 - [The loop](page:guide/the-loop) — the seven steps, in plain words, and what the chain checks, in order.
 - [Proofs and quotes](page:guide/proofs-and-quotes) — the 80% bound, the deal binding, and what the proof does not verify.
-- [Verify a run](page:guide/verify-a-run) — re-read the recorded Sepolia run on Celoscan yourself.
-- [Evidence](page:reference/evidence) — deployments, transactions, and the per-leg status table.
+- [Verify a run](page:guide/verify-a-run) — re-read the recorded mainnet run on Celoscan yourself, then the Sepolia rehearsal.
+- [Evidence](page:reference/evidence) — deployments, transactions, and the per-leg status table, mainnet first.
 - [Limits](page:reference/limits) — the six honest limits, and the funding-model note.
-- [FAQ](page:reference/faq) — what happens when a close reverts, agent replacement, and what mainnet needs.
+- [FAQ](page:reference/faq) — what happens when a close reverts, agent replacement, and what mainnet still needs.
 
 :::note
 The product is named {{productName}} — decided by Jason on 2026-12-07. The name lives in one constant (`PRODUCT_NAME` in `ui/shared/config.js`), so the docs, the app, and the landing all follow it. The repo, the files, and the ERC-8021 tag are not renamed.

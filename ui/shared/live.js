@@ -1,31 +1,31 @@
-// live.js — live Sepolia reads + the live panel + the proof strip.
+// live.js — live Celo mainnet reads + the live panel + the proof strip.
 //
-// One refresh cycle reads the recorded Sepolia run back from the chain
+// One refresh cycle reads the recorded mainnet run back from the chain
 // and renders it into `#live-panel` (the white floating card) and
 // `#proof-strip` (the recorded-run strip). Every figure is either a
 // recorded fact from ui/shared/config.js or a live RPC read; nothing is
 // invented. Chain values reach the DOM via textContent only.
 //
-// The read batch (one refresh cycle, against CHAINS.sepolia.rpc):
+// The read batch (one refresh cycle, against CHAINS.mainnet.rpc):
 //   eth_getCode  verifier          -> the Groth16 verifier is deployed
 //   eth_getCode  settlement        -> InvoiceCloseCelo is deployed
 //   eth_call     currentDelegate() -> the delegate the settlement reads
 //   eth_call     financed(runTag)  -> the recorded run's tag is consumed
 //   eth_call     usedQuote(runNonce) -> the recorded run's nonce is used
-//   eth_call     balanceOf(settlement) on TNGN and on USDT
-//   eth_call     balanceOf(recipient) on TNGN
-// The run tag / nonce are the S5 recorded run's (verification/
-// sepolia-run.md §3); config.js does not export them yet — see the
-// follow-up note at the bottom of this file. Selectors below were
-// verified with viem's toFunctionSelector against the contract ABI
+//   eth_call     balanceOf(settlement) on cNGN and on USDT
+//   eth_call     balanceOf(recipient) on cNGN
+// The run tag / nonce are the mainnet run's
+// (verification/mainnet-close.json); they live in config.js as
+// MAINNET_EVIDENCE.close.tag / .nonce. Selectors below were verified
+// with viem's toFunctionSelector against the contract ABI
 // (src/contracts/InvoiceCloseCelo.sol; balanceOf is the ERC-20 selector).
 //
-// RPC constraint found live (2026-12-07): the drpc.org free plan
-// rejects JSON-RPC batches of more than 3 requests ("Batch of more than
-// 3 requests are not allowed on free plan", code 31). The eight calls
-// are therefore sent as three parallel batches of <= 3 (3 + 3 + 2) in
-// one refresh cycle. If the endpoint ever allows larger batches, raise
-// BATCH_MAX back to 8.
+// RPC constraint carried over from the Sepolia build (2026-12-07): the
+// drpc.org free plan rejects JSON-RPC batches of more than 3 requests
+// ("Batch of more than 3 requests are not allowed on free plan", code
+// 31). The eight calls are therefore sent as three parallel batches of
+// <= 3 (3 + 3 + 2) in one refresh cycle. Forno has not been seen to
+// reject larger batches, but the cap stays until it proves otherwise.
 //
 // Timing: refresh every 30 s, 12 s timeout per cycle. No polling while
 // document.hidden; a tab that becomes visible re-reads if the last read
@@ -42,11 +42,10 @@
 //   proof   settled when the verifier has code; warning when it has none
 //   quote   settled when usedQuote(runNonce) is true
 //   close   settled when financed(runTag) is true
-//   payout  settled when the recipient's TNGN balance is >= the recorded
-//           advance (1,463,462,509 raw). Note the recipient now holds two
-//           settled advances (S5 + Job 2, 2,926,925,018 raw), so the live
-//           balance is shown next to the recorded advance figure, not
-//           in place of it.
+//   payout  settled when the recipient's cNGN balance is >= the recorded
+//           advance (1,463,719,612 raw). The recipient gained exactly the
+//           advance, so the live balance is shown next to the recorded
+//           advance figure, not in place of it.
 // After each refresh this module dispatches
 //   `window.dispatchEvent(new CustomEvent("live-legs",
 //     { detail: { legs: { proof, quote, close, payout } } }))`
@@ -62,25 +61,26 @@ import {
   CHAINS,
   CONTRACTS,
   EVIDENCE,
-  SEPOLIA_AGENT_ID,
+  MAINNET_AGENT_ID,
+  MAINNET_EVIDENCE,
   WALLETS,
 } from "./config.js";
 
-// Recorded S5 run — verification/sepolia-run.md §3. config.js does not
-// yet export tag/nonce; the follow-up is to add
-// EVIDENCE.recordedRun.tag / .nonce there and import them here.
-const RUN_TAG = 3653462144775029696539141870670799995472323142835448910185303990296268158485n;
-const RUN_NONCE = 1796620133634n;
+// Recorded mainnet run — verification/mainnet-close.json. The tag and
+// nonce live in config.js as MAINNET_EVIDENCE.close.tag / .nonce.
+const RUN_TAG = BigInt(MAINNET_EVIDENCE.close.tag);
+const RUN_NONCE = BigInt(MAINNET_EVIDENCE.close.nonce);
 
-const RPC_URL = CHAINS.sepolia.rpc;
-const EXPLORER = CHAINS.sepolia.explorer;
-const VERIFIER = CONTRACTS.sepolia.verifier;
-const SETTLEMENT = CONTRACTS.sepolia.settlement;
-const TNGN = CONTRACTS.sepolia.tngn;
-const USDT = CONTRACTS.sepolia.usdt;
-const RECIPIENT = WALLETS.recipientDev;
-const ADVANCE_RAW = BigInt(EVIDENCE.recordedRun.advanceRaw);
-const TNGN_DECIMALS = 6;
+const RPC_URL = CHAINS.mainnet.rpc;
+const EXPLORER = CHAINS.mainnet.explorer;
+const SEPOLIA_EXPLORER = CHAINS.sepolia.explorer;
+const VERIFIER = CONTRACTS.mainnet.verifier;
+const SETTLEMENT = CONTRACTS.mainnet.settlement;
+const CNGN = CONTRACTS.mainnet.cngn;
+const USDT = CONTRACTS.mainnet.usdt;
+const RECIPIENT = WALLETS.recipient;
+const ADVANCE_RAW = BigInt(MAINNET_EVIDENCE.close.advanceRaw);
+const CNGN_DECIMALS = 6;
 
 const REFRESH_MS = 30000;
 const TIMEOUT_MS = 12000;
@@ -98,9 +98,9 @@ const READ_LABELS = {
   currentDelegate: "currentDelegate()",
   financed: "financed(tag)",
   usedQuote: "usedQuote(nonce)",
-  settlementTngn: "settlement TNGN",
+  settlementCngn: "settlement cNGN",
   settlementUsdt: "settlement USDT",
-  recipientTngn: "recipient TNGN",
+  recipientCngn: "recipient cNGN",
 };
 
 // Worst-first ranking: overall status is the worst leg.
@@ -135,9 +135,9 @@ function rpcCalls() {
     { key: "currentDelegate", method: "eth_call", params: [{ to: SETTLEMENT, data: SEL_CURRENT_DELEGATE }, "latest"] },
     { key: "financed", method: "eth_call", params: [{ to: SETTLEMENT, data: SEL_FINANCED + pad32(RUN_TAG) }, "latest"] },
     { key: "usedQuote", method: "eth_call", params: [{ to: SETTLEMENT, data: SEL_USED_QUOTE + pad32(RUN_NONCE) }, "latest"] },
-    { key: "settlementTngn", method: "eth_call", params: [{ to: TNGN, data: SEL_BALANCE_OF + addressArg(SETTLEMENT) }, "latest"] },
+    { key: "settlementCngn", method: "eth_call", params: [{ to: CNGN, data: SEL_BALANCE_OF + addressArg(SETTLEMENT) }, "latest"] },
     { key: "settlementUsdt", method: "eth_call", params: [{ to: USDT, data: SEL_BALANCE_OF + addressArg(SETTLEMENT) }, "latest"] },
-    { key: "recipientTngn", method: "eth_call", params: [{ to: TNGN, data: SEL_BALANCE_OF + addressArg(RECIPIENT) }, "latest"] },
+    { key: "recipientCngn", method: "eth_call", params: [{ to: CNGN, data: SEL_BALANCE_OF + addressArg(RECIPIENT) }, "latest"] },
   ];
 }
 
@@ -219,7 +219,7 @@ function deriveLegs(values, errors) {
       : "warning";
   legs.quote = errors.usedQuote ? "unknown" : decodeBool(values.usedQuote) ? "settled" : "pending";
   legs.close = errors.financed ? "unknown" : decodeBool(values.financed) ? "settled" : "pending";
-  const recipient = errors.recipientTngn ? null : decodeUint(values.recipientTngn);
+  const recipient = errors.recipientCngn ? null : decodeUint(values.recipientCngn);
   legs.payout =
     recipient === null ? "unknown" : recipient >= ADVANCE_RAW ? "settled" : "pending";
   return legs;
@@ -266,9 +266,9 @@ function link(href, text, title) {
   return a;
 }
 
-function formatTngn(raw) {
+function formatCngn(raw) {
   if (raw === null || raw === undefined) return null;
-  const value = Number(raw) / 10 ** TNGN_DECIMALS;
+  const value = Number(raw) / 10 ** CNGN_DECIMALS;
   return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
@@ -329,7 +329,7 @@ const LEG_META = [
 
 function buildPanel(root) {
   const card = el("section", "live-card");
-  card.setAttribute("aria-label", "Live proof — Celo Sepolia");
+  card.setAttribute("aria-label", "Live proof — Celo mainnet");
   card.style.background = "var(--float)";
   card.style.border = "1px solid var(--line)";
   card.style.borderRadius = "24px";
@@ -342,7 +342,7 @@ function buildPanel(root) {
   head.style.alignItems = "center";
   head.style.justifyContent = "space-between";
   head.style.gap = "12px";
-  const title = el("h2", "live-title", "Live proof — Celo Sepolia");
+  const title = el("h2", "live-title", "Live proof — Celo mainnet");
   title.style.fontFamily = "var(--sans)";
   title.style.fontSize = "16px";
   title.style.fontWeight = "500";
@@ -395,13 +395,13 @@ function buildPanel(root) {
   figures.style.display = "grid";
   figures.style.gap = "6px";
   figures.style.fontSize = "13px";
-  const recordedLabel = el("div", "live-recorded-label", EVIDENCE.recordedRun.label + " — Celo Sepolia");
+  const recordedLabel = el("div", "live-recorded-label", MAINNET_EVIDENCE.close.label + " — Celo mainnet");
   recordedLabel.style.fontSize = "12px";
   recordedLabel.style.color = "var(--ink3)";
   figures.appendChild(recordedLabel);
   const advanceRow = el("div", "live-figure");
   advanceRow.appendChild(el("span", "live-figure-key", "Advance  "));
-  const advanceValue = el("strong", "live-figure-value", EVIDENCE.recordedRun.advanceDisplay);
+  const advanceValue = el("strong", "live-figure-value", MAINNET_EVIDENCE.close.advanceDisplay);
   advanceValue.style.fontFamily = "var(--mono)";
   advanceValue.style.fontWeight = "500";
   advanceRow.appendChild(advanceValue);
@@ -409,22 +409,22 @@ function buildPanel(root) {
   const closeRow = el("div", "live-figure");
   closeRow.appendChild(el("span", "live-figure-key", "Close  "));
   closeRow.appendChild(
-    link(explorerTx(EVIDENCE.recordedRun.closeTx), shortHex(EVIDENCE.recordedRun.closeTx, 8, 4), "Close tx " + EVIDENCE.recordedRun.closeTx),
+    link(explorerTx(MAINNET_EVIDENCE.close.closeTx), shortHex(MAINNET_EVIDENCE.close.closeTx, 8, 4), "Close tx " + MAINNET_EVIDENCE.close.closeTx),
   );
   closeRow.appendChild(el("span", "live-figure-key", "  · block "));
-  closeRow.appendChild(el("span", "live-figure-block", String(EVIDENCE.recordedRun.closeBlock)));
+  closeRow.appendChild(el("span", "live-figure-block", String(MAINNET_EVIDENCE.close.closeBlock)));
   figures.appendChild(closeRow);
   const fundingRow = el("div", "live-figure");
   fundingRow.appendChild(el("span", "live-figure-key", "Funding  "));
   fundingRow.appendChild(
-    link(explorerTx(EVIDENCE.recordedRun.fundingTx), shortHex(EVIDENCE.recordedRun.fundingTx, 8, 4), "Funding tx " + EVIDENCE.recordedRun.fundingTx),
+    link(explorerTx(MAINNET_EVIDENCE.close.fundTx), shortHex(MAINNET_EVIDENCE.close.fundTx, 8, 4), "Funding tx " + MAINNET_EVIDENCE.close.fundTx),
   );
   fundingRow.appendChild(el("span", "live-figure-key", "  · block "));
-  fundingRow.appendChild(el("span", "live-figure-block", String(EVIDENCE.recordedRun.fundingBlock)));
+  fundingRow.appendChild(el("span", "live-figure-block", String(MAINNET_EVIDENCE.close.fundBlock)));
   figures.appendChild(fundingRow);
   card.appendChild(figures);
 
-  const fresh = el("p", "live-fresh", "Reading Celo Sepolia…");
+  const fresh = el("p", "live-fresh", "Reading Celo mainnet…");
   fresh.style.margin = "12px 0 0";
   fresh.style.fontSize = "12px";
   fresh.style.color = "var(--ink3)";
@@ -442,8 +442,8 @@ function renderPanel(result) {
   state.els.overall = setPill(state.els.overall, overallStatus(legs));
 
   const delegate = errors.currentDelegate ? null : decodeAddress(values.currentDelegate);
-  const recipient = errors.recipientTngn ? null : decodeUint(values.recipientTngn);
-  const settlementTngn = errors.settlementTngn ? null : decodeUint(values.settlementTngn);
+  const recipient = errors.recipientCngn ? null : decodeUint(values.recipientCngn);
+  const settlementCngn = errors.settlementCngn ? null : decodeUint(values.settlementCngn);
   const settlementUsdt = errors.settlementUsdt ? null : decodeUint(values.settlementUsdt);
 
   const notes = {
@@ -467,9 +467,9 @@ function renderPanel(result) {
           : "Read failed — retrying",
     payout:
       legs.payout === "settled"
-        ? "Recipient holds " + formatTngn(recipient) + " TNGN"
+        ? "Recipient holds " + formatCngn(recipient) + " cNGN"
         : legs.payout === "pending"
-          ? "Recipient holds " + (recipient === null ? "—" : formatTngn(recipient) + " TNGN")
+          ? "Recipient holds " + (recipient === null ? "—" : formatCngn(recipient) + " cNGN")
           : "Read failed — retrying",
   };
   for (const meta of LEG_META) {
@@ -482,15 +482,15 @@ function renderPanel(result) {
   const time = new Date(state.lastAt).toLocaleTimeString("en-GB", { hour12: false });
   let freshText;
   if (failed.length === 0) {
-    freshText = "Live · Celo Sepolia via " + new URL(RPC_URL).host + " · updated " + time;
-    if (settlementTngn !== null && settlementUsdt !== null) {
-      freshText += " · settlement holds " + formatTngn(settlementTngn) + " TNGN / " + formatTngn(settlementUsdt) + " USDT";
+    freshText = "Live · Celo mainnet via " + new URL(RPC_URL).host + " · updated " + time;
+    if (settlementCngn !== null && settlementUsdt !== null) {
+      freshText += " · settlement holds " + formatCngn(settlementCngn) + " cNGN / " + formatCngn(settlementUsdt) + " USDT";
     }
     if (delegate) {
       freshText += " · delegate " + shortHex(delegate, 8, 4);
     }
   } else if (failed.length >= Object.keys(READ_LABELS).length) {
-    freshText = "Unverified — Sepolia RPC did not answer · last read " + (state.lastAt ? time : "never");
+    freshText = "Unverified — Celo mainnet RPC did not answer · last read " + (state.lastAt ? time : "never");
   } else {
     freshText =
       "Unverified — " +
@@ -524,11 +524,12 @@ function buildStrip(root) {
   strip.style.color = "var(--ink2)";
 
   const items = [
-    { label: "Agent", value: String(SEPOLIA_AGENT_ID), href: null },
+    { label: "Agent", value: String(MAINNET_AGENT_ID), href: null },
     { label: "Verifier", value: shortHex(VERIFIER, 8, 4), href: explorerAddress(VERIFIER), title: VERIFIER },
     { label: "Settlement", value: shortHex(SETTLEMENT, 8, 4), href: explorerAddress(SETTLEMENT), title: SETTLEMENT },
-    { label: "Close", value: shortHex(EVIDENCE.recordedRun.closeTx, 8, 4), href: explorerTx(EVIDENCE.recordedRun.closeTx), title: EVIDENCE.recordedRun.closeTx },
-    { label: "Funding", value: shortHex(EVIDENCE.recordedRun.fundingTx, 8, 4), href: explorerTx(EVIDENCE.recordedRun.fundingTx), title: EVIDENCE.recordedRun.fundingTx },
+    { label: "Close", value: shortHex(MAINNET_EVIDENCE.close.closeTx, 8, 4), href: explorerTx(MAINNET_EVIDENCE.close.closeTx), title: MAINNET_EVIDENCE.close.closeTx },
+    { label: "Funding", value: shortHex(MAINNET_EVIDENCE.close.fundTx, 8, 4), href: explorerTx(MAINNET_EVIDENCE.close.fundTx), title: MAINNET_EVIDENCE.close.fundTx },
+    { label: "Rehearsal", value: shortHex(EVIDENCE.recordedRun.closeTx, 8, 4), href: SEPOLIA_EXPLORER + "/tx/" + EVIDENCE.recordedRun.closeTx, title: "Rehearsal close — Celo Sepolia " + EVIDENCE.recordedRun.closeTx },
   ];
   for (const item of items) {
     const cell = el("span", "proof-strip-item");
@@ -541,7 +542,7 @@ function buildStrip(root) {
     }
     strip.appendChild(cell);
   }
-  const label = el("span", "proof-strip-label", "Recorded — not a mainnet claim");
+  const label = el("span", "proof-strip-label", "Recorded — Celo mainnet");
   label.style.padding = "3px 10px";
   label.style.borderRadius = "999px";
   label.style.border = "1px dashed var(--ink3)";
@@ -620,11 +621,10 @@ export function initLive() {
   return false;
 }
 
-// Follow-up for the setup owner: config.js should export the recorded
-// run's tag and nonce (EVIDENCE.recordedRun.tag / .nonce, from
-// verification/sepolia-run.md §3) so live.js need not carry them. Until
-// then they live here, with their source named above. The landing page's
-// CSP must also list the Sepolia RPC origin in connect-src:
-// https://celo-sepolia.drpc.org (see wrackline-design-system,
+// Note for the setup owner: the recorded run's tag and nonce now live
+// in config.js (MAINNET_EVIDENCE.close.tag / .nonce, from
+// verification/mainnet-close.json), so live.js need not carry them.
+// The landing page's CSP must list the mainnet RPC origin in
+// connect-src: https://forno.celo.org (see wrackline-design-system,
 // references/pages.md — a new RPC origin means a new connect-src entry,
 // in the same change as the page that reads it).

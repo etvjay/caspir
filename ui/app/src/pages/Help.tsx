@@ -11,8 +11,9 @@ const GLOSSARY: [string, string][] = [
   ["Accept", "The agent's agreement, signed with EIP-712. It only counts if it recovers to the current delegate — the agent wallet the ERC-8004 registry names right now. A rotated-out agent is refused."],
   ["Scoped key", "The agent's key is scoped: it can only accept one quote for one deal. It cannot move funds, change the recipient, or sign for another deal. Scope the key, not the wallet."],
   ["Scoped close", "The settlement call that pays the recipient. It checks the lender's signature, the agent's accept, the proof, and the funding — and pays exactly the advance, returning any unspent USDT to the lender."],
-  ["Delegate", "The agent wallet the ERC-8004 registry names for agent 1252. The settlement reads it live at every close, so replacing the agent rotates the delegate with no contract change."],
-  ["TNGN (stand-in)", "“Sepolia Test Naira”: a test token that stands in for cNGN on Sepolia, because Textile has no Celo Sepolia corridor. It is not real cNGN and never leaves Sepolia."],
+  ["Delegate", "The agent wallet the ERC-8004 registry names for agent 10324 on Celo mainnet. The settlement reads it live at every close, so replacing the agent rotates the delegate with no contract change."],
+  ["cNGN", "Celo Naira: the payout token on Celo mainnet. The advance is paid in cNGN; the settlement returns any unspent USDT to the lender."],
+  ["TNGN (stand-in, rehearsal only)", "“Sepolia Test Naira”: a test token that stood in for cNGN on Celo Sepolia during the rehearsal, because Textile has no Celo Sepolia corridor. It is not real cNGN and never leaves Sepolia. No live path in this build uses it."],
   ["Advance", "What the recipient is paid — at most 80% of the invoice's face. The circuit enforces the cap inside the proof."],
   ["Face", "The invoice's full value. The proof shows the advance is at most 80% of it, without revealing the invoice."],
   ["Nonce", "A fresh number in each quote. Once used, it can never be used again — that is what stops a quote from being replayed."],
@@ -27,7 +28,7 @@ export function Help() {
         section="Help"
         title="Plain words"
         lede={`${PRODUCT_NAME} in one line: ${ZK_FRAMING.headline} ${ZK_FRAMING.proofLine}`}
-        tools={<Pill status="info">Sepolia live</Pill>}
+        tools={<Pill status="ok">Celo mainnet · Live</Pill>}
       />
 
       <section className="card" aria-label="How a deal works" style={{ marginBottom: 16 }}>
@@ -36,7 +37,7 @@ export function Help() {
           <li><strong>Prove it without showing it.</strong> You type the invoice's numbers — never the document. Your browser builds the proof and checks it here. Only the proof leaves the device.</li>
           <li><strong>The lender signs a quote.</strong> How much goes in, how much is paid, who is paid, when it expires. The proof is bound to that exact quote.</li>
           <li><strong>The agent accepts.</strong> The current delegate — and only the current delegate — signs the accept.</li>
-          <li><strong>The lender funds the settlement</strong> with exactly the advance, in the TNGN stand-in.</li>
+          <li><strong>The lender funds the settlement</strong> with exactly the advance, in cNGN.</li>
           <li><strong>The close pays the recipient</strong> exactly the advance and returns any unspent USDT to the lender. Every step is simulated first; a step that would fail is never sent.</li>
         </ol>
         <p className="muted" style={{ fontSize: 13.5, marginTop: 12 }}>

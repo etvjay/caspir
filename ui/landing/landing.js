@@ -28,6 +28,8 @@ import {
   CHAINS,
   CONTRACTS,
   WALLETS,
+  MAINNET_AGENT_ID,
+  MAINNET_EVIDENCE,
   SEPOLIA_AGENT_ID,
   EVIDENCE,
   LIMITS,
@@ -40,9 +42,12 @@ import {
   mountFooter,
 } from "../shared/shared.js";
 
-const explorer = CHAINS.sepolia.explorer;
+const explorer = CHAINS.mainnet.explorer;
+const sepoliaExplorer = CHAINS.sepolia.explorer;
 const txUrl = (hash) => explorer + "/tx/" + hash;
 const addrUrl = (addr) => explorer + "/address/" + addr;
+const sepoliaTxUrl = (hash) => sepoliaExplorer + "/tx/" + hash;
+const sepoliaAddrUrl = (addr) => sepoliaExplorer + "/address/" + addr;
 const shortHash = (hash) => hash.slice(0, 10) + "…";
 const shortAddr = (addr) => addr.slice(0, 6) + "…" + addr.slice(-4);
 
@@ -86,7 +91,7 @@ if (brandLink) brandLink.setAttribute("aria-label", PRODUCT_NAME + " — home");
 // at first paint and the hero never shifts when the module runs.
 const heroStatus = el("hero-status");
 if (heroStatus) heroStatus.innerHTML = statusPill("ok", "Recorded");
-text("hero-agent-id", String(SEPOLIA_AGENT_ID));
+text("hero-agent-id", String(MAINNET_AGENT_ID));
 // zk framing (Jason, 2026-12-07): the privacy is zero-knowledge.
 // The headline sits above the fold, under the H1.
 // D6: the HTML already carries the identical headline, so this fill
@@ -94,18 +99,20 @@ text("hero-agent-id", String(SEPOLIA_AGENT_ID));
 text("hero-zk", ZK_FRAMING.headline);
 
 // Static fallback receipts row: recorded runs as pills with dots.
-// Shown when the scene is off; hidden once the scene mounts.
+// Shown when the scene is off; hidden once the scene mounts. Mainnet
+// first; the Sepolia rehearsal close is the last pill, labelled so.
 const receipts = [
-  { label: "Recorded close", hash: EVIDENCE.recordedRun.closeTx },
-  { label: "Agent registered", hash: EVIDENCE.registration.registerTx },
-  { label: "Replacement close", hash: EVIDENCE.replacementClose.closeTx },
+  { label: "Recorded close", hash: MAINNET_EVIDENCE.close.closeTx, url: txUrl, network: "Celo mainnet" },
+  { label: "Agent registered", hash: MAINNET_EVIDENCE.registration.setAgentUriTx, url: txUrl, network: "Celo mainnet" },
+  { label: "Swap filled", hash: MAINNET_EVIDENCE.swap.swapTx, url: txUrl, network: "Celo mainnet" },
+  { label: "Rehearsal close", hash: EVIDENCE.recordedRun.closeTx, url: sepoliaTxUrl, network: "Celo Sepolia" },
 ];
 const receiptsRow = el("receipts-row");
 if (receiptsRow) {
   for (const run of receipts) {
     const li = document.createElement("li");
     const a = document.createElement("a");
-    a.href = txUrl(run.hash);
+    a.href = run.url(run.hash);
     const dot = document.createElement("span");
     dot.className = "rdot";
     dot.setAttribute("aria-hidden", "true");
@@ -113,7 +120,7 @@ if (receiptsRow) {
     a.appendChild(spanText(run.label + " · " + shortHash(run.hash)));
     a.setAttribute(
       "aria-label",
-      run.label + ", transaction " + run.hash + ", Celo Sepolia",
+      run.label + ", transaction " + run.hash + ", " + run.network,
     );
     li.appendChild(a);
     receiptsRow.appendChild(li);
@@ -122,14 +129,16 @@ if (receiptsRow) {
 
 // ---------------------------------------------------------------- proof strip
 // Labelled recorded fallback. live.js replaces #proof-strip-body
-// with live Sepolia reads when it runs.
+// with live Celo mainnet reads when it runs. Mainnet first; the last
+// fact is the labelled Sepolia rehearsal.
 const proofFacts = el("proof-facts");
 if (proofFacts) {
   const facts = [
-    { label: "Advance paid", value: EVIDENCE.recordedRun.advanceDisplay, sub: "Exactly 80% of face" },
-    { label: "Close block", value: String(EVIDENCE.recordedRun.closeBlock), sub: "Celo Sepolia" },
-    { label: "Close tx", link: { href: txUrl(EVIDENCE.recordedRun.closeTx), label: shortHash(EVIDENCE.recordedRun.closeTx) }, sub: "Status 1 · lender EOA" },
-    { label: "Sepolia job spend", value: EVIDENCE.sepoliaSpendTotal, sub: "Testnet only" },
+    { label: "Advance paid", value: MAINNET_EVIDENCE.close.advanceDisplay, sub: "Exactly 80% of face · real cNGN" },
+    { label: "Close block", value: String(MAINNET_EVIDENCE.close.closeBlock), sub: "Celo mainnet" },
+    { label: "Close tx", link: { href: txUrl(MAINNET_EVIDENCE.close.closeTx), label: shortHash(MAINNET_EVIDENCE.close.closeTx) }, sub: "Status 1 · lender EOA" },
+    { label: "Recipient", link: { href: addrUrl(WALLETS.recipient), label: shortAddr(WALLETS.recipient) }, sub: "Simeon Jude · Celo mainnet" },
+    { label: "Rehearsal close", link: { href: sepoliaTxUrl(EVIDENCE.recordedRun.closeTx), label: shortHash(EVIDENCE.recordedRun.closeTx) }, sub: "Celo Sepolia · " + EVIDENCE.recordedRun.advanceDisplay + " (stand-in)" },
   ];
   for (const fact of facts) {
     const li = document.createElement("li");
@@ -150,6 +159,39 @@ if (proofFacts) {
   }
 }
 
+// ---------------------------------------------------------------- rehearsal
+// The Sepolia run, kept as evidence and labelled as a rehearsal. Same
+// shape as the mainnet run, testnet money: stand-in TNGN, test
+// recipient, no Textile corridor.
+const rehearsalFacts = el("rehearsal-facts");
+if (rehearsalFacts) {
+  const facts = [
+    { label: "Agent", value: String(SEPOLIA_AGENT_ID), sub: "Celo Sepolia" },
+    { label: "Advance paid", value: EVIDENCE.recordedRun.advanceDisplay, sub: "Exactly 80% of face · stand-in TNGN" },
+    { label: "Close block", value: String(EVIDENCE.recordedRun.closeBlock), sub: "Celo Sepolia" },
+    { label: "Close tx", link: { href: sepoliaTxUrl(EVIDENCE.recordedRun.closeTx), label: shortHash(EVIDENCE.recordedRun.closeTx) }, sub: "Status 1 · lender EOA" },
+    { label: "Replacement close", link: { href: sepoliaTxUrl(EVIDENCE.replacementClose.closeTx), label: shortHash(EVIDENCE.replacementClose.closeTx) }, sub: "Block " + EVIDENCE.replacementClose.closeBlock + " · agent replacement" },
+    { label: "Sepolia job spend", value: EVIDENCE.sepoliaSpendTotal, sub: "Testnet only" },
+  ];
+  for (const fact of facts) {
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "pf-label";
+    label.textContent = fact.label;
+    li.appendChild(label);
+    const value = document.createElement("span");
+    value.className = "pf-value" + (fact.link ? " mono" : "");
+    if (fact.link) value.appendChild(dataLink(fact.link.href, fact.link.label, true));
+    else value.textContent = fact.value;
+    li.appendChild(value);
+    const sub = document.createElement("span");
+    sub.className = "pf-sub";
+    sub.textContent = fact.sub;
+    li.appendChild(sub);
+    rehearsalFacts.appendChild(li);
+  }
+}
+
 // ---------------------------------------------------------------- statement
 text("statement-support", ZK_FRAMING.documentLine);
 
@@ -159,27 +201,27 @@ stateLine(el("stage-private"), statusPill("info", "Private"), [
   spanText("Never leaves the business"),
 ]);
 stateLine(el("stage-proof"), statusPill("ok", "Recorded"), [
-  dataLink(addrUrl(CONTRACTS.sepolia.verifier), "Verifier " + shortAddr(CONTRACTS.sepolia.verifier), true),
+  dataLink(addrUrl(CONTRACTS.mainnet.verifier), "Verifier " + shortAddr(CONTRACTS.mainnet.verifier), true),
 ]);
 stateLine(el("stage-quote"), statusPill("ok", "Recorded"), [
   spanText("Digest "),
   (() => {
     const code = document.createElement("code");
     code.className = "mono";
-    code.textContent = shortHash(EVIDENCE.recordedRun.quoteDigest);
+    code.textContent = shortHash(MAINNET_EVIDENCE.close.quoteDigest);
     return code;
   })(),
 ]);
 stateLine(el("stage-close"), statusPill("ok", "Recorded"), [
-  dataLink(txUrl(EVIDENCE.recordedRun.closeTx), "Close " + shortHash(EVIDENCE.recordedRun.closeTx), true),
-  spanText(" · block " + EVIDENCE.recordedRun.closeBlock),
+  dataLink(txUrl(MAINNET_EVIDENCE.close.closeTx), "Close " + shortHash(MAINNET_EVIDENCE.close.closeTx), true),
+  spanText(" · block " + MAINNET_EVIDENCE.close.closeBlock),
 ]);
-stateLine(el("stage-session"), statusPill("unknown", "Designed only"), [
-  spanText("Session key — not granted"),
+stateLine(el("stage-session"), statusPill("warning", "Grant failed"), [
+  spanText("Altana grant failed on mainnet (relay nonce bug, 0 CELO spent)"),
 ]);
-stateLine(el("stage-payout"), statusPill("ok", "Recorded — test recipient"), [
-  spanText(EVIDENCE.recordedRun.advanceDisplay + " to "),
-  dataLink(addrUrl(WALLETS.recipientDev), shortAddr(WALLETS.recipientDev), true),
+stateLine(el("stage-payout"), statusPill("ok", "Recorded — Simeon Jude"), [
+  spanText(MAINNET_EVIDENCE.close.advanceDisplay + " to "),
+  dataLink(addrUrl(WALLETS.recipient), shortAddr(WALLETS.recipient), true),
 ]);
 
 // ---------------------------------------------------------------- limits
@@ -212,22 +254,34 @@ const faqs = [
   {
     q: "Does the Textile conversion run on Sepolia?",
     a:
-      "No. Textile has no Celo Sepolia corridor, so the conversion is mainnet-only. The recorded Sepolia run settles in stand-in TNGN, not real cNGN. The latest live preview priced 1 USDT at " +
-      EVIDENCE.textilePreview.oneUsdtToCngn +
-      " cNGN (indicative only, fee " +
-      EVIDENCE.textilePreview.feeUsdt +
-      " USDT) — a preview, not a firm quote or a swap.",
+      "No. Textile has no Celo Sepolia corridor, so the conversion is mainnet-only. The recorded Sepolia run settles in stand-in TNGN, not real cNGN. On mainnet the swap FILLED: RFQ " +
+      MAINNET_EVIDENCE.swap.rfqId +
+      ", 1 USDT → " +
+      MAINNET_EVIDENCE.swap.buyRaw.toLocaleString("en-US") +
+      " cNGN at " +
+      MAINNET_EVIDENCE.swap.rateCngnPerUsdt +
+      " cNGN/USDT (fee " +
+      MAINNET_EVIDENCE.swap.feeRaw +
+      " raw), swap tx " +
+      shortHash(MAINNET_EVIDENCE.swap.swapTx) +
+      ", block " +
+      MAINNET_EVIDENCE.swap.swapBlock +
+      ".",
   },
   {
     q: "What happened with the Altana session key?",
-    a: "It is designed, not granted. The Sepolia relay refused deterministically on an auth-item nonce, and the mainnet grant needs about 20–22 CELO the wallets do not hold. The recorded closes were executed by the lender EOA, not a session key.",
+    a: "It is designed, not granted. The mainnet grant failed — the relay refused with 'Invalid auth item nonce' and 0 CELO was spent — and the Sepolia relay refused the same way. The recorded closes were executed by the lender EOA, not a session key.",
   },
   {
     q: "Who got paid in the recorded run?",
     a:
-      "A team-generated test address (" +
+      "On mainnet, named independent recipient Simeon Jude (" +
+      shortAddr(WALLETS.recipient) +
+      "), who gained exactly " +
+      MAINNET_EVIDENCE.close.recipientGainRaw.toLocaleString("en-US") +
+      " cNGN in the recorded close. On Sepolia, the rehearsal payouts went to a team-generated test address (" +
       shortAddr(WALLETS.recipientDev) +
-      ", RECIPIENT-DEV), not a named, consented, independent recipient. A payout to it does not satisfy an independent-user rule and must never be presented as one.",
+      ", RECIPIENT-DEV), not a named, consented, independent recipient.",
   },
 ];
 const faqList = el("faq-list");
@@ -371,17 +425,21 @@ mountFooter({
   productName: PRODUCT_NAME,
   tagline: PRODUCT_TAGLINE,
   evidence: [
-    { label: "Verifier contract", href: addrUrl(CONTRACTS.sepolia.verifier) },
-    { label: "Settlement contract", href: addrUrl(CONTRACTS.sepolia.settlement) },
+    { label: "Verifier contract", href: addrUrl(CONTRACTS.mainnet.verifier) },
+    { label: "Settlement contract", href: addrUrl(CONTRACTS.mainnet.settlement) },
     {
-      label: "Recorded close · block " + EVIDENCE.recordedRun.closeBlock,
-      href: txUrl(EVIDENCE.recordedRun.closeTx),
+      label: "Recorded close · block " + MAINNET_EVIDENCE.close.closeBlock,
+      href: txUrl(MAINNET_EVIDENCE.close.closeTx),
     },
     {
-      label: "Agent registration · agentId " + SEPOLIA_AGENT_ID,
-      href: txUrl(EVIDENCE.registration.registerTx),
+      label: "Agent registration · agentId " + MAINNET_AGENT_ID,
+      href: txUrl(MAINNET_EVIDENCE.registration.setAgentUriTx),
     },
-    { label: "ERC-8004 registry", href: addrUrl(CONTRACTS.sepolia.registry) },
+    { label: "ERC-8004 registry", href: addrUrl(CONTRACTS.mainnet.registry) },
+    {
+      label: "Rehearsal close · Sepolia block " + EVIDENCE.recordedRun.closeBlock,
+      href: sepoliaTxUrl(EVIDENCE.recordedRun.closeTx),
+    },
   ],
 });
 

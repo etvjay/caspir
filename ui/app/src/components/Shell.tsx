@@ -1,8 +1,9 @@
 // Shell: our own layout — sidebar (Deals / New deal / Verify /
 // History / Docs), top bar (theme toggle + wallet widget), no footer.
 // Light is the default theme; the toggle stores wl-theme (shared
-// boot.js applies it before first paint). A "Mainnet writes disabled"
-// pill is always visible in the top bar.
+// boot.js applies it before first paint). A "Celo mainnet · Live"
+// pill is always visible in the top bar: the app is live on mainnet
+// and writes go through the visitor's wallet, simulated first.
 import { useEffect, useState, type ReactNode } from "react";
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from "../../../shared/config.js";
 import { Backdrop } from "./Backdrop";
@@ -93,7 +94,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           <span>
             Docs live at <a href="../docs/">../docs/</a> · landing at <a href="../landing/">../landing/</a>
           </span>
-          <span>Sepolia live · mainnet writes disabled</span>
+          <span>Celo mainnet · live</span>
         </div>
       </aside>
       <div className="main">
@@ -107,7 +108,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           >
             ☰
           </button>
-          <Pill status="warning">Mainnet writes disabled</Pill>
+          <Pill status="ok">Celo mainnet · Live</Pill>
           <span className="spacer" />
           <button
             type="button"

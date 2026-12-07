@@ -53,4 +53,4 @@ The order matters. The expiry, tag, and nonce checks run before the proof is ver
 
 ## Replacing the agent
 
-The business can replace the agent without changing the quote or the proof. The replacement is a real ERC-8004 rotation (`setAgentWallet`): the registry names the new wallet, the old agent's acceptance is denied at check 6, and the new agent closes with the same quote and proof. That is the recorded replacement run — see [verify a run](page:guide/verify-a-run#the-replacement-close).
+The business can replace the agent without changing the quote or the proof. The replacement is a real ERC-8004 rotation (`setAgentWallet`): the registry names the new wallet, the old agent's acceptance is denied at check 6, and the new agent closes with the same quote and proof. That is the recorded replacement run on Sepolia — see [verify a run](page:guide/verify-a-run#the-replacement-close). On mainnet this control has not been re-run: agentId 10324 still names the agent wallet as delegate, and the recorded mainnet close used that delegate.

@@ -29,3 +29,4 @@ wallets/
 # ERC-8004 fork registration state (derived; REGISTRATION.md is the record)
 src/identity/.registration.json
 src/identity/.registration-sepolia.json
+src/identity/.registration-mainnet.json

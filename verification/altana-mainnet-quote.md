@@ -181,3 +181,26 @@ node scripts/quote-altana-mainnet.cjs
 cast call 0x47bA5fc2A5b0CcB24BA3fAC9D4B59400eE9fd1D6 "getRegistrationFeeInWei()(uint256)" --rpc-url https://forno.celo.org
 # Balances after — lender 0, agent 0 (nothing moved)
 ```
+
+## Re-quote 2026-12-07 08:14 WAT (07:14:30 UTC) — pre-flip, funded
+
+Lender funded with 30 CELO (Jason, 2026-12-07 ~08:09 WAT). Fresh quote
+immediately before the flip (script `scripts/quote-altana-mainnet.cjs`,
+2,325 ms; raw response overwrote `verification/altana-mainnet-quote.json`):
+
+- `complete: true`
+- fee: 1,430,458,933,751,249,958 wei ≈ **1.4305 CELO**
+- value: 22,172,949,002,217,294,898 wei ≈ **22.1729 CELO**
+- needed: 23,603,407,935,968,544,856 wei ≈ **23.6034 CELO**
+- balance: 30,106,517,077,497,402,272 wei ≈ **30.1065 CELO**, `sufficient: true`
+- Lender balance re-verified by `cast balance` (Forno) at block 84726913:
+  30,106,517,077,497,402,272 wei — matches the quote's balance exactly.
+- Spare after the grant at this quote: ~6.5 CELO for the registration,
+  verifier deployment, and settlement deployment.
+
+Operative tag for the flip (see `src/attribution/tagged-client.cjs`):
+assigned code `celo_b836e07bbac8` FIRST, repo-derived
+`celo_b4f5e7ee7c29` (codeFromRepo `etvjay/caspir`) second, in one
+multi-code Schema 0 suffix on every mainnet tx sent through the tagged
+client. Exception: the Altana grant is relay-submitted and may not carry
+the suffix — recorded in `verification/mainnet-flip-run.md`.

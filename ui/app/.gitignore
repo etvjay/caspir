@@ -1,8 +1,0 @@
-node_modules/
-dist/
-public/proof/
-*.tsbuildinfo
-.env
-.env.*
-!.env.example
-.DS_Store

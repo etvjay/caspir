@@ -1,4 +1,0 @@
-Landing CLS, 5 repeat loads each (Playwright, networkidle + 3s):
-mobile 390x844:  [0.0061, 0.0061, 0.0888, 0.0888, 0.0061]  max 0.0888 — 2/5 FAIL (>0.05)
-desktop 1440x900: [0.032, 0.0309, 0.0309, 0.032, 0.0309]  max 0.032 — PASS
-Single shift ~0.086 at ~300ms on failing runs: .hero-proof fills after first paint.

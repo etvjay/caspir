@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- No product name is typed in this file: landing.js sets the
+       title, brand wordmark and aria-label from PRODUCT_NAME. -->
+  <title>Private documents. Public proof. Paid in local money.</title>
+  <meta name="description" content="Hand an agent one job — not the document, not the wallet. It proves one fact about a private document, acts under one scoped key, and you are paid in local money. Recorded on Celo Sepolia.">
+  <!-- Strict CSP: no inline script, no CDN, no style attributes.
+       The only network origin besides this site is the Celo Sepolia RPC. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <script src="shared/boot.js"></script>
+  <link rel="stylesheet" href="shared/fonts.css">
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/styles.css">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Nav: white minimal bar (Twinkle), not the skill's dark pill. -->
+  <div class="nav-wrap" id="nav-wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="nav-brand" href="./" aria-label="Home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor"/><circle class="bead" cx="12" cy="12" r="2.6"/></svg>
+        </span>
+        <span id="brand-name"></span>
+      </a>
+      <div class="nav-links">
+        <a href="#product">Product</a>
+        <a href="#how">How it works</a>
+        <a href="docs/">Docs</a>
+      </div>
+      <div class="nav-right">
+        <a class="nav-signin" href="app/">Sign in</a>
+        <span id="theme-slot"></span>
+        <a class="btn dark sm" href="app/">Open the app</a>
+        <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </nav>
+    <div class="nav-mobile" id="nav-mobile" hidden>
+      <a href="#product">Product</a>
+      <a href="#how">How it works</a>
+      <a href="docs/">Docs</a>
+      <a href="app/">Sign in</a>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <p class="hero-proof">
+          <span id="hero-status"></span>
+          <span>Recorded on Celo Sepolia · agentId <span class="mono" id="hero-agent-id">1252</span></span>
+        </p>
+        <h1 id="hero-title">
+          <span class="h-grey">Private documents. Public proof.</span>
+          <span class="h-ink">Paid in local money.</span>
+        </h1>
+        <p class="hero-zk" id="hero-zk"></p>
+        <p class="hero-sub">Hand an agent one job — not the document, not the wallet. It proves one fact, acts under one scoped key, and the business is paid in local stablecoin. The document stays invisible — only the proof appears.</p>
+        <p class="hero-ctas">
+          <a class="btn dark" href="app/">Open the app</a>
+          <a class="btn outline" href="docs/">Read the docs</a>
+        </p>
+
+        <!-- Hero card: white frame (32px) around the scene card (24px).
+             #hero-scene is the backdrop agent's canvas mount;
+             #live-panel is the backdrop agent's live-proof panel.
+             The receipts row is the static fallback, shown when the
+             scene is off (?scene=0, Calm water, reduced motion, or
+             the scene module failing to load). Heights are reserved
+             so the fallback swap does not shift layout (CLS-safe). -->
+        <div class="hero-frame" id="hero-frame">
+          <div class="hero-card">
+            <div id="hero-scene" aria-hidden="true"></div>
+            <div id="live-panel"></div>
+            <div class="receipts" id="receipts" aria-label="Recorded runs">
+              <p class="micro muted">Recorded runs — Celo Sepolia</p>
+              <ul class="receipts-row" id="receipts-row"></ul>
+            </div>
+          </div>
+        </div>
+        <p class="hero-note">The proof, the cap, the totals and the transaction hashes are public — the file is not.</p>
+      </div>
+    </section>
+
+    <!-- Proof strip: shell + heading only; the backdrop agent's
+         live.js fills #proof-strip-body with live Sepolia reads.
+         The static row inside is the labelled recorded fallback,
+         replaced by live data when it arrives. -->
+    <section class="proof-strip" id="proof-strip" aria-labelledby="proof-strip-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">Evidence</p>
+            <h2 id="proof-strip-title">The recorded run, on chain</h2>
+          </div>
+          <p class="lede">Every figure is a live Sepolia read or a labelled recorded figure with its hash. Nothing here is a mainnet claim.</p>
+        </div>
+        <div id="proof-strip-body">
+          <ul class="proof-facts" id="proof-facts"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statement: big text, greyed middle clause, like the picture. -->
+    <section class="statement" id="product" aria-label="What the agent sees">
+      <div class="wrap">
+        <p class="statement-text">
+          <span class="st-ink">The agent proves one fact</span>
+          <span class="st-grey"> about the document</span>
+          <span class="st-ink"> — and never sees the file.</span>
+        </p>
+        <!-- documentLine comes from config.js ZK_FRAMING (landing.js). -->
+        <p class="statement-support" id="statement-support"></p>
+      </div>
+    </section>
+
+    <!-- How it works: five stages. A leg is solid only because its
+         state was observed on Sepolia; each stage is labelled
+         Recorded and links its hash to Celoscan Sepolia. The session
+         key is the one leg that was not observed — it is shown
+         dashed, as designed-only. -->
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">How it works</p>
+            <h2 id="how-title">One job, three checks, one payout</h2>
+          </div>
+          <p class="lede">Before the settlement pays, <span class="mono">close()</span> checks the proof, the binding and the current delegate. A close that fails any check reverts and nothing moves.</p>
+        </div>
+        <ol class="stages">
+          <li class="stage" data-reveal>
+            <p class="stage-num">1</p>
+            <h3>Private document</h3>
+            <p>The business keeps the invoice. Only a commitment to the document leaves the building — the file never appears on chain.</p>
+            <p class="stage-state" id="stage-private"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">2</p>
+            <h3>Groth16 proof</h3>
+            <!-- proofLine comes from config.js ZK_FRAMING (landing.js);
+                 it is not retyped here. -->
+            <p id="stage-proof-body"></p>
+            <p class="stage-note">Tampered signals fail; the real proof verifies live.</p>
+            <p class="stage-state" id="stage-proof"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">3</p>
+            <h3>Lender-signed quote</h3>
+            <p>The lender signs the exact advance, recipient and deadline (EIP-712). The quote is bound to the proof by its digest — change one and the close refuses.</p>
+            <p class="stage-state" id="stage-quote"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">4</p>
+            <h3>Scoped close</h3>
+            <p>The settlement verifies proof, binding and current delegate, pays the exact advance and returns the excess. This close was executed by the lender EOA — the session key is designed, not granted.</p>
+            <p class="stage-state" id="stage-close"></p>
+            <p class="stage-sub"><span class="conn-dashed" aria-hidden="true"></span><span id="stage-session"></span></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">5</p>
+            <h3>Local payout</h3>
+            <p>The exact advance lands in local stablecoin and the excess USDT goes back to the lender. On Sepolia the payout is stand-in TNGN, not real cNGN.</p>
+            <p class="stage-state" id="stage-payout"></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Problem: two bad choices. -->
+    <section class="section problem" id="problem" aria-labelledby="problem-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">The problem</p>
+            <h2 id="problem-title">Two bad choices</h2>
+          </div>
+        </div>
+        <div class="problem-grid">
+          <article class="card lift" data-reveal>
+            <p class="micro muted">Choice one</p>
+            <h3>Hand over everything</h3>
+            <p>Give the agent the private document and a broad wallet permission. It sees everything and can spend beyond the job.</p>
+          </article>
+          <article class="card lift" data-reveal>
+            <p class="micro muted">Choice two</p>
+            <h3>Do it by hand</h3>
+            <p>Keep the document and the permission, and do the job yourself. It is slow, it does not scale — and the agent economy never starts.</p>
+          </article>
+        </div>
+        <p class="problem-split">This splits the job three ways. The proof carries one fact about the document and nothing else. The session key carries permission for exactly one action, capped and expiring, enforced on-chain. The settlement pays the exact agreed amount in local stablecoin and returns the excess.</p>
+      </div>
+    </section>
+
+    <!-- Limits: the six LIMITS from config.js, rendered by landing.js. -->
+    <section class="section limits" id="limits" aria-labelledby="limits-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">Limits</p>
+            <h2 id="limits-title">What is not claimed</h2>
+          </div>
+          <p class="lede">Six honest limits. They are the point of the page as much as the run is — a product that hides them is not checkable.</p>
+        </div>
+        <ul class="limits-grid" id="limits-grid"></ul>
+      </div>
+    </section>
+
+    <!-- FAQ: five honest Q&As. Accordion contract per components.md:
+         h3 > button with aria-expanded / aria-controls, .ans hidden
+         when closed. Keyboard: Enter/Space toggles; Tab walks. -->
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">FAQ</p>
+            <h2 id="faq-title">Asked honestly</h2>
+          </div>
+        </div>
+        <div class="faq-list" id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- Close: the view's dark bar, like the picture's black pill CTA. -->
+    <section class="close" aria-labelledby="close-title">
+      <div class="wrap">
+        <div class="close-bar">
+          <p id="close-title">Prove the fact, not the file. Scope the key, not the wallet. Pay in the money people spend.</p>
+          <p class="close-ctas">
+            <a class="btn ft-go" href="app/">Open the app<span class="ic" aria-hidden="true">→</span></a>
+            <a class="btn ft-docs" href="docs/">Read the docs<span class="ic" aria-hidden="true">→</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-foot"></div>
+
+  <script type="module" src="landing.js"></script>
+</body>
+</html>

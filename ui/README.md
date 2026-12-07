@@ -6,9 +6,9 @@ wrackline-design-system/` and `wrackline-web-build/`; originals in
 `~/workspace/wrackline-skills/`).
 
 Product name is a single constant: `ui/shared/config.js`
-`PRODUCT_NAME` (currently the working placeholder "Vouch" — Jason
-picks the name; swap the one constant). The repo, files, and ERC-8021
-tag are NOT renamed.
+`PRODUCT_NAME` (DECIDED: "Caspir" — Jason 2026-12-07; ghost framing:
+the document is invisible, only the proof appears). The repo, files,
+and ERC-8021 tag are NOT renamed.
 
 ## Surfaces (static, no CDN, no inline script, strict CSP)
 

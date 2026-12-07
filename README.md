@@ -1,109 +1,407 @@
-# Scoped on Celo — invoice financing with a Groth16 80% proof, lender-signed quote, and agent replacement
+# Scoped-on-Celo
 
-A port of [etvjay/scoped](https://github.com/etvjay/scoped) (invoice financing on
-Sepolia) to **Celo mainnet (chain 42220)** for a Loops House "Agents Open for
-Business" entry. No UI: CLI/scripts + contracts/verifier + tests only.
+Private documents. Public proof. Paid in local money.
 
-**Status: labelled partial port, fork-only. Nothing here is a mainnet claim,
-nothing has been filed, and no end-to-end loop is claimed.** The build proves
-its pieces on a local Anvil fork of Celo mainnet and records exactly what is
-still missing for a filing in `SUBMISSION.md`. The per-leg evidence ledger is
-`evidence/LEDGER.md`; every claim in `SUBMISSION.md` traces to a ledger entry
-with a tx hash or a test run (`tests/submission.test.cjs` enforces this).
+A business hands a job to an agent without handing over the document or
+more authority than the job needs. The agent proves one fact about the
+private document with a zero-knowledge proof, acts under a session key
+scoped to exactly one action, and the business is paid in local
+stablecoin. The chain checks the proof, the permission, and the payout —
+and the document never leaves the business.
 
-## Per-leg status
+> Prove the fact, not the file. Scope the key, not the wallet. Pay in
+> the money people spend.
+
+**Chain:** Celo mainnet (chain 42220). **No site, no UI, no playground:**
+this repo is CLI/scripts + contracts/verifier + tests only. What runs
+here runs on a local Anvil fork of Celo mainnet; nothing has run on
+mainnet, and the evidence ledger is `evidence/LEDGER.md`. **Replay:**
+re-run the recorded fork run with `npm test` (see "Verify it yourself");
+every tx hash below is an Anvil-fork tx.
+
+**Status: labelled partial port, fork-only. Nothing here is a mainnet
+claim, nothing has been filed, and no end-to-end loop is claimed.**
+
+## Roadmap: one pattern, more documents, still checkable
+
+Today the pattern is proved on one document (an invoice) on a local
+fork. The plan, in order, all of it planned and none of it built
+(except where the status says otherwise):
+
+1. **Second document: payroll compliance.** A private payroll ledger
+   for one pay period; the agent proves the run fits the approved
+   budget, every employee clears the agreed minimum, and tax +
+   benefits lines sum exactly to the transfers — without seeing a
+   salary. Spec written in
+   `docs/superpowers/plans/2026-12-07-payroll-compliance-document.md`;
+   not built.
+2. **Funded mainnet run.** Altana live session grant, Textile firm
+   quote + swap, tagged payout to a named, consented, independent
+   recipient. Blocked on Jason-only funding and recipient (see
+   "Funding the funded run").
+3. **Sepolia legs + mainnet ERC-8004 registration.** Sepolia is
+   BLOCKED (unfunded); the fork agentId 10310 is not a mainnet
+   registration.
+4. **A real name.** This project will NOT be called Scoped; no new
+   name has been picked. Renaming re-derives the ERC-8021 tag (see
+   "A note on names and history").
+
+### Start here
+
+The start-here guide is this README plus `SUBMISSION.md` (what is
+claimed and what is not) and `evidence/LEDGER.md` (every leg with the
+tx hash or test run that proves it). Commands that check this project,
+what each one proves, and what it skips are in "Verify it yourself".
+
+Everything that runs on a chain runs on the Anvil fork. Amounts on the
+fork are fixtures: the recorded close pays 160,000,000 cNGN (160 cNGN
+at 6 decimals) against a 200,000,000 face. What stays private is the
+document itself — invoice face value, and (planned) individual
+salaries. What is public is the proof, the cap, the totals, and the tx
+hashes.
+
+**The fastest way to judge this project needs no keys and no wallet.**
+Run `bash scripts/verify-environment.sh`, then `npm test` (48 pass, 1
+skip) and `forge test --fork-url http://127.0.0.1:8545`
+(19/19). The fork must be up; see "Install and run".
+
+---
+
+## The problem
+
+A business that gives a job to an agent has two bad choices. If it
+hands over the private document and a broad wallet permission, the
+agent sees everything and can spend beyond the job. If it does the job
+by hand, it is slow and does not scale — and the agent economy never
+starts.
+
+Scoped-on-Celo splits the job three ways. The proof carries one fact
+about the document and nothing else. The session key carries
+permission for exactly one action, capped and expiring, enforced
+on-chain. The settlement pays the exact agreed amount in local
+stablecoin and returns the excess. The business keeps the document;
+the chain checks the rest. A settlement that fails any check is
+refused and nothing moves.
+
+## How it works
+
+```
+flowchart LR
+    Document["Private document<br/>invoice or payroll ledger<br/>business keeps it"] --> Proof["Proof: one fact<br/>advance ≤ 80% of face<br/>or payroll fits cap + minimum"]
+    Lender["Lender / employer"] --> Quote["Signed quote<br/>EIP-712, bound to the proof"]
+    Business["Business"] --> Delegate["Current delegate<br/>the agent that may accept"]
+    Proof --> Close["Settlement<br/>close()"]
+    Quote --> Close
+    Delegate --> Close
+    Close -->|Checks pass| Payout["Exact advance in cNGN<br/>to the recipient"]
+    Close -->|Checks pass| Excess["Excess USDT back<br/>to the lender"]
+    Close -->|Old agent attempts to accept| Denied["Denied: no payout"]
+```
+
+Before the settlement pays, `close()` checks five things, in order.
+A close that fails any check reverts and nothing moves.
+
+```
+flowchart LR
+    Close["Agent calls close()"] --> Proof2["Proof verifies<br/>Groth16, 80% bound"]
+    Proof2 --> Binding["Binding matches<br/>dealBinding = Poseidon(tag, quoteHi, quoteLo)"]
+    Binding --> Delegate2["Caller is the current delegate<br/>not a rotated-out agent"]
+    Delegate2 --> Funds["Converted cNGN covers<br/>the exact advance"]
+    Funds --> Paid["Pays exact cNGN<br/>returns excess USDT"]
+    Proof2 -->|any check fails| Refused["Refused, nothing moves"]
+    Binding -->|any check fails| Refused
+    Delegate2 -->|any check fails| Refused
+    Funds -->|any check fails| Refused
+```
+
+The business can replace the agent without changing the quote or the
+proof: the replacement is a real ERC-8004 `setAgentWallet` rotation,
+the old agent's acceptance is denied, and the new agent closes with
+the same quote and proof. That control is the recorded run in "One
+full loop".
+
+The proof does not verify that a real invoice is valid or
+collectible, or that a payroll ledger is genuine. It verifies that
+the attested document fits the bound. The attestation is the issuer's
+(or employer's) EdDSA-Poseidon signature; the proof shows the
+signature is over the committed document and the bound holds.
+
+## What it can do
+
+| Document | What the agent does | Where it has run |
+| --- | --- | --- |
+| Invoice financing | Proves the advance is at most 80% of the attested face value, accepts under a lender-signed quote, pays the exact cNGN advance and returns excess USDT, refuses a rotated-out agent | Anvil fork of Celo mainnet |
+| Payroll compliance | Proves the pay run fits the approved budget, every employee clears the agreed minimum, and tax + benefits lines sum exactly to the transfers — without seeing a salary | Spec only, not built |
+
+Definitions used in this repo: **LANDED** = executed on the Anvil
+fork with a tx hash (or a passing test run behind it). **PARTIAL** =
+part of the leg is landed, part is blocked. **PROVISIONAL** = derived
+and probed on the fork, not credited until the entry repo exists.
+**DESIGNED-ONLY** = designed and unit-tested, never granted or
+executed live. **BLOCKED** = cannot proceed without something outside
+the build (funds, a Jason-only step, or a missing market). **STARTED**
+= a session exists but the human step has not happened.
 
 | Leg | Status | Evidence |
-|---|---|---|
-| Groth16 verifier (80% proof) | LANDED (fork) | Create tx `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` (block 84700586) — `0x7Cf4be31f546c04787886358b9486ca3d62B9acf`; `tests/proof.test.cjs` (3/3); `src/proof/DEPLOYMENT.md` |
+| --- | --- | --- |
+| Groth16 verifier (80% proof) | LANDED (fork) | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf`, create tx `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` (block 84700586); `tests/proof.test.cjs` (3/3); `src/proof/DEPLOYMENT.md` |
 | ERC-8004 identity | LANDED (fork) | agentId `10310`, register tx `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4` (block 84700584); `tests/identity.test.cjs`; `src/identity/REGISTRATION.md` |
 | Self Agent ID | STARTED (scan Jason-only) | Session `2f240d101fa4faf5465fa9495ab55172`, stage `handoff_opened`, expires 2026-12-07T23:24:08Z; passport scan DO-NOT-SCAN-YET (Ruling 14); `src/identity/REGISTRATION.md` |
 | Altana session | DESIGNED-ONLY (live grant BLOCKED) | Relay refused: `insufficient_funds`, needs ~22.76 CELO, has 0 — no tx sent; design tested `tests/authority.test.cjs` (8/8); `src/authority/SESSION.md` |
 | Textile payout (USDT→cNGN) | PARTIAL | Live RFQ preview 100 USDT → 146,355.108009 cNGN (read-only, no tx); fork close-side settlement tx `0x66c229505b3efe6cc0f8231b9b9f2813ecaf31dede52ce12e9c83e4566f6d364` (block 84700592); firm quote BLOCKED; `tests/payout.test.cjs` (11/11); `src/payout/PAYOUT.md` |
 | Attribution tag (ERC-8021) | PROVISIONAL | Tag `celo_6da5a2dee2e2`; fork probe tx `0x0f19c49c015d17add223eea9395f96373a832d18d3261deaf07c86f19d33fc1c` (block 84700605) decodes to the tag; NOT credited until the Loops-assigned code is in the suffix; `tests/attribution.test.cjs` (7/7); `src/attribution/TAG.md` |
-| Replacement control | LANDED (fork) | Denials reverted for binding reasons; replacement close tx `0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc` (block 84700678), exactly 160,000,000 cNGN to RECIPIENT-DEV (TEST/DEV ONLY); `tests/replacement.test.cjs` (7/7); `evidence/replacement.md` (regenerated by every full-suite run — pinned run + warning in `evidence/LEDGER.md`) |
+| Replacement control | LANDED (fork) | Denials reverted for binding reasons; replacement close tx `0x54c617ebc6c21fcc7a54f09f7d583270d3d94ae2590a944528f8647f9cb197dc` (block 84700678), exactly 160,000,000 cNGN to RECIPIENT-DEV (TEST/DEV ONLY); `tests/replacement.test.cjs` (7/7); `evidence/replacement.md` |
 | Uniswap settlement | BLOCKED (by design) | No USDT/cNGN pool; USDT/USDC pools zero liquidity — every quote reverts. Control only: 1 WCELO → 48,212 raw USDC, 0.1 CELO → 4,829 raw USDC; `tests/control-uniswap.test.cjs` (3/3); `src/payout/CONTROL.md` |
 
-Definitions: **LANDED** = executed on the Anvil fork with a tx hash (or a
-passing test run behind it). **PARTIAL** = part of the leg is landed, part is
-blocked. **PROVISIONAL** = derived and probed on the fork, not credited until
-the entry repo exists. **DESIGNED-ONLY** = designed and unit-tested, never
-granted or executed live. **BLOCKED** = cannot proceed without something
-outside the build (funds, a Jason-only step, or a missing market). **STARTED**
-= a session exists but the human step has not happened.
+## The paper trail
 
-## What the loop is
+A run leaves two records. The chain holds the public one, and the
+business holds the private one. A proof and a deal binding recorded
+with the close tie them together, so each side can be checked
+against the other.
 
-Proof binds the advance to the quote (Groth16, advance ≤ 80% of face) →
-lender signs the quote (EIP-712) → the current agent delegate accepts →
-`close()` verifies proof + binding + delegate, pays the exact cNGN advance to
-the recipient and returns excess USDT to the lender in the same tx. The
-conversion itself is Textile FX (USDT→cNGN) executed by the Altana session
-key through the LimitOrderReactor — **not** Uniswap: there is no USDT/cNGN
-pool on Celo and the USDT/USDC pools have zero liquidity, so every Uniswap
-settlement quote reverts. See the Decision record in
-`docs/superpowers/plans/2026-12-06-scoped-celo-unified.md` (lines 13–15).
+- **Signed quote.** The lender signs the exact advance, recipient,
+  and deadline (EIP-712). If any of them differs from the proof, the
+  close refuses the whole run with `WrongQuoteHash`.
+- **The proof.** A Groth16 proof that the advance is at most 80% of
+  the attested face value. The invoice itself never appears on chain.
+- **The close.** The settlement verifies proof + binding + current
+  delegate, pays the exact cNGN advance, and returns excess USDT to
+  the lender in the same flow. The fork close pays 160,000,000 cNGN
+  and returns 25,000,000 USDT; contract USDT is 0 afterwards.
+- **The replacement trace.** Denials (a) advance above the bound,
+  (b) quote outside the proof hash, (c) rotated-out agent — each a
+  broadcast reverted tx, each wrong in exactly one way — then the
+  replacement agent closes with the same quote and proof. See
+  `evidence/replacement.md`.
+- **The auditor pack (planned).** For payroll, the employer chooses
+  which ledger lines to open and signs that request with the employer
+  key. The auditor verifies those lines against the ledger
+  commitment and the chain, and sees no other employee. An accountant
+  can be given totals with no names or addresses.
 
-## What is NOT claimed
+Run the recorded trace's checks on your machine, with no keys:
+
+```bash
+npm test   # full suite; the replacement test re-runs the trace on the fork
+```
+
+The same flow ran on the Anvil fork in the recorded run below. The
+limits are plain: the fork is ephemeral (a restart loses deployments
+and registrations), and no Textile swap has run anywhere, so the fork
+run proves the close side given converted balances, not the swap.
+
+## The contracts on the fork
+
+| Contract | What it is | Deployed code |
+| --- | --- | --- |
+| `Groth16Verifier` `0x7Cf4be31f546c04787886358b9486ca3d62B9acf` | The verifier every claim here is about. Proves the 80% bound. | 2,095 bytes, create tx `0x5e4f3f20…`, block 84700586, Anvil PID 1817 |
+| `InvoiceCloseCelo` `0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94` | The bound settlement. Verifies proof + binding + delegate, pays exact cNGN, returns excess USDT. | 3,659 bytes, create tx `0x36fb0452…`, block 84700590 |
+| ERC-8004 Identity Registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` | Celo mainnet deployment (forked). agentId 10310 registered on it. | 130 bytes (proxy); implementation resolved via EIP-1967 |
+| Textile LimitOrderReactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3` | The FX reactor the session key would call. No swap has run against it. | 6,888 bytes |
+| SelfAgentRegistry `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944` | Self Agent ID registry. Session started, scan not done. | 135 bytes (proxy) |
+
+Code hashes are not recorded in this repo; verify deployed code with
+`eth_getCode` against the addresses above (see
+`verification/task1-verification.md` for the read-only commands). The
+source is in `src/proof/Groth16Verifier.sol` (generated by snarkjs
+0.7.6, GPL-3.0 notice retained) and
+`src/contracts/InvoiceCloseCelo.sol`.
+
+**What has actually run**, each with a recorded run you can check:
+
+| Stage | Evidence |
+| --- | --- |
+| Groth16 proof verifies on the fork; tampered signals rejected | `tests/proof.test.cjs` (3/3) |
+| ERC-8004 agentId 10310 registered on the fork | Register tx `0x8c09b151…` (block 84700584) |
+| Fork close-side settlement pays exact 160,000,000 cNGN + 25,000,000 USDT excess | Close tx `0x66c22950…` (block 84700592) |
+| Replacement control: three denials, rotation, replacement close | `evidence/replacement.md` |
+| Textile RFQ preview prices 100 USDT → 146,355.108009 cNGN | Read-only API response, `src/payout/PAYOUT.md` |
+| Uniswap control quotes work (CELO→USDC) | `tests/control-uniswap.test.cjs` (3/3) |
+
+A redeployed verifier at `0x9c65f85425c619A6cB6D29fF8d57ef696323d188`
+(create tx `0xed38885b…`, block 84695562) is on the dead Anvil PID
+3367 — it has no code on the current fork and must not be used. Do
+not cite it as the deployed verifier.
+
+## One full loop
+
+The run in `evidence/replacement.md` is a complete invoice-financing
+loop on the Anvil fork. First, the agent registered as ERC-8004
+agentId 10310. Second, the lender signed a quote for a 160,000,000
+cNGN advance against a 200,000,000 face, and a Groth16 proof bound
+the advance to the quote. Third, three denials were recorded, each a
+broadcast reverted tx: an advance above the bound (170,000,000 vs the
+160,000,000 bound, `WrongQuoteHash`, tx `0x9a479581…`, block 84700674);
+a quote outside the proof hash (`WrongQuoteHash`, tx `0x1dba9a31…`,
+block 84700675); and, after a real ERC-8004 rotation, the
+rotated-out agent's acceptance (`AcceptNotCurrentDelegate`, tx
+`0x94cd48d2…`, block 84700677). Fourth, the replacement agent closed
+with the same quote and proof in tx `0x54c617eb…` (block 84700678):
+exactly 160,000,000 cNGN to RECIPIENT-DEV (TEST/DEV ONLY) and
+25,000,000 USDT excess to the lender, contract USDT 0. Fifth, the
+delegate was rotated back (tx `0x3c945f89…`, block 84700679).
+
+The payout went to a team-generated test address, not an independent
+recipient. That is the loop as recorded — and the limit of what is
+claimed.
+
+## Funding the funded run
+
+All Jason-only. No faucet tokens were ever received or used — fork
+runs used Anvil's built-in test accounts, and the hackathon faucets
+(CELO 0.25/claim, code `PM2M4C`; USDT 0.10/claim, code `QXO4ND`)
+remain unclaimed because their pages drip only to a browser-connected
+wallet.
+
+| What | Amount | To | Evidence |
+| --- | --- | --- | --- |
+| Altana session grant (KeyStore registration) | ~22.76 CELO (relay quote, varies 22.73–22.76; ≈ $1.11 at ~$0.0486/CELO) | Lender wallet `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` | Relay refusal `insufficient_funds`, 2026-12-07 00:56 WAT, `src/authority/SESSION.md` |
+| Gas buffer across registrations, deployments, swaps, and payouts | ~7 CELO | Same lender wallet | Estimate, not a quote |
+| **Recommended total to send** | **~30 CELO (≈ $1.46)** | **Lender wallet above** | 23 for Altana + ~7 buffer |
+| Advance funds (USDT for the Textile conversion) | 10 USDT → ~14,635 cNGN; 100 USDT → ~146,355 cNGN at the recorded preview rate (1,463.55 cNGN/USDT) | Taker wallet `0xC964aDd6Bd284CFF20A9dB6643e3eE65377092cd` | Live RFQ preview, `src/payout/PAYOUT.md` |
+
+The taker also needs CELO for gas on the firm-quote and swap txs,
+and the firm quote needs a ~12h proof-of-control signature at run
+time. Amounts above are the build's own figures; the Altana relay
+re-quotes at grant time, so the exact CELO figure moves.
+
+## Verify it yourself
+
+You need Node.js 24 and Foundry (cast/anvil/forge, `~/.foundry/bin`).
+
+```bash
+bash scripts/verify-environment.sh        # 40 checks: toolchain, RPC, 12 on-chain addresses
+npm test                                  # 48 pass / 0 fail / 1 skipped (Altana live-grant probe)
+forge test --fork-url http://127.0.0.1:8545   # contract suite, 19/19 (needs the Anvil fork up)
+```
+
+The environment check exited 0 on the last full run (2026-12-07
+~02:30 WAT). The 1 skip is the pre-existing Altana live-grant probe
+(`ALTANA_LIVE_PROBE=1`), which needs a funded mainnet wallet. The
+fork is ephemeral: a restart loses deployments and registrations, so
+re-running the suite re-deploys and re-registers (and rewrites
+`evidence/replacement.md` with the new run — the ledger pins the
+reviewed run, blocks 84700674–84700679, and must not be "fixed" to
+match a regenerated file).
+
+- The test suites include checks that this README and `SUBMISSION.md`
+  agree with the ledger (`tests/submission.test.cjs` enforces that
+  every submission claim traces to ledger evidence).
+- Every claim has an entry in `evidence/LEDGER.md` with the command
+  or tx hash that reproduces it, and every BLOCKED / UNVERIFIED item
+  is listed there with its exact reason.
+
+## Install and run
+
+```bash
+git clone <the entry repo, once Jason creates it>   # no remote yet; working tree is local-only
+cd scoped-celo
+npm ci
+bash scripts/verify-environment.sh
+anvil --fork-url https://forno.celo.org --chain-id 42220 --host 127.0.0.1 --port 8545
+npm test
+```
+
+There is no remote yet and no public repo; the working tree is local
+only (`HEAD 9b1dee8`). The entry repo determines the final ERC-8021
+tag code — see `src/attribution/TAG.md`. `docs/DEPLOYMENTS.md` does
+not exist; deployment records live in `src/proof/DEPLOYMENT.md`,
+`src/contracts/DEPLOYMENT.md`, and `src/identity/REGISTRATION.md`.
+
+## Documentation
+
+| Topic | Document |
+| --- | --- |
+| The implementation plan (Phases 0–5) | `docs/superpowers/plans/2026-12-06-scoped-celo-unified.md` |
+| The second document: payroll compliance (spec only) | `docs/superpowers/plans/2026-12-07-payroll-compliance-document.md` |
+| The submission package (claims only what the ledger proves) | `SUBMISSION.md` |
+| The evidence behind each claim | `evidence/LEDGER.md` |
+| The replacement trace | `evidence/replacement.md` |
+| The proof (circuit, verifier, fixture-only zkey) | `src/proof/README.md`, `src/proof/DEPLOYMENT.md` |
+| Identity (ERC-8004, Self Agent ID) | `src/identity/REGISTRATION.md` |
+| Scoped authority (Altana session design) | `src/authority/SESSION.md` |
+| Per-quote binding | `src/contracts/BINDING.md` |
+| Settlement + Textile payout | `src/payout/PAYOUT.md`, `src/payout/CONTROL.md` |
+| Attribution tag | `src/attribution/TAG.md` |
+| Environment + resource inventory | `ENVIRONMENT.md`, `resources/INVENTORY.md` |
+| Task 1 verification (RPC, simulation, Anvil, proof) | `verification/task1-verification.md` |
+| Execution-risk review of the scoped scripts | `docs/superpowers/reviews/2026-12-06-scoped-scripts-execution-risk.md` |
+| Wallets (addresses only; keys gitignored) | `wallets/README.md`, `wallets/INVENTORY.md` |
+
+## What is not shown
 
 - **No end-to-end loop.** No payout has gone to a named, consented,
-  independent recipient. The only payouts on record went to RECIPIENT-DEV
-  (a team-generated TEST/DEV address, `0xC933D26230F9D2124b315b037c71d7DC7271EFBF`)
-  and to Anvil test account 2 (`0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC`).
-  A payout to RECIPIENT-DEV does not satisfy the Loops independent-user rule.
-- **No live Textile swap.** The firm quote is BLOCKED (unfunded taker) and no
-  LimitOrderReactor swap has run anywhere. The fork settlement proves the
-  close side given converted balances, not the swap.
-- **No live Altana session.** The session is DESIGNED-ONLY; the live grant
-  was refused by the relay for insufficient funds. Closes in the recorded
-  traces were executed by the lender EOA via the test harness, not a session
-  key.
-- **No mainnet transaction.** Every tx hash in this repo is an Anvil-fork tx.
-  All wallets are unfunded on mainnet.
-- **No trusted setup.** The verifier is built from a fixture-only zkey
-  (single-operator setup). Never use it for real financing.
-- **No Sepolia leg.** Sepolia is BLOCKED (unfunded; the faucet agent-key flow
-  needs a mainnet registration).
+  independent recipient. The only payouts on record went to
+  RECIPIENT-DEV (a team-generated TEST/DEV address) and to Anvil test
+  account 2. A payout to RECIPIENT-DEV does not satisfy the Loops
+  independent-user rule and must never be presented as one.
+- **No live Textile swap.** The firm quote is BLOCKED (unfunded
+  taker) and no LimitOrderReactor swap has run anywhere. The fork
+  settlement proves the close side given converted balances, not the
+  swap.
+- **No live Altana session.** The session is DESIGNED-ONLY; the live
+  grant was refused by the relay for insufficient funds. Closes in
+  the recorded traces were executed by the lender EOA via the test
+  harness, not a session key.
+- **No mainnet transaction.** Every tx hash in this repo is an
+  Anvil-fork tx. All wallets are unfunded on mainnet.
+- **No trusted setup.** The verifier is built from a fixture-only
+  zkey (single-operator setup). Never use it for real financing.
+- **No Sepolia leg.** Sepolia is BLOCKED (unfunded; the faucet
+  agent-key flow needs a mainnet registration).
+- **No credited attribution.** The tag is PROVISIONAL until the
+  Loops-assigned code is in the suffix and the entry repo exists.
+- **No Self proof-of-human.** The session is started; the passport
+  scan is Jason-only and must not happen until the session is
+  re-initialised in linked mode with his human wallet address.
+- **Fork state is ephemeral.** A restart loses deployments and
+  registrations; the ledger pins the reviewed run, not whatever the
+  current fork holds.
 
-## Run the tests
+## Originality
 
-```bash
-npm test   # node --test "tests/*.test.cjs" — full suite
-export PATH="$HOME/.foundry/bin:$PATH"
-forge test --fork-url http://127.0.0.1:8545   # contract suite (needs the Anvil fork up)
-```
+This is a port of [etvjay/scoped](https://github.com/etvjay/scoped)
+(invoice financing on Sepolia, created 2026-12-06, commit
+`ad8351a43a37f59e9817c257e79bc207b5394668`) to Celo, unifying the
+stack on one chain: ENSv2 → ERC-8004 (+ Self Agent ID),
+ParticleCS/Bloxchain → Altana session key, Uniswap v3 Sepolia →
+Uniswap v3 Celo (control leg only — the settlement leg is Textile FX,
+because the Uniswap USDT legs are dead on Celo). The Groth16 80%
+proof, lender-signed quote, and agent-replacement denial are kept
+unchanged from the Sepolia build. The code in `src/`, `tests/`,
+`test/`, `scripts/`, and `evidence/` was written 2026-12-06–07, during
+the hackathon window (code from 20 Nov). The libraries it builds on
+were not: snarkjs 0.7.6, circomlib, viem, the Altana SDK 1.2.0, the
+Self agent SDK 0.3.1, the Uniswap v3 SDK, and Foundry. They are used
+as published. The build was executed by coordinator subagents under
+Jason's direction, with a Reed Council deliberation (thought
+`ec197634e8d9`, verdict DROP as a build) on the record and overridden
+by Jason. The payroll compliance document is a new second document
+type in the same pattern, specified here, not yet built.
 
-Anvil fork (ephemeral — deployments and registrations do not survive a
-restart; see Ruling 15 in the ledger):
+## Licence
 
-```bash
-anvil --fork-url https://forno.celo.org --chain-id 42220 --host 127.0.0.1 --port 8545
-```
+No licence file exists in this repo yet — that is an open item. The
+upstream etvjay/scoped is MIT licensed; this repo has no `LICENSE`
+file and none is claimed.
 
-## Key addresses (Celo mainnet, chain 42220)
+## A note on names and history
 
-| What | Address |
-|---|---|
-| ERC-8004 Identity Registry | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
-| Agent wallet (agentId 10310, fork) | `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` |
-| Groth16 verifier (current fork) | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf` |
-| Bound settlement (current fork) | `0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94` |
-| USDT | `0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e` |
-| cNGN | `0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f` |
-| Celo USDC (correct — `...6A8cEE16` has empty code) | `0xcebA9300f2b948710d2653dD7B07f33A8B32118C` |
-| Textile LimitOrderReactor | `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3` |
-| Altana KeyStore | `0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c` |
-| RECIPIENT-DEV (TEST/DEV ONLY) | `0xC933D26230F9D2124b315b037c71d7DC7271EFBF` |
+This project will NOT be called Scoped, and no new name has been
+picked yet. "Scoped-on-Celo" is a placeholder H1, and the rename is
+an open decision. The repo, files, and ERC-8021 tag have NOT been
+renamed: the provisional tag `celo_6da5a2dee2e2` derives from the
+candidate entry repo `etvjay/scoped-celo` via `codeFromRepo`, so
+renaming the repo re-derives the tag — record the new tag from
+`src/attribution/TAG.md` whenever the name is picked. Internal
+identifiers keep the scoped vocabulary on purpose (the `invoice`
+circuit, `InvoiceCloseCelo.sol`, the `scoped-celo` working tree), so
+the evidence and the reproducible build still match.
 
-## Layout
-
-- `src/proof/` — invoice circuit, Groth16 verifier, proof build + deployment record
-- `src/identity/` — ERC-8004 registration, Self Agent ID session record
-- `src/authority/` — Altana session design (DESIGNED-ONLY)
-- `src/contracts/` — `InvoiceCloseCelo.sol`, per-quote binding, deployment record
-- `src/payout/` — Textile FX payout, Uniswap control leg
-- `src/attribution/` — ERC-8021 tag helper
-- `evidence/` — per-leg evidence ledger (`LEDGER.md`) and the replacement trace (`replacement.md`)
-- `tests/` — node test suites (one file per leg, plus `submission.test.cjs`)
-- `test/` — forge contract tests
-- `SUBMISSION.md` — the submission package: claims only what the ledger proves
+History: Jason proposed reimplementing etvjay/scoped unified on Celo
+on 2026-12-06, ran it through the Reed Council first (verdict DROP),
+overrode the verdict the same evening, and ordered the environment,
+verification, scaffold, and phases built step by step with
+superpowers skills and the Parallel API key. Phases 0–5 are done on
+the fork (HEAD `9b1dee8`); the funded mainnet run is still Jason-only.

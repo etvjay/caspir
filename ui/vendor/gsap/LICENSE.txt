@@ -1,0 +1,8 @@
+GSAP 3.12.5 — Standard "no charge" licence
+
+The gsap npm package ships no LICENSE file. Its package.json licence field reads:
+
+  "Standard 'no charge' license: https://gsap.com/standard-license. Club GSAP members get more: https://gsap.com/licensing/. Why GreenSock doesn't employ an MIT license: https://gsap.com/why-license/"
+
+Full terms: https://gsap.com/standard-license
+The vendored files also carry the @license header naming https://gsap.com/standard-license.

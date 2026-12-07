@@ -97,6 +97,9 @@ export const EVIDENCE = {
     advanceRaw: 1_463_462_509, // exactly 80% of face (1,463,462,509.6 >= advance)
     advanceDisplay: "1,463.46 TNGN",
     quoteDigest: "0x4a0f5359b9493d5e3cf1ae29eeff306d03fb8c013763952a6fedf83b4c43ae2a",
+    // Run tag + nonce, so live reads need not carry them (sepolia-run.md §3).
+    tag: "3653462144775029696539141870670799995472323142835448910185303990296268158485",
+    nonce: "1796620133634",
     // Close executed by the lender EOA (Altana fallback), NOT a session key.
     closeBy: "lender EOA (Altana fallback)",
   },

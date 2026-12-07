@@ -30,6 +30,15 @@ pragma solidity 0.8.24;
 //                  unbound deployment: close() is fail-closed, so a
 //                  deployment with no delegate source could never settle.
 //                  Always pass the live fork agentId, e.g. AGENT_ID=10310.)
+//   USDT           USDT token address (default: Celo mainnet USDT
+//                  0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e). Sepolia
+//                  override (task S1b): real Sepolia USDT
+//                  0xd077A400968890Eacc75cdc901F0356c943e4fDb.
+//   CNGN           cNGN token address (default: Celo mainnet cNGN
+//                  0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f). Sepolia
+//                  override (task S1b): the "Sepolia Test Naira" / TNGN
+//                  stand-in ERC-20 — Sepolia ONLY, NOT cNGN, NOT a real
+//                  stablecoin. A Sepolia close settles in stand-in TNGN.
 //
 // After deploying, the script calls setDelegateSource(registry, agentId)
 // as the governed lender (a second broadcast as GOVERNED; needs --unlocked
@@ -70,8 +79,8 @@ contract DeployInvoiceCloseCelo {
             payout: vm.envOr("PAYOUT", PAYOUT_DEFAULT),
             lenderSigner: vm.envOr("LENDER_SIGNER", governed),
             verifier: vm.envOr("VERIFIER", VERIFIER_DEFAULT),
-            usdt: USDT,
-            cngn: CNGN,
+            usdt: vm.envOr("USDT", USDT),
+            cngn: vm.envOr("CNGN", CNGN),
             issuerX: ISSUER_X,
             issuerY: ISSUER_Y,
             business: vm.envOr("BUSINESS", uint256(7)),

@@ -36,6 +36,33 @@ fork via viem against the deployed address, using a fresh real proof from
 - Real 80% proof → `true`
 - Tampered public signals (signal 8 → 4661) → `false`
 
+## Redeployment — current fork (Task 3.2, 2026-12-07 ~01:15 WAT)
+
+The 23:55 WAT Anvil restart (PID 1817, started 23:55:37 Dec 6) lost the
+deployment above: `eth_getCode` at `0x9c65…` returns `0x` on the current
+fork (verified 01:13 WAT). Redeployed from the committed
+`src/proof/Groth16Verifier.sol` (artifacts not regenerated — the committed
+verifier is byte-identical to the Phase 1 build; see `src/proof/README.md`).
+
+| Field | Value |
+|---|---|
+| Contract | `Groth16Verifier` (`src/proof/Groth16Verifier.sol`, snarkjs 0.7.6) |
+| Address | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf` |
+| Transaction hash | `0x5e4f3f204692f2435895bffe4f11cbe292c5e6ceab9c112ea259f99000b98120` |
+| Network | Anvil fork of Celo mainnet, `http://127.0.0.1:8545` |
+| Chain ID | 42220 |
+| Block | 84700586 |
+| Deployer | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (Anvil default test account 0) |
+| Status | 1 (success) |
+| Gas used | 506,019 |
+| Deployed code | 2,095 bytes (`eth_getCode` non-empty, verified) |
+| Anvil | PID 1817 (fork block 84,700,585 at first check) |
+
+Same command as above, on the current fork. The old address
+`0x9c65f85425c619A6cB6D29fF8d57ef696323d188` has no code on this fork and
+must not be used; `src/contracts/Deployment.s.sol` `VERIFIER_DEFAULT` was
+updated to the new address.
+
 ## Fixture-only zkey — NOT a trusted setup
 
 The verifier derives from a single-operator setup (see `src/proof/README.md`).

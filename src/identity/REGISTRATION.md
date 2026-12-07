@@ -39,6 +39,31 @@ URL instead. The file's `type` is
 `https://eips.ethereum.org/EIPS/eip-8004#registration-v1`, and it lists only
 the agent wallet as an endpoint: no live HTTP service exists yet.
 
+## Re-verification on the current fork (Task 3.2, 2026-12-07 ~01:15 WAT)
+
+Correction to the section above: the agentId 10308 registration (PID 3367
+fork, block 84695564) is dead — that Anvil is gone. The agentId **10310**
+registration, which `agent.json` already carried as an uncommitted drift,
+was mined on the CURRENT Anvil fork (PID 1817, started 23:55:37 Dec 6) and
+is live there:
+
+- **agentId: `10310`** (unchanged — no re-registration was needed)
+- **Register tx: `0x8c09b151352052a275d952fffa65cc267e0e2a1ec78aa924ff2b89b9b16182c4`** — status 1, fork block `84700584`, from `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17`
+- setAgentURI tx: `0x27f7fa1929366f2a9c40864c603a188b31368903924009aa49f72f2019861adb` — status 1, fork block `84700585`
+- Verified with `cast` on the current fork (01:15 WAT): `ownerOf(10310)`
+  and `getAgentWallet(10310)` both return
+  `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17`; `registerAgent()` returns
+  the recorded state without sending a tx (on-chain URI matches the
+  published `agent.json` exactly).
+- The "PID 1815" in `src/authority/SESSION.md` appears to be a mis-record;
+  the live Anvil process is PID 1817.
+
+`agent.json` (agentId 10310) is therefore the current fork's registration
+record, not drift, and is committed as part of the Task 3.2 redeploy
+record. If this Anvil restarts, re-register on the new fork per Ruling 15
+— the agentId will change and `agent.json` must be regenerated, never
+hand-edited.
+
 ## Celo Sepolia — BLOCKED (Ruling 12)
 
 - Agent balance on Celo Sepolia (Forno

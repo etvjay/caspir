@@ -17,7 +17,7 @@ pragma solidity 0.8.24;
 //
 // Env overrides (all optional; defaults are the Anvil-fork values):
 //   VERIFIER       Phase 1 Groth16Verifier address
-//                  (default: the fork deployment 0x9c65f85425c619A6cB6D29fF8d57ef696323d188)
+//                  (default: the Task 3.2 fork deployment 0x7Cf4be31f546c04787886358b9486ca3d62B9acf)
 //   GOVERNED       lender address that may call close() (default: Anvil account 1)
 //   PAYOUT         recipient address close() pays (default: Anvil account 2)
 //   LENDER_SIGNER  EIP-712 quote signer (default: GOVERNED)
@@ -43,7 +43,7 @@ VmScript constant vm = VmScript(address(uint160(uint256(keccak256("hevm cheat co
 contract DeployInvoiceCloseCelo {
     address constant USDT = 0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e;
     address constant CNGN = 0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f;
-    address constant VERIFIER_DEFAULT = 0x9c65f85425c619A6cB6D29fF8d57ef696323d188;
+    address constant VERIFIER_DEFAULT = 0x7Cf4be31f546c04787886358b9486ca3d62B9acf;
     address constant GOVERNED_DEFAULT = 0x70997970C51812dc3A010C7d01b50e0d17dc79C8;
     address constant PAYOUT_DEFAULT = 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC;
     uint256 constant ISSUER_X = 14055244305785228081133285362552340461524792130245357136176820361743972525916;

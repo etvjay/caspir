@@ -55,6 +55,46 @@ named, consented, independent recipient (still TBD).
   http://127.0.0.1:8545`): exact cNGN advance + USDT excess return,
   revert when converted cNGN < advance, no tag/nonce replay.
 
+## Redeployment — current fork (Task 3.2, 2026-12-07 ~01:15 WAT)
+
+The 23:55 WAT Anvil restart (PID 1817) lost the deployment above:
+`eth_getCode` at `0x33E45b…` returned `0x` on the current fork (verified
+01:13 WAT). Redeployed from the unchanged Task 4.1 contract (no binding
+checks yet — those land later in this task, with a further redeploy).
+
+| Field | Value |
+|---|---|
+| Contract | `InvoiceCloseCelo` (`src/contracts/InvoiceCloseCelo.sol`, Task 4.1 code) |
+| Address | `0x33E45b187da34826aBCEDA1039231Be46f1b05Af` (same address as before — deterministic: same deployer, same nonce sequence on the fresh fork) |
+| Transaction hash | `0x057a7aac384b36376265854ac9f1a02955121a9b83b26e2540bff8362ea699a3` |
+| Network | Anvil fork of Celo mainnet, `http://127.0.0.1:8545` |
+| Chain ID | 42220 |
+| Block | 84700587 |
+| Deployer | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (Anvil default test account 0) |
+| Status | 1 (success) |
+| Gas used | 910,066 |
+| Deployed code | 2,830 bytes (`eth_getCode` non-empty, verified) |
+| Verifier | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf` (Task 3.2 redeploy, see `src/proof/DEPLOYMENT.md`) |
+| Agent | agentId `10310`, agent wallet `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (see `src/identity/REGISTRATION.md`) |
+| Anvil | PID 1817 (fork block 84,700,585 at first check) |
+
+Command (from repo root; `VERIFIER` override required — the script default
+was updated to the new verifier address after this run):
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+VERIFIER=0x7Cf4be31f546c04787886358b9486ca3d62B9acf \
+forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
+  --rpc-url http://127.0.0.1:8545 --unlocked \
+  --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast
+```
+
+Config unchanged from the table above (governed/payout/lenderSigner =
+Anvil accounts 1/2/1, issuer fixture, business 7, maxInput
+1,000,000,000). The `close()` here is still the Task 4.1 build: no
+deadline check, no Accept/delegate check — do not treat a close on this
+deployment as fully bound until the Task 3.2 redeploy.
+
 ## Fixture-only zkey — NOT a trusted setup
 
 The verifier was built from a fixture-only zkey (single-operator setup).

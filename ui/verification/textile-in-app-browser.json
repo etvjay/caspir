@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "name": "browser proof completes",
+      "ok": true,
+      "detail": "Proof — generated here, verified hereConfirmedProved in 3.2 s, verified locally in 164 ms against verification.json: val"
+    },
+    {
+      "name": "quote leg advances on a pasted signature",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "accept leg advances on a pasted signature",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "indicative rate loads live through the proxy",
+      "ok": true,
+      "detail": "1 USDT ≈ 1469.161309 cNGN (1,469.16 cNGN for 1.00 USDT, fee 0.00 USDT)"
+    },
+    {
+      "name": "no wallet: taker gating shown",
+      "ok": true,
+      "detail": "Connect the lender wallet first"
+    },
+    {
+      "name": "paste without a wallet explains the taker check",
+      "ok": true,
+      "detail": "Connect the lender wallet first — the firm quote…"
+    },
+    {
+      "name": "Request a firm quote is disabled without a wallet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no JS page errors",
+      "ok": true,
+      "detail": "0 page errors"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "failedRequests": [
+    "https://forno.celo.org/ — net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
+}

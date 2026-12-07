@@ -14,7 +14,9 @@ export interface StoredDeal {
   quoteDigest: string | null;
   fundingTx: string | null;
   closeTx: string | null;
-  status: "draft" | "proved" | "quoted" | "accepted" | "funded" | "settled" | "failed";
+  rfqId: string | null;
+  swapTx: string | null;
+  status: "draft" | "proved" | "quoted" | "accepted" | "converted" | "funded" | "settled" | "failed";
   note: string | null;
 }
 

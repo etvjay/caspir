@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv } from "vite";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { defineConfig, loadEnv, type Plugin, type PreviewServer, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 
 // CSP generated at build time from the RPC list. WalletConnect origins
@@ -46,6 +47,54 @@ function cspMeta(walletConnect: boolean): string {
   return `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 }
 
+// Textile's RFQ API sends no CORS headers (OPTIONS 404, POST 200
+// with no Access-Control-Allow-Origin — verified 2026-12-07), so the
+// published static site cannot call it from the browser at all. The
+// app calls the same-origin /textile path instead; in dev and in
+// `vite preview` this middleware forwards it to the live API. It uses
+// globalThis.fetch (undici), which honours the egress proxy — vite's
+// built-in http-proxy does not, and its direct TLS dial fails on this
+// network (EPROTO wrong version number, verified 2026-12-07). On
+// GitHub Pages there is no server, and the app takes a pasted firm
+// quote instead (see src/lib/textile.ts).
+function textileProxy(): Plugin {
+  const handler = async (req: IncomingMessage, res: ServerResponse, next: () => void): Promise<void> => {
+    if (!req.url?.startsWith("/textile/")) return next();
+    const target = `https://api.textilecredit.com${req.url.slice("/textile".length)}`;
+    try {
+      const body = await new Promise<Buffer>((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        req.on("data", (c: Buffer) => chunks.push(c));
+        req.on("end", () => resolve(Buffer.concat(chunks)));
+        req.on("error", reject);
+      });
+      const upstream = await fetch(target, {
+        method: req.method,
+        headers: { "content-type": req.headers["content-type"] ?? "application/json" },
+        body: req.method === "GET" || req.method === "HEAD" ? undefined : new Uint8Array(body),
+        signal: AbortSignal.timeout(30_000),
+      });
+      const text = await upstream.text();
+      res.writeHead(upstream.status, {
+        "content-type": upstream.headers.get("content-type") ?? "application/json",
+      });
+      res.end(text);
+    } catch (e) {
+      res.writeHead(502, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: `textile proxy: ${e instanceof Error ? e.message : String(e)}` }));
+    }
+  };
+  return {
+    name: "caspir-textile-proxy",
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use(handler);
+    },
+    configurePreviewServer(server: PreviewServer) {
+      server.middlewares.use(handler);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const walletConnect = Boolean(env.VITE_WALLETCONNECT_PROJECT_ID);
@@ -59,6 +108,7 @@ export default defineConfig(({ mode }) => {
           return html.replace("<!-- CSP -->", cspMeta(walletConnect));
         },
       },
+      textileProxy(),
     ],
     server: {
       fs: {

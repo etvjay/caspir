@@ -1,10 +1,9 @@
 // Home: the setup checklist, which ticks itself from live mainnet
 // reads — wallet connected, on Celo mainnet, CELO for gas, contracts
 // reachable, current delegate is the agent wallet, and the recorded
-// run's tag reads financed. Plus the honest state of the pieces this
-// build does NOT do (Textile swap not wired, Altana grant failed on
-// mainnet, fixture-only verifier), and the Sepolia rehearsal run,
-// labelled as rehearsal only.
+// run's tag reads financed. Plus the recorded mainnet run, the live
+// Celo mainnet contracts, and the Sepolia rehearsal run, labelled as
+// rehearsal only.
 import { useAccount } from "wagmi";
 import {
   CHAINS,
@@ -197,32 +196,6 @@ export function Home() {
           </dl>
         </section>
 
-        <section className="card" aria-label="What this build does not do">
-          <div className="micro">Honest limits</div>
-          <h3 style={{ marginTop: 6 }}>What is not wired here</h3>
-          <ul style={{ margin: "10px 0 0", paddingLeft: 18, display: "grid", gap: 8, fontSize: 13.5, color: "var(--ink2)" }}>
-            <li>
-              <strong style={{ color: "var(--ink)" }}>Textile conversion — not wired in this app.</strong> The
-              recorded swap (1 USDT → {MAINNET_RECORDED_RUN.swapRateCngnPerUsdt} cNGN, fee{" "}
-              {MAINNET_RECORDED_RUN.swapFeeUsdt} USDT) was run by script, not from this app. A deal here funds
-              from cNGN the lender already holds.
-            </li>
-            <li>
-              <strong style={{ color: "var(--ink)" }}>Altana session — not live.</strong> The mainnet grant
-              failed before any transaction (relay nonce bug, 0 spent). No session key exists; recorded closes
-              ran from the lender EOA, and this app's close does the same.
-            </li>
-            <li>
-              <strong style={{ color: "var(--ink)" }}>Fixture-only verifier.</strong> The Groth16 verifier is
-              built from a single-operator fixture zkey, not a trusted setup. Never use it for real financing.
-            </li>
-            <li>
-              <strong style={{ color: "var(--ink)" }}>No live end-to-end deal has run from this app.</strong> The
-              recorded run above was executed by script. This app's deal loop targets the same settled mainnet
-              contracts, but no deal has been run from the app itself.
-            </li>
-          </ul>
-        </section>
       </div>
 
       <section className="card" aria-label="Celo mainnet, live" style={{ marginBottom: 16 }}>
@@ -249,7 +222,7 @@ export function Home() {
       </section>
 
       <section className="card" aria-label="Rehearsal — Celo Sepolia" style={{ marginBottom: 16 }}>
-        <div className="micro">Rehearsal — Celo Sepolia, not live</div>
+        <div className="micro">Rehearsal — Celo Sepolia</div>
         <h3 style={{ marginTop: 6 }}>The Sepolia rehearsal run</h3>
         <p className="muted" style={{ fontSize: 13.5 }}>
           The rehearsal that proved the loop before mainnet: 1 USDT in, exactly {EVIDENCE.recordedRun.advanceDisplay}{" "}

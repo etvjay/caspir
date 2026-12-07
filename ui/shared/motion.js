@@ -28,13 +28,17 @@
 //     (nav, FAQ, tabs) checks isCalm() each time it starts instead.
 //
 //   initMotion({ lenis = true, reveals = true, nav = true, root = document } = {})
-//     -> Promise<{ destroy() }>
+//     -> Promise<{ nav, destroy() }>
 //     Wires the landing page's motion. Reads isCalm() live: under Calm
 //     water it skips Lenis and reveals entirely (no animation JS is even
 //     downloaded) and subscribes so that switching Calm water on destroys
 //     Lenis and shows reveal end states, and switching it off recreates
 //     them. The nav works under Calm water too, instantly. Idempotent:
-//     a second call returns the same handle.
+//     a second call returns the same handle. The returned `nav` is the
+//     initNav() return: null when the nav is a plain page-owned nav (no
+//     .trig / .nav-panels), in which case the page script owns the burger
+//     and must install its own fallback — initMotion() succeeding does
+//     NOT mean the nav was wired.
 //
 //   initNav(root = document) -> { close(), isOpen() } | null
 //     The floating dark pill nav's drop-downs. Timings are the measured
@@ -716,7 +720,10 @@ let motionHandle = null;
 
 export async function initMotion({ lenis = true, reveals = true, nav = true, root = document } = {}) {
   if (motionHandle) return motionHandle;
-  if (nav) initNav(root);
+  // initNav() returns null for a plain page-owned nav (no .trig /
+  // .nav-panels): the handle carries that, so the caller can tell
+  // "motion loaded" apart from "the nav was wired".
+  const navHandle = nav ? initNav(root) : null;
   if (!isCalm()) {
     if (lenis) await initLenis().catch(() => null);
     if (reveals) await initReveals(root).catch(() => null);
@@ -735,6 +742,7 @@ export async function initMotion({ lenis = true, reveals = true, nav = true, roo
     }
   });
   motionHandle = {
+    nav: navHandle,
     destroy() {
       off();
       destroyLenis();

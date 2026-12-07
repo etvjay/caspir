@@ -16,7 +16,11 @@
 //             in, so the static fallback is removed, not duplicated)
 //   motion.js: initMotion() — it runs initNav() and initReveals()
 //             itself, so calling them again here would double-bind;
-//             it also owns the burger once it runs (see Nav below).
+//             it returns { nav, destroy() }, where nav is the
+//             initNav() return: null for this page's plain nav (no
+//             .trig / .nav-panels), which the page script owns —
+//             see Nav below. The burger is motion-owned only on a
+//             drop-down nav; here the fallback owns it.
 
 import {
   PRODUCT_NAME,
@@ -284,10 +288,11 @@ if (faqList) {
 
 // ---------------------------------------------------------------- nav
 // Scroll hairline is always landing.js. The burger is owned by
-// motion.js initNav() once it runs (it toggles the panel via the
-// hidden attribute and closes on scroll/focusout); the fallback
-// below is installed only if motion fails to load, so the two never
-// double-toggle.
+// motion.js initNav() only on a drop-down nav (.trig / .nav-panels);
+// this landing nav is plain, initNav() returns null for it, and the
+// fallback below owns the burger instead. The fallback is installed
+// whenever motion did not wire the nav — motion failing to load, or
+// initNav() returning null — so the two never double-toggle.
 const navWrap = el("nav-wrap");
 const onScroll = () => {
   if (navWrap) navWrap.classList.toggle("scrolled", window.scrollY > 8);
@@ -300,17 +305,47 @@ const mobileNav = el("nav-mobile");
 let motionNav = false;
 function installBurgerFallback() {
   if (!burger || !mobileNav || motionNav) return;
+  // Double-install guard: a second call is a no-op, so the burger
+  // never gets a second click handler.
+  if (burger.dataset.burgerFallback === "1") return;
+  burger.dataset.burgerFallback = "1";
+  const links = () => [...mobileNav.querySelectorAll("a")];
   const setOpen = (open) => {
     mobileNav.classList.toggle("open", open);
     mobileNav.hidden = !open;
     burger.setAttribute("aria-expanded", open ? "true" : "false");
     burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    // No animation dependency: the menu opens instantly, so this
+    // works under Calm water / reduced motion too. On open, focus
+    // moves to the first link, per the design-system nav contract.
+    if (open) {
+      const first = links()[0];
+      if (first) first.focus();
+    }
   };
+  // A <button> fires click natively on Enter and Space, so one
+  // click handler covers pointer and keyboard toggling.
   burger.addEventListener("click", () => {
     setOpen(!mobileNav.classList.contains("open"));
   });
   mobileNav.addEventListener("click", (event) => {
     if (event.target.closest("a")) setOpen(false);
+  });
+  // Tab past the last link closes the menu and lets focus continue:
+  // the close is synchronous and Tab is not prevented, so the
+  // browser's Tab target skips the now-hidden menu. Shift+Tab from
+  // the first link closes and returns focus to the burger.
+  mobileNav.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const items = links();
+    if (!items.length) return;
+    if (!event.shiftKey && event.target === items[items.length - 1]) {
+      setOpen(false);
+    } else if (event.shiftKey && event.target === items[0]) {
+      event.preventDefault();
+      setOpen(false);
+      burger.focus();
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && mobileNav.classList.contains("open")) {
@@ -412,8 +447,11 @@ try {
   if (typeof motion.initMotion === "function") {
     // initMotion() runs initNav() and initReveals() itself; calling
     // them again would double-bind the burger and the reveals.
-    await motion.initMotion();
-    motionNav = true;
+    // motionNav is true ONLY when initNav() actually wired a nav:
+    // initMotion() succeeding is not enough — for this page's plain
+    // nav initNav() returns null, and the fallback must run.
+    const handle = await motion.initMotion();
+    motionNav = !!(handle && handle.nav);
   }
 } catch (e) {
   /* motion.js is the motion agent's file; the page is complete without it */

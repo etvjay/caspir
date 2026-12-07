@@ -6,7 +6,7 @@ where it was tested: **SEPOLIA** (live Celo Sepolia, chain 11142220),
 **FORK-ONLY** (dead Anvil fork — evidence in `evidence/LEDGER.md`,
 `evidence/replacement.md`, `evidence/SUBMISSION.md`), **UNTESTED**,
 or **BLOCKED** (with the blocker named). **Date:** 2026-12-07 ~07:05–
-07:15 WAT. Filing hard stop 08:00 WAT; Loops closes 10:00 WAT.
+07:35 WAT (Job 2 addendum §6). Filing hard stop 08:00 WAT; Loops closes 10:00 WAT.
 
 **Method:** plan exit criteria + `verification/sepolia-run.md` (S1–S6
 evidence record) + the new onchain work in §2 below. Every
@@ -29,7 +29,7 @@ settlement `0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C`; TNGN stand-in
 | # | Phase / task / exit criterion | Status | Evidence |
 |---|---|---|---|
 | 0.1 | Repo git, clean, no remote | SEPOLIA-era: MET | `git log` HEAD `f957da6` at audit start; tree clean; no remote |
-| 0.2 | `verify-environment.sh` 40 checks pass | FORK-ONLY | Task 1 record `verification/task1-verification.md`; env script not re-run live here (Anvil dead) |
+| 0.2 | `verify-environment.sh` 40 checks pass | SEPOLIA | Job 1: `verification/sepolia-environment.md`, 40/40 PASS, script `scripts/verify-environment-sepolia.sh`, commit `4ffddef` |
 | 0.3 | Anvil fork running, chainId 42220, code at ERC-8004 registry | FORK-ONLY (STALE) | Fork dead ~05:05 WAT; see §4 — restart assessed, SKIPPED |
 | 0.4 | ERC-8021 tag derived (provisional) | SEPOLIA + FORK | Provisional `celo_6da5a2dee2e2` (`src/attribution/TAG.md`); fork probe tx `0x0f19c49c…` block 84700605 decodes to it; Sepolia txs NOT recorded as tagged — see 4.3 |
 | 1.1 | Circuit byte-identical to scoped source | FORK-ONLY | SHA-256 `ac19c906…` (Phase 1 report); verifier bytecode sha256-identical to committed build on Sepolia deployment |
@@ -43,10 +43,10 @@ settlement `0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C`; TNGN stand-in
 | 2.4 | Self Agent ID session started, QR handoff recorded | MET (session only) | Session `2f240d101fa4faf5465fa9495ab55172`, expires 2026-12-07T23:24:08Z. Passport scan: **UNTESTED — Jason-only, DO-NOT-SCAN-YET** (session binds a fresh key `0xD207ECAd…`, not the agent key) |
 | 3.1a | Altana wallet created | SEPOLIA (counterfactual) | Counterfactual wallet = lender admin `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78`; no onchain tx |
 | 3.1b | Session granted (cap + allowlist + expiry) | BLOCKED (both chains) | Sepolia: relay `Invalid auth item nonce, expected 6, got 0` (S3; expected 10 on S4 re-run) — see §2; mainnet: `insufficient_funds`, needs ~20–22 CELO (quote re-run 06:23 WAT: ~21.997 CELO). Session DESIGNED-ONLY everywhere |
-| 3.1c | Out-of-allowlist call reverts | FORK-ONLY | Fork tests; no Sepolia evidence (no session exists to test against) |
+| 3.1c | Out-of-allowlist call reverts | SEPOLIA (contract half) + BLOCKED (session half) | Contract half: close() from a non-governed caller (agent key) → `Denied`, tx `0x8f473c59…` block 43339531 (Job 2). Session-allowlist half still BLOCKED — no live session on any chain to test against |
 | 3.1d | Revocation works in one tx | FORK-ONLY | Fork tests; no Sepolia evidence (no session exists to revoke) |
 | 3.2a | `close()` reverts for wrong quote hash | SEPOLIA | Denials (a) + (b) → `WrongQuoteHash`, txs `0x955080d2…` (S2) / `0xf04d4002…` (S2 record) and S4 re-run `0x7837d754…` block 43335450 |
-| 3.2b | `close()` reverts for expired quote | FORK-ONLY | Fork tests only; **no Sepolia evidence** (not tested on Sepolia) |
+| 3.2b | `close()` reverts for expired quote | SEPOLIA | `QuoteExpired`, tx `0x25e49394…` block 43339529 (Job 2); fresh tag/nonce unconsumed afterwards; the proof was verified valid on the live verifier before broadcast, so the revert is the expiry branch (which fires before proof verification) |
 | 3.2c | `close()` reverts for Accept from rotated-out agent | SEPOLIA | Denial (c) → `AcceptNotCurrentDelegate`, tx `0x97b44e73…` block 43334507; S4 re-run `0xbc4b0c79…` block 43335455 |
 | 3.2d | Should-have-succeeded negative control reverts for the binding reason | SEPOLIA (partial) | Correct close passes binding, reverts `PayoutFailed` ONLY on empty settlement: probe `0xe6bdbb41…` block 43334514; S4 re-run `0x0d19b767…` block 43335463; sabotage re-run §2 `0x0900864b…` block 43339082. A should-have-succeeded close that LANDS is the S5 run, not a negative control |
 | 3.2e | `BINDING.md` records why allowlist cannot express per-quote binding | MET (doc) | `src/contracts/BINDING.md` exists |
@@ -54,14 +54,14 @@ settlement `0x3C870b25b07d7B1f6CeBDe9Bb7EdB2436FC29b4C`; TNGN stand-in
 | 4.1b | `close()` reverts when converted cNGN < advance | SEPOLIA | Sabotage runs: S5 `0x0cc65729…` block 43336097 (`PayoutFailed`, tag/nonce unconsumed); S2 sabotage re-run §2 `0x0900864b…` block 43339082 (same, hash now recorded) |
 | 4.2a | Textile RFQ preview → firm-quote flow scripted | SEPOLIA (preview only) | Previews live (latest 1 USDT → 1,463.462509 cNGN, fee 0.000199 USDT). Firm quote: **BLOCKED** — unfunded taker + ~12h proof-of-control at run time (Jason-only); no Celo Sepolia corridor |
 | 4.2b | Textile swap executes (session key → LimitOrderReactor → settlement) | UNTESTED (blocked by design) | Swap never ran anywhere. No Celo Sepolia corridor (mainnet-only). Only the settlement mechanics after a swap were tested |
-| 4.2c | Funding-model gate: forward only unspent USDT; no over-refund | FORK-ONLY | Fork test with direct funding (170 cNGN + 25 USDT excess); the live forwarding step (session key forwards only unspent USDT) is UNTESTED because no swap ran — see 4.2b |
+| 4.2c | Funding-model gate: forward only unspent USDT; no over-refund | FORK-ONLY + SEPOLIA-UNTESTABLE | Fork test with direct funding (170 cNGN + 25 USDT excess); the live forwarding step (session key forwards only unspent USDT) is UNTESTED because no swap ran — see 4.2b. Sepolia gate UNTESTABLE (Job 2): lender/owner/agent/taker all hold 0 Sepolia USDT, re-read in-script and by `cast`; no USDT invented, minted, or faucet-claimed (no Sepolia USDT faucet exists) |
 | 4.3a | Every counted tx carries ERC-8021 tag in top-level calldata | FORK-ONLY | Fork probe `0x0f19c49c…` block 84700605 decodes to `celo_6da5a2dee2e2`; `src/attribution/tag.cjs` canonical helper |
-| 4.3b | Tag decodes back from Sepolia txs | UNTESTED | Sepolia run txs were NOT recorded as tagged; no counted tx exists until the Loops-assigned code is in the suffix |
+| 4.3b | Tag decodes back from Sepolia txs | SEPOLIA | S5 close tx `0x9b7511b4…` is UNTAGGED (input 1,802 hex chars, decode null); tagged probe tx `0x68ccbe7a…` block 43339533 decodes to the provisional `celo_6da5a2dee2e2` (Job 2). No counted tx exists until the Loops-assigned code is in the suffix |
 | 4.3c | Tag survives Altana relayed/bundler path | UNTESTED | No session-key tx exists anywhere; council-flagged risk stands |
 | 4.4 | CELO→USDC Uniswap control leg (control only) | SEPOLIA-era: live + fork | Live quote 1 WCELO → 48,212 raw USDC; fork 0.1 CELO → 4,829 raw USDC. Control-only, never settlement |
 | 5.1a | End-to-end run: replacement + old-agent denial + exact payout (fork) | FORK-ONLY | Replacement close `0x54c617eb…` block 84700678, exactly 160,000,000 cNGN to RECIPIENT-DEV; `evidence/replacement.md` |
-| 5.1b | End-to-end run on Sepolia | SEPOLIA (partial) | S5 recorded run SETTLED 5/5 (`0x9b7511b4…` block 43336158) with old-agent denial proven (S2 denial (c)) — but NOT end-to-end: no Textile conversion, no session-key close, no replacement-agent close on Sepolia, payout in stand-in TNGN to TEST/DEV |
-| 5.1c | Replacement-agent close on Sepolia | UNTESTED | S2 rotation was a control, not a replacement close |
+| 5.1b | End-to-end run on Sepolia | SEPOLIA (partial) | S5 recorded run SETTLED 5/5 (`0x9b7511b4…` block 43336158) with old-agent denial proven (S2 denial (c)) — plus the Job 2 replacement-agent close on Sepolia (see 5.1c) — but NOT end-to-end: no Textile conversion, no session-key close, payout in stand-in TNGN to TEST/DEV |
+| 5.1c | Replacement-agent close on Sepolia | SEPOLIA | Replacement close `0xa6014ef0…` block 43339517: exactly 1,463,462,509 raw TNGN to RECIPIENT-DEV, settlement 0/0, tag + nonce consumed; rotation agent → exporter `0x9d010f85…` block 43339496, rotate-back `0x05ab796e…` block 43339519 (delegate verified restored), old-agent denial re-verified in the same run `0xdac5635c…` block 43339505 (`AcceptNotCurrentDelegate`); funding `0x272959d6…` block 43339515. Job 2 record `verification/job2-fork-only-sepolia.md` |
 | 5.2a | `evidence/LEDGER.md` per-leg table with tx behind every LANDED leg | FORK-ONLY (STALE) | Fork ledger as recorded; Sepolia legs live in `verification/sepolia-run.md` §4 instead — S6 was forbidden to touch `evidence/` |
 | 5.2b | `SUBMISSION.md` claims only what the ledger proves | MET (fork scope) | `SUBMISSION.md` claims only fork-ledger proof; Sepolia claims are not in it |
 | 5.2c | No end-to-end claim without tagged EOA tx to named, consented, independent recipient | NOT MET | No such tx exists; independent recipient still TBD; RECIPIENT-DEV does NOT count |
@@ -181,24 +181,24 @@ stay UNVERIFIED. That is the honest state; it is not a regression.
    the flow stalls. If the forwarding sends the FULL `amountIn`
    instead of only the unspent USDT, the lender is over-refunded
    (`FUNDING_MODEL.md` failure mode). Mitigation: firm quote at run
-   time, pre-flight balance checks, 1 USDT run size.
+   time, pre-flight balance checks, 1 USDT run size. The Sepolia
+   funding-model gate itself is now proven UNTESTABLE (Job 2: all four
+   wallets hold 0 Sepolia USDT) — it is not merely unattempted.
 2. **Session-key close (3.1b–d, 4.3c).** No session exists on any
    chain, so no session-key close, no revocation, no tag-through-
    relay has ever been tested. Fallback (lender-EOA close) IS proven
-   on Sepolia. If the mainnet grant fails, the run can still close
+   on Sepolia, twice (S5 + Job 2 replacement close). If the mainnet grant fails, the run can still close
    via the lender EOA — but Track 4 is not demonstrated and the
-   "scoped" claim is weaker.
-3. **Replacement-agent close on Sepolia (5.1c).** Rotation was proven
-   as a control; the replacement close itself was proven only on the
-   fork.
-4. **Expired-quote denial on Sepolia (3.2b).** Fork-only; the
-   `QuoteExpired` branch was never exercised on Sepolia.
-5. **Tag decode on Sepolia txs (4.3b).** Sepolia txs were not tagged;
-   the tag path is fork-proven only, and the Loops-assigned code is
-   still unknown.
-6. **Self passport scan (2.4), faucet agent-key flow, trusted setup,
+   "scoped" claim is weaker. The contract-level governed-caller
+   denial IS now proven on Sepolia (Job 2, `Denied` tx `0x8f473c59…`
+   block 43339531); only the session-allowlist half remains untested.
+3. **Self passport scan (2.4), faucet agent-key flow, trusted setup,
    browser DOM path.** All Jason-only / out-of-scope / blocked as
    recorded above; none is a contract-safety item.
+
+Closed by Job 2 (were on this list, now proven on Sepolia — see §6):
+replacement-agent close (5.1c), expired-quote denial (3.2b), tag decode
+on a Sepolia tx (4.3b).
 
 **What the Sepolia leg DOES prove for the flip:** the proof verifies
 on a live verifier; the binding denials hold on-chain with real tx
@@ -212,16 +212,48 @@ pre-flight re-checks (checklist item (k)) are the load-bearing
 safety step before any mainnet funding, and the 1 USDT run size
 bounds the worst case at ~$2.50 all-in.
 
+## 6. Job 2 — fork-only items on Sepolia (2026-12-07 ~07:12–07:35 WAT)
+
+Script `scripts/job2-fork-only-sepolia.cjs`; raw record
+`verification/job2-fork-only-sepolia.json`; narrative record
+`verification/job2-fork-only-sepolia.md`. Sepolia ONLY; spend
+0.03691254 CELO (cap 0.25). Final delegate verified = agent wallet.
+
+| Item | Result | Key txs |
+|---|---|---|
+| 1. Replacement-agent close (5.1c) | PASS — SETTLED | rotation `0x9d010f85…` b43339496; old-agent denial `0xdac5635c…` b43339505 (`AcceptNotCurrentDelegate`, re-verified in-run); funding `0x272959d6…` b43339515; close `0xa6014ef0…` b43339517 (success); rotate-back `0x05ab796e…` b43339519. Recipient +exactly 1,463,462,509 TNGN (now 2,926,925,018 = S5 + Job 2), settlement 0/0, tag + nonce consumed. Replacement wallet = existing exporter key, unfunded (signs off-chain only) |
+| 2. Expired-quote denial (3.2b) | PASS | `0x25e49394…` b43339529, `QuoteExpired`; fresh tag/nonce unconsumed; proof verified valid on the live verifier before broadcast |
+| 3. Governed-caller denial (3.1c, contract half) | PASS | `0x8f473c59…` b43339531, `Denied`, sent from the agent key; tag/nonce unconsumed. Session-allowlist half still BLOCKED (no live session) |
+| 4. Tag decode (4.3b) | PASS | S5 close `0x9b7511b4…` UNTAGGED (input 1,802 chars, decode null); probe tx `0x68ccbe7a…` b43339533 decodes to provisional `celo_6da5a2dee2e2` |
+| 5. Funding-model gate (4.2c) | UNTESTABLE on Sepolia | Lender/owner/agent/taker Sepolia USDT all 0 (re-read in-script + by `cast`); no USDT invented/minted/faucet-claimed |
+
+Suite re-runs after the rotate-back (Job 2, same session):
+
+| Suite | Command | Result |
+|---|---|---|
+| Identity | `node --test --test-name-pattern="Sepolia" tests/identity.test.cjs` | **2/2 PASS** |
+| Proof | `node --test tests/sepolia-proof.test.cjs` | **1/1 PASS** |
+| Authority (binding) | `node --test tests/sepolia-binding.test.cjs` | **7/7 PASS** (re-run, spend 0.03217264 CELO; the test rewrote `verification/sepolia-binding.md` from its own trace by design — the S2 trace is preserved in git commit `2d07454`) |
+| Payout (deploy) | `SEPOLIA_VERIFIER_ADDRESS=… SEPOLIA_SETTLEMENT_ADDRESS=… SEPOLIA_TNGN_ADDRESS=… node --test tests/sepolia-deploy.test.cjs` | **3/4** — the 1 failure is the stale minted-supply assertion: lender TNGN 97,073,074,982 < 100,000,000,000, which is exactly 100,000,000,000 − 2 × 1,463,462,509 after the two settled runs (S5 + Job 2) spent one advance each from the finite minted supply. Not a regression; the other 3 tests (chain, verifier, settlement) pass. The first deploy run without the env vars failed 4/4 on `SEPOLIA_TNGN_ADDRESS is unset` — an invocation error, not a contract finding; re-run with the vars as S4 did |
+
+Total Sepolia job spend is now ~0.39559 CELO (0.3265 through the §3
+audit + 0.03691254 Job 2 + 0.03217264 binding re-run). Balances at
+~07:35 WAT (block 43339709): lender 3.78527348, agent 0.87558941
+Sepolia CELO; lender TNGN 97,073,074,982; recipient TNGN 2,926,925,018;
+settlement 0 TNGN; delegate = agent wallet.
+
 ## Verdict
 
 **Testnet coverage is NOT complete for a safe mainnet flip — it is
 complete for a bounded-risk mainnet flip.** Every contract-level
 behaviour that can be tested on Sepolia has been tested on Sepolia
 (binding, proof, settlement, recorded run, sabotage re-run with hash
-now recorded); the remaining untested items are the ones Sepolia
-cannot test (Textile conversion, session-key close, tag-through-
-relay, Self scan, mainnet registration) plus two fork-stale items
-deliberately left alone. The flip is safe to attempt ONLY with the
+now recorded, and — since Job 2 — the replacement-agent close, the
+expired-quote branch, the governed-caller branch, and the tag-decode
+path); the remaining untested items are the ones Sepolia cannot test
+(Textile conversion, session-key close, tag-through-relay, funding-model
+gate with no Sepolia USDT, Self scan, mainnet registration) plus two
+fork-stale items deliberately left alone. The flip is safe to attempt ONLY with the
 checklist's pre-flight re-checks run first, the 1 USDT size kept, and
 the lender-EOA close accepted as the fallback if the Altana grant
 fails.

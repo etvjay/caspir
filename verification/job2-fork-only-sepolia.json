@@ -1,0 +1,169 @@
+{
+  "ranAtUtc": "2026-12-07T06:04:37.812Z",
+  "chainId": 11142220,
+  "items": {
+    "tagDecodeS5": {
+      "tx": "0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701",
+      "inputLength": 1802,
+      "decodedTag": null
+    },
+    "fundingModelGate": {
+      "usdtBalances": {
+        "lender": "0",
+        "owner": "0",
+        "agent": "0",
+        "taker": "0"
+      },
+      "testable": false
+    },
+    "replacementClose": {
+      "verdict": "PASS",
+      "agentId": 1252,
+      "rotation": {
+        "txHash": "0x9d010f857e26a2ea812bcaf4f414b8fb2d5a61ff790251142eab8c24daef4b26",
+        "block": "43339496",
+        "gasUsed": "50428",
+        "gasPrice": "50001000000",
+        "costWei": "2521450428000000",
+        "costCelo": "0.00252145",
+        "status": "success",
+        "deadline": "1796623721",
+        "oldDelegate": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+        "newDelegate": "0x98CcB63d6d1aE2CF3571a4B6615FD207c39e24F1",
+        "delegateAfter": "0x98CcB63d6d1aE2CF3571a4B6615FD207c39e24F1"
+      },
+      "oldAgentDenial": {
+        "txHash": "0xdac5635c8600490ee8a632a34fab9bade7283cbf5187f46d65c672e7493865a2",
+        "block": "43339505",
+        "gasUsed": "70150",
+        "gasPrice": "50001000000",
+        "costWei": "3507570150000000",
+        "costCelo": "0.00350757",
+        "status": "reverted",
+        "reason": "AcceptNotCurrentDelegate",
+        "nonce": "1796623483580",
+        "tag": "16381591948866062039384965380769475951897609819105826320331724671936673208155",
+        "quote": "0x9c808aa15fc6b54ee175f9e342da6323eb81ed6bdc6fc76493d878bcf120dfe6"
+      },
+      "economics": {
+        "amountIn": "1000000",
+        "face": "1829328137",
+        "advance": "1463462509",
+        "business": "7"
+      },
+      "run": {
+        "nonce": "1796623492395",
+        "tag": "8797345289788735718295567746013367721376261172653620358956856818428899682717",
+        "quote": "0x6a6f64fc0ab6e5a03c090fe8a505f0b2009f29f17412516d1433aecabdf0cb59",
+        "proofMs": 5885,
+        "liveVerify": true
+      },
+      "funding": {
+        "txHash": "0x272959d6f3aafff02fb1d25649e18dbdcf4c8eeed0cbf959003bae3eb8eee206",
+        "block": "43339515",
+        "gasUsed": "51627",
+        "gasPrice": "50001000000",
+        "costWei": "2581401627000000",
+        "costCelo": "0.00258140",
+        "status": "success"
+      },
+      "close": {
+        "txHash": "0xa6014ef065aa306ea65ad4cf59545c326f0135065c9452a2937cbfdb1eafc2a7",
+        "block": "43339517",
+        "gasUsed": "396873",
+        "gasPrice": "50001000000",
+        "costWei": "19844046873000000",
+        "costCelo": "0.01984405",
+        "status": "success",
+        "reason": null
+      },
+      "verification": {
+        "recipientTngnBefore": "1463462509",
+        "recipientTngnAfter": "2926925018",
+        "recipientDelta": "1463462509",
+        "settlementTngnAfter": "0",
+        "settlementUsdtAfter": "0",
+        "lenderTngnBefore": "98536537491",
+        "lenderTngnAfter": "97073074982",
+        "financedAfter": true,
+        "usedQuoteAfter": true
+      },
+      "rotateBack": {
+        "txHash": "0x05ab796e1e5db9b80549df986298801354fff343df07d88d2c98b34710b53940",
+        "block": "43339519",
+        "gasUsed": "50428",
+        "gasPrice": "50001000000",
+        "costWei": "2521450428000000",
+        "costCelo": "0.00252145",
+        "status": "success",
+        "deadline": "1796623746",
+        "verdict": "PASS",
+        "delegateAfter": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+        "walletAfter": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17"
+      }
+    },
+    "expiredQuoteDenial": {
+      "verdict": "PASS",
+      "txHash": "0x25e49394b8b767531593dd3a17b031b292250ad9e17a3a68f8fd3d2fab1b144f",
+      "block": "43339529",
+      "gasUsed": "48180",
+      "gasPrice": "50001000000",
+      "costWei": "2409048180000000",
+      "costCelo": "0.00240905",
+      "status": "reverted",
+      "reason": "QuoteExpired",
+      "nonce": "1796623506442",
+      "tag": "9430981548973809410667067657803817282150077098502014509664661465366842076264",
+      "quote": "0x261ffe954e278ab0c456036c7b45bbd34b43dd4ef1989a7e31957675f34014ae",
+      "deadline": "1796619883",
+      "proofVerifiedOnLiveVerifierBeforeBroadcast": true,
+      "proofMs": 6177,
+      "checkOrderNote": "QuoteExpired fires before proof verification in close() (Denied -> QuoteExpired -> ... -> InvalidProof); the proof was valid on the live verifier anyway, so the revert is the expiry branch, not a bad proof."
+    },
+    "governedCallerDenial": {
+      "verdict": "PASS",
+      "txHash": "0x8f473c597b50514330d378607c5c20ff5f53b6844b44805ba8d06224f9ff2d0f",
+      "block": "43339531",
+      "gasUsed": "48180",
+      "gasPrice": "50001000000",
+      "costWei": "2409048180000000",
+      "costCelo": "0.00240905",
+      "status": "reverted",
+      "reason": "Denied",
+      "sender": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+      "nonce": "1796623506442",
+      "tag": "9430981548973809410667067657803817282150077098502014509664661465366842076264",
+      "altanaAllowlistHalf": "BLOCKED — the Altana session-allowlist half cannot be tested: no live Altana session exists on any chain (Sepolia relay nonce refusal, mainnet insufficient_funds); there is no session key to call out-of-allowlist with. Contract-level Denied (governed caller) is what this item proves."
+    },
+    "tagDecode": {
+      "verdict": "PASS",
+      "source": "tagged probe tx (S5 close tx carries no tag)",
+      "s5CloseTx": "0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701",
+      "s5InputLength": 1802,
+      "probeTx": {
+        "txHash": "0x68ccbe7a15bd5ee907e7dabbe42c3b3917cb933a7995417a42e6292e565d59b7",
+        "block": "43339533",
+        "gasUsed": "22370",
+        "gasPrice": "50001000000",
+        "costWei": "1118522370000000",
+        "costCelo": "0.00111852",
+        "status": "success"
+      },
+      "decodedTag": "celo_6da5a2dee2e2",
+      "provisionalNote": "Tag is the PROVISIONAL celo_6da5a2dee2e2 (codeFromRepo etvjay/scoped-celo); the Loops-assigned code at registration may differ and txs tagged with the provisional code are NOT credited until it is in the suffix."
+    }
+  },
+  "totalCostWei": "36912538236000000",
+  "totalCostCelo": "0.03691254",
+  "blockAtStart": "43339492",
+  "blockAtEnd": "43339533",
+  "balances": {
+    "lenderCeloBefore": "3841865010005927356",
+    "lenderCeloAfter": "3812404420805927356",
+    "lenderCeloDelta": "29460589200000000",
+    "agentCeloBefore": "888083061706000000",
+    "agentCeloAfter": "880631112670000000",
+    "agentCeloDelta": "7451949036000000"
+  },
+  "delegateFinal": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17"
+}

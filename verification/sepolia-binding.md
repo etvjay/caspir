@@ -1,7 +1,7 @@
 # Per-quote binding negative control — Sepolia task S2 (recorded trace)
 
 Celo Sepolia ONLY (chain 11142220, `https://celo-sepolia.drpc.org`);
-Sepolia block 43335593 at run start. No Anvil, no fork, no
+Sepolia block 43339612 at run start. No Anvil, no fork, no
 mainnet broadcast, no real funds. Verdict: **PASS** — the denials held
 for the binding reasons and the correct close passed the binding layer
 (failing only at the empty payout). The per-quote binding holds on
@@ -36,9 +36,9 @@ Sepolia.
 
 | # | Mutation | Close tx | Block | Gas used | Revert reason |
 |---|---|---|---|---|---|
-| (a) | advance 170,000,000 (> proof-bound 160,000,000 = 80% of face 200,000,000), same proof, fresh lender + agent signatures | `0xf04d40022a38ae9e7a439fc9e229c1fe091790473caee711da65568d581210ee` | 43335604 | 70202 | `WrongQuoteHash` |
-| (b) | fresh nonce (quote digest differs from the proof-bound digest), same advance/recipient/deadline, same proof, fresh lender + agent signatures | `0xe3c370312c4cb4efc52f10fad1fb6a8dfe5e3840dbe742e2461b377ec99263eb` | 43335606 | 70190 | `WrongQuoteHash` |
-| (c) | Accept signed by the rotated-out (pre-rotation) agent; same quote, same proof, same lender signature | `0x86c3f05592cd35bf4e639f025f03e11176ec74fe4392a29af8a4255c13969cbd` | 43335610 | 70126 | `AcceptNotCurrentDelegate` |
+| (a) | advance 170,000,000 (> proof-bound 160,000,000 = 80% of face 200,000,000), same proof, fresh lender + agent signatures | `0x431396b2bae2cad5b03265f3bfc9b6d714515674f1764cc3ff582aa2721aa265` | 43339629 | 70190 | `WrongQuoteHash` |
+| (b) | fresh nonce (quote digest differs from the proof-bound digest), same advance/recipient/deadline, same proof, fresh lender + agent signatures | `0xd0776ec6dae3edd5747e4b8c90606dc8f5151649b75c3c3a5a16898a67d59851` | 43339631 | 70166 | `WrongQuoteHash` |
+| (c) | Accept signed by the rotated-out (pre-rotation) agent; same quote, same proof, same lender signature | `0x62e18b6cde1b470c3d1ff3877c9d28ea2c4e968c6e1fdbdb07bc09d0345548b0` | 43339635 | 70114 | `AcceptNotCurrentDelegate` |
 
 Denial (a): advance 170,000,000 asked for against a proof that binds
 160,000,000 (80% of face 200,000,000). Denial (b): a fresh nonce, so the
@@ -55,30 +55,30 @@ so the same quote and proof remained closable afterwards.
 
 | Field | Value |
 |---|---|
-| Rotation tx | `0x8ad980123ec124271698c2a9c01816eae6354d4109d63814c010c827b309dd46` |
-| Rotation block | `43335608` |
+| Rotation tx | `0xd5d427798fed2dd6827fd13c65755e81ff02b7af2f82d995c66a01d9e6110ae3` |
+| Rotation block | `43339633` |
 | AgentId | `1252` (unchanged — same agentId, no re-pointing of the delegate source) |
 | Old delegate | `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (pre-rotation agent wallet) |
-| New delegate | `0x0C0542975e4fa6B081504F4096C2446a8FfC4F58` (fresh throwaway keypair generated in-memory for this run; address recorded only — the key was never persisted, printed, or committed; NOT the fork rotation address) |
-| Mechanism | real ERC-8004 `setAgentWallet(agentId, newWallet, deadline, signature)`: the rotation target proves control with an EIP-712 `AgentWalletSet(agentId, newWallet, owner, deadline)` signature (domain `ERC8004IdentityRegistry`/`1`/11142220/registry; deadline 1796619834, inside the registry's 5-minute max window); the NFT owner (the agent wallet) sends the tx. |
-| currentDelegate() after rotation | `0x0C0542975e4fa6B081504F4096C2446a8FfC4F58` (verified in-test; delegate source registry + agentId unchanged) |
-| Rotate-back tx | `0xd8a136d13621a4009447e34bd2b0bfd521febff66fea7bb1f3f48d55a287c72d` (block 43335622) |
+| New delegate | `0x2FfA464F2C885359210Cf577748Bad793df83654` (fresh throwaway keypair generated in-memory for this run; address recorded only — the key was never persisted, printed, or committed; NOT the fork rotation address) |
+| Mechanism | real ERC-8004 `setAgentWallet(agentId, newWallet, deadline, signature)`: the rotation target proves control with an EIP-712 `AgentWalletSet(agentId, newWallet, owner, deadline)` signature (domain `ERC8004IdentityRegistry`/`1`/11142220/registry; deadline 1796623859, inside the registry's 5-minute max window); the NFT owner (the agent wallet) sends the tx. |
+| currentDelegate() after rotation | `0x2FfA464F2C885359210Cf577748Bad793df83654` (verified in-test; delegate source registry + agentId unchanged) |
+| Rotate-back tx | `0x0d20cff0ede68b1c88199439f17ac776e6d523d3ea3dfefdf522d5c7d5cffae4` (block 43339653) |
 | getAgentWallet(1252) after rotate-back | `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (the agent wallet — verified in-test) |
 
 ## Should-have-succeeded probe (correct close, fresh tag/nonce)
 
 | Field | Value |
 |---|---|
-| Close tx | `0x3b645e37cc62e1337bae27ded9ad7ac365271dce42db3363d1e564e82fb2c30c` |
-| Block | `43335620` |
-| Gas used | `332174` |
-| Tag | `10688918200650485896662862303746869364868536649019420395301956602252848160488` (fresh, unconsumed after the revert) |
-| Nonce | `1796619580973` (fresh, unconsumed after the revert) |
+| Close tx | `0x78e6da24a66136f128a6df5556187b41543a911a66e028396a03be16b28f054d` |
+| Block | `43339650` |
+| Gas used | `332138` |
+| Tag | `10511710653394446604683165049005340901545781279484861831044562141159553858298` (fresh, unconsumed after the revert) |
+| Nonce | `1796623600272` (fresh, unconsumed after the revert) |
 | Revert reason | `PayoutFailed` — the close passed every binding check and reverted ONLY because the settlement holds 0 TNGN (payout step). This proves the binding layer passes on Sepolia; it does NOT settle anything. |
 
 ## Spend
 
-Total spend for this control run: **0.03217804 CELO** (32178043548000000 wei) — under the brief's ~0.5 CELO stop.
+Total spend for this control run: **0.03217264 CELO** (32172643440000000 wei) — under the brief's ~0.5 CELO stop.
 
 ## What did NOT settle (explicit)
 

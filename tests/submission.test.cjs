@@ -116,27 +116,35 @@ test('LEDGER.md covers every README leg and every cited file exists', () => {
   }
 });
 
-test('SUBMISSION.md makes no end-to-end claim and labels the test recipient honestly', () => {
+test('SUBMISSION.md states the mainnet end-to-end claim and labels the test recipient honestly', () => {
   const submission = read('SUBMISSION.md');
   assert.ok(
-    /no end-to-end claim/i.test(submission),
-    'SUBMISSION.md must state explicitly that there is no end-to-end claim',
+    /end-to-end loop closed/i.test(submission),
+    'SUBMISSION.md must state explicitly that the end-to-end loop closed on mainnet',
   );
   assert.ok(
-    /independent recipient is still TBD/i.test(submission),
-    'SUBMISSION.md must state the independent recipient is still TBD',
+    /Simeon Jude/i.test(submission),
+    'SUBMISSION.md must name Simeon Jude as the independent recipient',
+  );
+  assert.ok(
+    submission.includes('0x3695095f354aec1874f6322c0003fff0481ec129372e7a1a72fb7a7cc5a81855'),
+    'SUBMISSION.md must cite the mainnet close tx',
   );
   assert.ok(
     /RECIPIENT-DEV/i.test(submission) && /TEST\/DEV/i.test(submission),
     'SUBMISSION.md must name RECIPIENT-DEV and label it TEST/DEV',
   );
   assert.ok(
-    /PROVISIONAL/i.test(submission),
-    'SUBMISSION.md must mark the attribution tag PROVISIONAL',
+    /OPERATIVE/i.test(submission),
+    'SUBMISSION.md must mark the attribution tag OPERATIVE',
   );
   assert.ok(
-    /no mainnet transaction/i.test(submission),
-    'SUBMISSION.md must state that no mainnet transaction was sent',
+    /grant FAILED/i.test(submission),
+    'SUBMISSION.md must state that the Altana grant failed (no live session)',
+  );
+  assert.ok(
+    /Self NOT used/i.test(submission),
+    'SUBMISSION.md must state that Self was not used',
   );
 });
 

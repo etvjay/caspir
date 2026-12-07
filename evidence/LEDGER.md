@@ -4,14 +4,58 @@ Scope: every leg of the Scoped-on-Celo build, with the status and the tx hash /
 test run / file that proves it, plus every BLOCKED / UNVERIFIED item with its
 exact reason. Ground rule: **no number here is invented** — every tx hash,
 rate, amount, and block below is copied from the evidence file named in its
-row, or from a `cast` read run during Task 5.2 (noted as such). No mainnet
-transaction exists anywhere in this repo; every tx hash is an Anvil-fork tx
-(chain 42220, `http://127.0.0.1:8545`).
+row, or from a `cast` read run during Task 5.2 (noted as such). Mainnet
+transactions now exist (Celo mainnet, chain 42220) and are recorded in the
+Mainnet loop section below; tx hashes elsewhere are Anvil-fork txs (chain
+42220, `http://127.0.0.1:8545`) unless labelled Sepolia (chain 11142220).
 
 Fork note (Ruling 15): fork state is ephemeral. Deployments and registrations
 do not survive an Anvil restart. The current fork is PID 1817 (started
 23:55:37 WAT 6 Dec 2026); Task 5.2 verified it live at block 84,700,679.
 Addresses and agentIds below are for THIS fork; a restart changes them.
+
+## Mainnet loop — CLOSED 2026-12-07 ~08:46 WAT (live)
+
+The mainnet loop is closed. Simeon Jude received exactly 1,463,719,612 cNGN
+in close tx `0x3695095f354aec1874f6322c0003fff0481ec129372e7a1a72fb7a7cc5a81855`
+(block 84728836). The full record is `verification/mainnet-flip-run.md`;
+per-leg records are `verification/mainnet-close.json`,
+`verification/mainnet-swap.json`, `verification/mainnet-firm-quote.json`,
+`verification/mainnet-verifier.json`, `verification/mainnet-settlement.json`
+(+ `verification/mainnet-settlement-superseded.json`) and
+`verification/altana-mainnet-grant.json`.
+
+SUPERSEDED BY THIS SECTION — notes elsewhere in this ledger written before
+2026-12-07 08:46 WAT that are no longer true (kept below as history, not
+rewritten): "no mainnet transaction" (scope, now fixed above); "Mainnet
+registration NOT done" (ERC-8004 section); "Firm quote BLOCKED" and "No
+LimitOrderReactor swap has run anywhere" and "No payout to the named
+independent recipient" (Textile section); tag "PROVISIONAL" (Attribution
+section); "Wallets and funds — all UNFUNDED" (balances below). The fork and
+Sepolia entries remain as rehearsal history.
+
+| Item | Evidence |
+|---|---|
+| ERC-8004 agentId 10324 registered (mainnet) | Funding tx `0xa68241c48055772669d8b0b5a3e56ea5301f8d9b114bb66c4f825c44412ad96d` (block 84727109, 0.25 CELO lender → agent); register tx `0xebb98ecc2510820c5e34b6e5799e9ace616dc535afccbe22722330a121d12cda` (block 84727111); setAgentURI tx `0xa3a7cf73039adca0a833c4e7e4ec8ddb87b673c3a932febd47343be3052eda5e` (block 84727113); total 0.201226188 CELO; readback ownerOf + getAgentWallet = agent wallet — `verification/mainnet-flip-run.md` |
+| Groth16 verifier deployed (mainnet) | `0x6de72d84a3b6f8e9e053d4b97790613aa0fd4a01`, create tx `0x2461a6c759d92d64bbae6b6c3cc7f65abcc0139d4cf8c2765ebff5a74c73b5bd` (block 84727346, gas 506,859); bytecode sha256 `7a2bfb66d7ed4fdaf814750695384943b6536dc3ff8f9cd033e1872799d955ca`, identical to the committed build; fresh 1 USDT proof liveOk true, tampered false; fixture-only zkey — `verification/mainnet-verifier.json` |
+| Settlement #2 deployed (live, mainnet) | `0x8a7255018e7b707a7d49ce052bbc9a5b884f2930`, deploy tx `0xa7ba34da4fb407046d508637aa58e43eae241e95a1b7018a74647f0d694d8da9` (block 84728573, gas 1,090,192); setDelegateSource tx `0x7059ae593d36ada64b4ebcc4a757154260d7a90c82a6e0e636815c2c41f8d1d5` (block 84728575); payout = Simeon Jude `0x60fca230712c9b6aeedb96245d192198fc41ca9e`; delegate = agent wallet, agentId 10324 — `verification/mainnet-settlement.json` |
+| Settlement #1 SUPERSEDED (mainnet, DO NOT USE) | `0x985e76237b6c3ea67ab01c80af1e2edf762206c3`, deploy tx `0x436b8ec8d13a03c3215f8cbdfef3f54566dc12b06086853a6381c94f4eca8aaa` (block 84727912); payout carried a transcription typo `0x60fca230712c9b6e9edb96245d192198fc41ca9e` (`9b6e9e` vs Simeon's `9b6aee`); close reverted Denied against it; balances 0/0, no funds ever entered it — `verification/mainnet-settlement-superseded.json` |
+| Textile firm quote + swap FILLED (mainnet) | Firm quote `rfq_o4sbOZkhtQ9hxPu9`: 1 USDT → 1,463,719,612 cNGN, fee 199, rate 1,463.719612, expired 2026-12-07T07:37:47Z; pre-approval tx `0xf205c3cb06bda1d31d5929c378c29456d9aec12cdaa793a8defbc624f494489d` (block 84728148); swap tx `0x60d1d6cf13c30b51f680ce1768bb133bd85500ece99340c74e5dd54f341d518f` (block 84728191, gas 309,595), status `filled`; taker USDT 1,204,550 → 204,550, cNGN 0 → 1,463,719,612 — `verification/mainnet-swap.json`, `verification/mainnet-firm-quote.json` |
+| Mainnet close SETTLED | Fund tx `0x143b901ceb877fcd0cb7345f65317b90ed77c8b1f02bda04780ca28fc93693d9` (block 84728632, 0.016806816 CELO); close tx `0x3695095f354aec1874f6322c0003fff0481ec129372e7a1a72fb7a7cc5a81855` (block 84728836, gas 451,805, 0.090812805 CELO, sender lender EOA — the Altana fallback); terms amountIn 1,000,000, advance 1,463,719,612, face 1,829,649,515, quote digest `0x6fec5c445f3524abbb58e8ca40b47638a05831af347c99e323cecc1ce0988ff6`; recipient cNGN 0 → 1,463,719,612 (gain == advance exactly); settlement 0 cNGN / 0 USDT; tag financed, nonce used, `Financed` event present; close tag codes `[celo_b836e07bbac8, celo_b4f5e7ee7c29]`; proof verified on the live mainnet verifier before use (50,002 ms) — `verification/mainnet-close.json` |
+| Altana grant FAILED (mainnet) | Relay refused before any tx: `Invalid auth item nonce, expected 1, got 0`; 0 CELO spent, no session key, no grant tx — `verification/altana-mainnet-grant.json` |
+| Balances after the run (mainnet, ~08:53 WAT) | Lender 29.191354 CELO (funded 30.106517, outflow 0.915163); agent 0.053450 CELO; taker 1.393656 CELO + 204,550 USDT — `verification/mainnet-flip-run.md` |
+| Sepolia rehearsal (record, not the loop) | Recorded run closed tx `0x9b7511b4e2e6944751bb7da2dc26efc7c3ae41d8ab7db19c1a38436bf1c88701` (block 43336158): exactly 1,463,462,509 stand-in TNGN to RECIPIENT-DEV (TEST/DEV ONLY); settlement 0/0 — `verification/sepolia-run.md`, `tests/sepolia-run.test.cjs` |
+
+BLOCKED / UNVERIFIED (mainnet):
+- **No live Altana session.** Grant failed on mainnet and Sepolia with the
+  same relay error; the close ran by the lender EOA. A session-key-executed
+  close remains unverified anywhere.
+- **No Self attestation.** Session started, no scan, no agentId — Track 3
+  not enterable.
+- **No second mainnet run.** The close's tag is financed and its nonce is
+  consumed; the firm quote is spent/filled.
+- **No rescue function.** The settlement has no withdraw path; funds leave
+  only through a successful `close()`.
 
 ## Groth16 verifier (80% proof) — LANDED (fork)
 

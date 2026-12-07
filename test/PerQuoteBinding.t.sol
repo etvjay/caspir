@@ -186,12 +186,15 @@ contract PerQuoteBindingTest {
 
     function testCloseRevertsForWrongQuoteHash() public {
         // Same proof, different quote digest: change the terms and re-sign
-        // with the lender so the signature check passes and only the
-        // proof's quote binding can reject the close.
+        // with the lender AND the agent so both signature checks pass and
+        // only the proof's quote binding can reject the close. (The Accept
+        // is bound to the quote digest too, so a stale Accept would
+        // revert AcceptNotCurrentDelegate before the quote-hash check.)
         terms.amountIn = AMOUNT_IN + 1;
         _resignLender();
+        _resignAgent();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("WrongQuoteHash()"));
+        vm.expectRevert(InvoiceCloseCelo.WrongQuoteHash.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -206,7 +209,7 @@ contract PerQuoteBindingTest {
         terms.deadline = uint64(block.timestamp - 1);
         _refreshQuote();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("QuoteExpired()"));
+        vm.expectRevert(InvoiceCloseCelo.QuoteExpired.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -221,7 +224,7 @@ contract PerQuoteBindingTest {
         registry.setDelegate(newAgent);
         _resignAgent();
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("AcceptNotCurrentDelegate()"));
+        vm.expectRevert(InvoiceCloseCelo.AcceptNotCurrentDelegate.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -253,7 +256,7 @@ contract PerQuoteBindingTest {
         // behaviourally without an on-chain Poseidon implementation.
         proof.signals[1] = proof.signals[1] + 1;
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("InvalidProof()"));
+        vm.expectRevert(InvoiceCloseCelo.InvalidProof.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -273,7 +276,7 @@ contract PerQuoteBindingTest {
             InvoiceCloseCelo.Signature memory aSig,
             InvoiceCloseCelo.Proof memory p
         ) = _prepareValidClose(unboundSettlement);
-        vm.expectRevert(_err("DelegateUnset()"));
+        vm.expectRevert(InvoiceCloseCelo.DelegateUnset.selector);
         vm.prank(lender);
         unboundSettlement.close(t, lSig, aSig, p);
         assertTrue(!unboundSettlement.financed(p.signals[0]), "failed close consumed tag");
@@ -297,7 +300,7 @@ contract PerQuoteBindingTest {
             InvoiceCloseCelo.Signature memory aSig,
             InvoiceCloseCelo.Proof memory p
         ) = _prepareValidClose(target);
-        vm.expectRevert(_err("DelegateUnset()"));
+        vm.expectRevert(InvoiceCloseCelo.DelegateUnset.selector);
         vm.prank(lender);
         target.close(t, lSig, aSig, p);
         assertTrue(!target.financed(p.signals[0]), "failed close consumed tag");
@@ -320,7 +323,7 @@ contract PerQuoteBindingTest {
             InvoiceCloseCelo.Signature memory aSig,
             InvoiceCloseCelo.Proof memory p
         ) = _prepareValidClose(target);
-        vm.expectRevert(_err("DelegateUnset()"));
+        vm.expectRevert(InvoiceCloseCelo.DelegateUnset.selector);
         vm.prank(lender);
         target.close(t, lSig, aSig, p);
         assertTrue(!target.financed(p.signals[0]), "failed close consumed tag");
@@ -333,7 +336,7 @@ contract PerQuoteBindingTest {
         // would silently unbind every close — or, fail-closed, brick the
         // deployment. Either way the setter must not accept it.
         address noCode = address(0x000000000000000000000000000000000000dEaD);
-        vm.expectRevert(_err("InvalidDelegateSource()"));
+        vm.expectRevert(InvoiceCloseCelo.InvalidDelegateSource.selector);
         vm.prank(lender);
         unboundSettlement.setDelegateSource(noCode, AGENT_ID);
     }
@@ -341,7 +344,7 @@ contract PerQuoteBindingTest {
     function testSetDelegateSourceRevertsForZeroAgentId() public {
         // agentId 0 is never a registered agent; accepting it would make
         // the source point at nothing.
-        vm.expectRevert(_err("InvalidDelegateSource()"));
+        vm.expectRevert(InvoiceCloseCelo.InvalidDelegateSource.selector);
         vm.prank(lender);
         unboundSettlement.setDelegateSource(address(registry), 0);
     }
@@ -354,21 +357,11 @@ contract PerQuoteBindingTest {
         // needs no re-pointing: it changes the agent wallet inside the
         // registry for the same agentId (see BINDING.md §5).
         MockIdentityRegistry other = new MockIdentityRegistry(newAgent);
-        vm.expectRevert(_err("DelegateSourceAlreadySet()"));
+        vm.expectRevert(InvoiceCloseCelo.DelegateSourceAlreadySet.selector);
         vm.prank(lender);
         settlement.setDelegateSource(address(other), AGENT_ID);
         assertEq(settlement.delegateRegistry(), address(registry), "second set must not re-point the source");
         assertEq(settlement.delegateAgentId(), AGENT_ID, "second set must not change the agentId");
-    }
-
-    // Fix-round RED: the distinct errors do not exist in the contract yet.
-    // _err() computes the expected selector from the intended error
-    // signature, so the suite compiles and these tests fail at runtime
-    // (the close succeeds / the setter accepts) instead of failing to
-    // compile. The GREEN commit switches each call site to
-    // InvoiceCloseCelo.<Error>.selector once the contract declares them.
-    function _err(string memory sig) internal pure returns (bytes4) {
-        return bytes4(keccak256(bytes(sig)));
     }
 
     // Deploy a fresh settlement with the standard test config (same

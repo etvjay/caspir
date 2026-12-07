@@ -168,7 +168,7 @@ contract InvoiceCloseCeloTest {
         _fund(CNGN_FUNDED, USDT_FUNDED);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
-        vm.expectRevert(_err("TagAlreadyFinanced()"));
+        vm.expectRevert(InvoiceCloseCelo.TagAlreadyFinanced.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
     }
@@ -180,7 +180,7 @@ contract InvoiceCloseCeloTest {
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(AGENT_PK, quote);
         lenderSig = InvoiceCloseCelo.Signature(v, r, s);
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("WrongLenderSignature()"));
+        vm.expectRevert(InvoiceCloseCelo.WrongLenderSignature.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -191,7 +191,7 @@ contract InvoiceCloseCeloTest {
         // Flipping one Groth16 proof element must fail verification.
         proof.a[0] = proof.a[0] + 1;
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("InvalidProof()"));
+        vm.expectRevert(InvoiceCloseCelo.InvalidProof.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -199,14 +199,16 @@ contract InvoiceCloseCeloTest {
     }
 
     function testCloseRevertsWhenAdvanceDisagreesWithProof() public {
-        // Terms advance changed after the proof was generated (the proof
-        // binds advance 160 cNGN via signals[6] and the quote hi/lo
-        // halves): re-sign the changed terms so the signature check passes
-        // and only the proof binding can reject the close.
-        terms.advance = ADVANCE + 1;
-        _resignLender();
+        // The proof's advance signal (signals[6]) no longer matches the
+        // terms' advance, so the proof check rejects with InvalidProof.
+        // (Changing the terms' advance instead would change the quote
+        // digest and revert WrongQuoteHash at the hi/lo pinning first —
+        // that path is pinned by testCloseRevertsForWrongQuoteHash in the
+        // binding suite — so the disagreement is introduced on the proof
+        // side to isolate the advance-signal check.)
+        proof.signals[6] = ADVANCE + 1;
         _fund(CNGN_FUNDED, USDT_FUNDED);
-        vm.expectRevert(_err("InvalidProof()"));
+        vm.expectRevert(InvoiceCloseCelo.InvalidProof.selector);
         vm.prank(lender);
         settlement.close(terms, lenderSig, agentSig, proof);
         assertTrue(!settlement.financed(tag), "failed close consumed tag");
@@ -239,16 +241,6 @@ contract InvoiceCloseCeloTest {
         assertTrue(!settlement.usedQuote(1), "failed close consumed nonce");
     }
 
-    // Fix-round RED: the distinct errors do not exist in the contract yet.
-    // _err() computes the expected selector from the intended error
-    // signature, so the suite compiles and these tests fail at runtime
-    // (the close reverts Denied, not the specific reason) instead of
-    // failing to compile. The GREEN commit switches each call site to
-    // InvoiceCloseCelo.<Error>.selector once the contract declares them.
-    function _err(string memory sig) internal pure returns (bytes4) {
-        return bytes4(keccak256(bytes(sig)));
-    }
-
     // Recompute the quote digest for the current terms, generate a fresh
     // proof bound to it, and re-sign quote + acceptance with the lender /
     // agent keys. Used when a test changes `terms` and needs everything
@@ -262,15 +254,6 @@ contract InvoiceCloseCeloTest {
         bytes32 acc = settlement.acceptanceDigest(quote, tag);
         (v, r, s) = vm.sign(AGENT_PK, acc);
         agentSig = InvoiceCloseCelo.Signature(v, r, s);
-    }
-
-    // Re-sign the current terms with the lender key only (proof untouched).
-    // Used when a test changes `terms` after proof generation so the
-    // signature check passes and only the proof binding can reject.
-    function _resignLender() internal {
-        bytes32 quote = settlement.quoteDigest(terms);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(LENDER_PK, quote);
-        lenderSig = InvoiceCloseCelo.Signature(v, r, s);
     }
 
     function _fund(uint256 cngnAmount, uint256 usdtAmount) internal {

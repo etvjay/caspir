@@ -30,8 +30,10 @@ pragma solidity 0.8.24;
 //  3. Agent-acceptance check: the EIP-712 Accept must recover to the
 //     CURRENT delegate — the ERC-8004 agent wallet for the configured
 //     agentId, read live from the Identity Registry (see currentDelegate
-//     and setDelegateSource). Skipped when no delegate source is
-//     configured: see the fail-open note below.
+//     and setDelegateSource). Fail-closed: when no delegate source is
+//     configured, or the registry read fails or returns zero,
+//     currentDelegate() is address(0) and close() reverts DelegateUnset
+//     (see the fail-closed note below).
 //  4. Groth16 check against the Phase 1 verifier: issuer, business, asset
 //     (cNGN), advance, and the quote hi/lo halves must match the proof's
 //     public signals (signals [tag, dealBinding, issuerX, issuerY,
@@ -48,18 +50,16 @@ pragma solidity 0.8.24;
 //     with the converted cNGN) — back to the lender (msg.sender) in the
 //     same flow.
 //
-// Fail-open when the delegate source is unset: currentDelegate() returns
-// address(0) when no (registry, agentId) has been configured, and close()
-// then enforces NO Accept binding. That is deliberate, not an oversight:
-// the Task 4.1 in-test deployments never configure a source and their
-// tests must still pass unchanged, and this contract has no always-present
-// on-chain registry to fall back to (Sepolia had the ENS InvoiceRegistry;
-// Celo has no equivalent — the ERC-8004 registry address and agentId are
-// deployment configuration). A production deployment MUST call
-// setDelegateSource (the fork Deployment.s.sol does); a deployment with
-// no source set is an unbound close and must be treated as such. See
-// src/contracts/BINDING.md. Do not present a close as fully bound until
-// Task 5.1's negative control passes on the configured deployment.
+// Fail-closed when the delegate source is unset (Task 3.2 fix round 1):
+// currentDelegate() returns address(0) when no (registry, agentId) has
+// been configured, or when the registry read fails or returns zero — and
+// close() then reverts DelegateUnset. There is no unbound close: a
+// deployment that never calls setDelegateSource, or one whose registry
+// is misconfigured, cannot settle anything. The Task 4.1 in-test
+// deployments configure a source mechanically in setUp, and the fork
+// Deployment.s.sol reverts without AGENT_ID. See src/contracts/BINDING.md.
+// Do not present a close as fully bound until Task 5.1's negative control
+// passes on the configured deployment.
 //
 // Verifier built from a fixture-only zkey (single-operator setup), not a
 // trusted setup — never use this contract, or its verifier, for real
@@ -105,18 +105,33 @@ contract InvoiceCloseCelo {
     mapping(uint256 => bool) public financed;
     mapping(uint256 => bool) public usedQuote;
 
-    // Delegate source (Task 3.2): the ERC-8004 Identity Registry address
-    // and agentId whose agent wallet is the current delegate. Set once at
-    // deployment by the governed lender via setDelegateSource(); read live
-    // by currentDelegate(), so an agent replacement (setAgentWallet on the
-    // registry) rotates the delegate with no contract change. Zero
-    // registry means "no source configured" — see the fail-open note in
+    // Delegate source (Task 3.2, fix round 1): the ERC-8004 Identity
+    // Registry address and agentId whose agent wallet is the current
+    // delegate. Set exactly once by the governed lender via
+    // setDelegateSource() — one-time, so the governed lender cannot
+    // re-point it to an address it controls after deployment; read live
+    // by currentDelegate(), so an agent replacement (setAgentWallet on
+    // the registry) rotates the delegate with no contract change and no
+    // re-pointing. Zero registry means "no source configured" — close()
+    // reverts DelegateUnset in that state; see the fail-closed note in
     // the header and BINDING.md.
     address public delegateRegistry;
     uint256 public delegateAgentId;
 
     error Denied();
     error PayoutFailed();
+    // Distinct binding failures (Task 3.2 fix round 1): a revert proves
+    // the binding reason instead of sharing one generic Denied.
+    error DelegateUnset();
+    error QuoteExpired();
+    error AcceptNotCurrentDelegate();
+    error WrongQuoteHash();
+    error NonceAlreadyUsed();
+    error TagAlreadyFinanced();
+    error WrongLenderSignature();
+    error InvalidProof();
+    error InvalidDelegateSource();
+    error DelegateSourceAlreadySet();
 
     event Financed(uint256 indexed tag, bytes32 indexed quote, address indexed recipient, uint256 advance);
     event DelegateSourceSet(address indexed registry, uint256 indexed agentId);
@@ -143,11 +158,24 @@ contract InvoiceCloseCelo {
     // Configure the delegate source. Only the governed lender may call it:
     // the lender is already trusted to sign quotes and call close(), and
     // the delegate source is deployment configuration, not per-close data.
-    // May be called again if the agent is re-registered under a new
-    // agentId; a mere agent-wallet rotation needs no call here, because
-    // currentDelegate() reads the wallet live from the registry.
+    // One-time (fix round 1): once set, any further call reverts
+    // DelegateSourceAlreadySet. Re-pointing is what would let the governed
+    // lender collapse the two-party requirement to lender-only (set the
+    // delegate to an address it controls, then close with an Accept it
+    // signed itself), so it is not permitted at all. A legitimate
+    // re-registration under a new agentId is NOT a reason to re-point:
+    // agent replacement changes the agent wallet inside the ERC-8004
+    // registry for the SAME agentId (setAgentWallet), which
+    // currentDelegate() reads live — the registry + agentId pair this
+    // source points at never changes. A deployment that genuinely needs a
+    // different registry/agentId must be redeployed.
+    // Validated: the registry must have code (a no-code/EOA address makes
+    // every currentDelegate() read return zero) and agentId must be
+    // non-zero, else InvalidDelegateSource.
     function setDelegateSource(address registry, uint256 agentId) external {
         if (msg.sender != config.governed) revert Denied();
+        if (delegateRegistry != address(0)) revert DelegateSourceAlreadySet();
+        if (agentId == 0 || registry.code.length == 0) revert InvalidDelegateSource();
         delegateRegistry = registry;
         delegateAgentId = agentId;
         emit DelegateSourceSet(registry, agentId);
@@ -156,8 +184,8 @@ contract InvoiceCloseCelo {
     // The current delegate: the ERC-8004 agent wallet for the configured
     // agentId, read live from the registry. Returns address(0) when no
     // source is configured, or when the registry read fails (unknown
-    // agentId, no code at the registry) — close() then enforces no Accept
-    // binding (fail-open when unset; see header and BINDING.md).
+    // agentId, no code at the registry) — close() then reverts
+    // DelegateUnset (fail-closed when unset; see header and BINDING.md).
     function currentDelegate() public view returns (address) {
         if (delegateRegistry == address(0)) return address(0);
         try IIdentityRegistry(delegateRegistry).getAgentWallet(delegateAgentId) returns (address wallet) {
@@ -172,28 +200,35 @@ contract InvoiceCloseCelo {
     {
         if (
             msg.sender != config.governed || t.recipient != config.payout || t.advance == 0 || t.amountIn == 0
-                || t.amountIn > config.maxInput || block.timestamp >= t.deadline || financed[p.signals[0]]
-                || usedQuote[t.nonce]
+                || t.amountIn > config.maxInput
         ) revert Denied();
+        if (block.timestamp >= t.deadline) revert QuoteExpired();
+        if (financed[p.signals[0]]) revert TagAlreadyFinanced();
+        if (usedQuote[t.nonce]) revert NonceAlreadyUsed();
         bytes32 quote = quoteDigest(t);
-        if (_recover(quote, lender) != config.lenderSigner) revert Denied();
-        // Per-quote binding (Task 3.2): the Accept must recover to the
-        // current delegate. When no delegate source is configured
-        // (delegate == address(0)) this check is skipped — fail-open
-        // when unset, by design; see the header and BINDING.md.
+        if (_recover(quote, lender) != config.lenderSigner) revert WrongLenderSignature();
+        // Per-quote binding (Task 3.2, fix round 1): the Accept must
+        // recover to the current delegate. Fail-closed: when no delegate
+        // source is configured, or the registry read fails or returns
+        // zero, delegate is address(0) and the close reverts
+        // DelegateUnset — there is no unbound close. See the header and
+        // BINDING.md.
         address delegate = currentDelegate();
-        if (delegate != address(0) && _recover(acceptanceDigest(quote, p.signals[0]), agent) != delegate) {
-            revert Denied();
+        if (delegate == address(0)) revert DelegateUnset();
+        if (_recover(acceptanceDigest(quote, p.signals[0]), agent) != delegate) {
+            revert AcceptNotCurrentDelegate();
         }
         // Public signals: [0] tag, [1] dealBinding, [2] issuerX, [3] issuerY,
         // [4] business, [5] asset (cNGN), [6] advance, [7] quoteHi, [8] quoteLo.
         // The verifier itself constrains dealBinding = Poseidon(tag, quoteHi, quoteLo).
+        if (p.signals[7] != uint256(quote) >> 128 || p.signals[8] != uint128(uint256(quote))) {
+            revert WrongQuoteHash();
+        }
         if (
             p.signals[2] != config.issuerX || p.signals[3] != config.issuerY || p.signals[4] != config.business
                 || p.signals[5] != uint160(config.cngn) || p.signals[6] != t.advance
-                || p.signals[7] != uint256(quote) >> 128 || p.signals[8] != uint128(uint256(quote))
                 || !IVerifier(config.verifier).verifyProof(p.a, p.b, p.c, p.signals)
-        ) revert Denied();
+        ) revert InvalidProof();
         if (IERC20(config.cngn).balanceOf(address(this)) < t.advance) revert PayoutFailed();
         // Consume tag + nonce BEFORE any external call (reentrancy guard by
         // construction: a re-entered close() for the same tag/nonce reverts Denied).

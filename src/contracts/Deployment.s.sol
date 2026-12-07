@@ -26,14 +26,15 @@ pragma solidity 0.8.24;
 //   DELEGATE_REGISTRY  ERC-8004 Identity Registry for the Accept delegate
 //                  (default: Celo mainnet 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432)
 //   AGENT_ID       ERC-8004 agentId whose wallet is the current delegate
-//                  (default: 0 = do NOT set a delegate source — the
-//                  deployment is then an UNBOUND close, see BINDING.md.
-//                  Always pass the live fork agentId on a real redeploy.)
+//                  (REQUIRED — the script reverts without it. There is no
+//                  unbound deployment: close() is fail-closed, so a
+//                  deployment with no delegate source could never settle.
+//                  Always pass the live fork agentId, e.g. AGENT_ID=10310.)
 //
 // After deploying, the script calls setDelegateSource(registry, agentId)
-// as the governed lender when AGENT_ID is non-zero (a second broadcast
-// as GOVERNED; needs --unlocked on the Anvil fork). Without it, close()
-// enforces no Accept binding (fail-open when unset).
+// as the governed lender (a second broadcast as GOVERNED; needs --unlocked
+// on the Anvil fork). AGENT_ID is required: without a delegate source
+// close() reverts DelegateUnset on every close (fail-closed).
 //
 // Issuer X/Y default to the fixture test-vector issuer from
 // src/proof/proof.cjs (secret = Buffer.alloc(32, 12)). A production
@@ -79,15 +80,14 @@ contract DeployInvoiceCloseCelo {
         vm.startBroadcast();
         deployed = new InvoiceCloseCelo(cfg);
         vm.stopBroadcast();
-        // Bind the close to the current delegate (Task 3.2). The setter is
-        // governed-only, so this is a second broadcast as the governed
-        // lender. Skipped when AGENT_ID is 0 — the deployment is then
-        // unbound (fail-open when unset; see BINDING.md).
+        // Bind the close to the current delegate (Task 3.2, fix round 1).
+        // The setter is governed-only, so this is a second broadcast as
+        // the governed lender. AGENT_ID is required — a deployment with
+        // no delegate source can never close (fail-closed; see BINDING.md).
         uint256 agentId = vm.envOr("AGENT_ID", uint256(0));
-        if (agentId != 0) {
-            vm.startBroadcast(governed);
-            deployed.setDelegateSource(vm.envOr("DELEGATE_REGISTRY", IDENTITY_REGISTRY), agentId);
-            vm.stopBroadcast();
-        }
+        if (agentId == 0) revert("AGENT_ID is required: deployment must wire a delegate source");
+        vm.startBroadcast(governed);
+        deployed.setDelegateSource(vm.envOr("DELEGATE_REGISTRY", IDENTITY_REGISTRY), agentId);
+        vm.stopBroadcast();
     }
 }

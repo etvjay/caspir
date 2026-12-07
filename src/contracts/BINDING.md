@@ -73,8 +73,7 @@ distinct error, so a revert proves the binding reason):
    registry read fails or returns zero, the delegate is `address(0)` and
    `close()` reverts `DelegateUnset` — there is no unbound close. The
    EIP-712 `Accept(quote, tag)` must recover to the delegate, else
-   `AcceptNotCurrentDelegate`. An agent replacement via `setAgentWallet`
-   rotates the delegate with no contract change; an `Accept` from the
+   `AcceptNotCurrentDelegate`. An agent replacement via `setAgentWallet(agentId, newWallet, deadline, signature)` — the deployed ERC-8004 v2.0.0 registry's real form, with an EIP-712 `AgentWalletSet` signature from the NEW wallet and a 5-minute deadline window (Task 5.1) — rotates the delegate with no contract change; an `Accept` from the
    rotated-out agent reverts `AcceptNotCurrentDelegate`. The delegate
    source is configured per deployment by the governed lender via
    `setDelegateSource(registry, agentId)` — one-time and validated; see §5.
@@ -166,7 +165,7 @@ address it controls and closing with an `Accept` it signed itself,
 collapsing the two-party requirement to lender-only (review Finding 2,
 Important). A legitimate re-registration under a new agentId is not a
 reason to re-point: agent replacement changes the agent wallet inside
-the ERC-8004 registry for the SAME agentId (`setAgentWallet`), which
+the ERC-8004 registry for the SAME agentId (`setAgentWallet(agentId, newWallet, deadline, signature)` + EIP-712 `AgentWalletSet` proof from the new wallet, see §4), which
 `currentDelegate()` reads live — the registry + agentId pair the source
 points at never changes. A deployment that genuinely needs a different
 registry or agentId must be redeployed.

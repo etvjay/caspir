@@ -1,7 +1,8 @@
-// Agent-replacement negative control — Phase 5, Task 5.1 (TDD: written
-// before the recorded run exists; the first run must FAIL — no fresh
-// deployment, no rotation, no trace — and only passes once the control has
-// actually run on the Anvil fork).
+// Agent-replacement negative control — Phase 5, Task 5.1 (TDD note, corrected
+// 2026-12-07 01:25 WAT per review M-1: the first run PASSED 7/7 because the
+// test self-deploys; discrimination was proven by sabotage — unmutated good
+// terms in denial (a) made the close succeed, 5 fail / 2 pass — then restored
+// and re-verified green; see task-5.1-report.md §5).
 //
 // Recorded trace (fork only, Anvil PID 1817, chain 42220):
 //   1. Deploy the Phase 1 verifier + Phase 4 settlement FRESH, with

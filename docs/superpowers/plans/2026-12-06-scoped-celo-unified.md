@@ -576,6 +576,8 @@ Expected: FAIL — no trace exists yet
 
 Deploy the Phase 1 verifier and Phase 4 settlement from the pinned commit, grant the Phase 3 session, and have the PRE-replacement agent attempt a spend that is (a) above the per-quote bound and (b) outside the invoice hash. Record the revert reason and tx hash in `evidence/replacement.md`. If that attempt succeeds, the agent-replacement claim is falsified: stop, record FALSIFIED, and do not file. If it reverts for the right reason, rotate to the replacement agent and close with the same quote and proof.
 
+> Amendment 2026-12-07 01:25 WAT (Task 5.1 review I-2): the "grant the Phase 3 session" step was NOT executed — the Altana live grant is pre-blocked (relay `insufficient_funds`) and the close was run by the lender EOA via the test harness, not the session key. The step as written is unmet; what the control proves is the on-chain binding in `close()` (denials + replacement close), honestly disclosed in `evidence/replacement.md`. A session-key-executed close remains unverified until a funded mainnet grant.
+
 - [ ] **Step 4: Run test to verify it passes**
 
 Run: `node --test tests/replacement.test.cjs`

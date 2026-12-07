@@ -224,10 +224,9 @@ more 1 USDT run at these economics is affordable from the minted
 | S2 | DONE — PASS | Spec **PASS**, Quality **PASS**, no fix loop — `sepolia-task-S2-review.md` |
 | S3 | DONE — BLOCKED (relay nonce refusal) | Spec **PASS**, Quality **PASS**, no fix loop — `sepolia-task-S3-review.md` |
 | S4 | DONE — PASS on all four Sepolia suites | Spec **PASS**, Quality **PASS**, fix loop docs-only applied (commit `7af93e4`: precise no-regression wording — clean-checkout run first failed 18, not 16 — and 1253 tokenURI wording) — `sepolia-task-S4-review.md` (review landed during S6, commit `71414ca`) |
-| S5 | DONE — PASS (recorded run settled) | **Review PENDING at time of writing** (review brief dispatched; no `sepolia-task-S5-review.md` exists yet — checked 2026-12-07 ~06:25 WAT) |
+| S5 | DONE — PASS (recorded run settled) | Spec **PASS**, Quality **PASS**, no fix loop — `sepolia-task-S5-review.md` (review landed during S6, commit `4d2a388`; two Minors only — M-1 RED-run summary line not captured, M-2 revert reason simulation-derived — both already honestly recorded in §8 below) |
 
-If the S5 review later requires corrections, they arrive as a
-follow-up task — this record must not be treated as reviewed for S5.
+All S1–S5 reviews are now in. No review is pending.
 
 ## 8. What is BLOCKED / UNVERIFIED
 
@@ -243,8 +242,9 @@ follow-up task — this record must not be treated as reviewed for S5.
 - **Full suite — NOT green.** 53/70, all 16 failures fork-dead,
   no-regression verified (S4 report §2). A green full suite needs a
   live Anvil, which S4 was told not to restart.
-- **S4/S5 reviews — S4 DONE (Spec PASS, Quality PASS, fix loop applied,
-  commit `7af93e4`); S5 PENDING** (see §7).
+- **S4/S5 reviews — both DONE** (S4: Spec PASS, Quality PASS, docs-only
+  fix loop applied, commit `7af93e4`; S5: Spec PASS, Quality PASS, no fix
+  loop, commit `4d2a388`).
 - **S2 sabotage RED-run tx hash — NOT RECORDED** (S2 report §7):
   cost reconciled via the lender balance delta; no state consumed.
 - **S5 RED-run "1 pass, 4 fail" summary line — NOT CAPTURED** (S5
@@ -264,8 +264,8 @@ follow-up task — this record must not be treated as reviewed for S5.
 - S3 report: `…/sepolia-task-S3-report.md`
 - S4 report: `…/sepolia-task-S4-report.md`
 - S5 report: `…/sepolia-task-S5-report.md`
-- Reviews S1/S1b/S2/S3/S4: `…/sepolia-task-S{1,1b,2,3,4}-review.md`
-  (S5 review pending — see §7)
+- Reviews S1/S1b/S2/S3/S4/S5: `…/sepolia-task-S{1,1b,2,3,4,5}-review.md`
+  (all in — see §7)
 - Records: `verification/sepolia-registration.md`,
   `verification/sepolia-funding.md`, `verification/sepolia-binding.md`,
   `verification/sepolia-altana.md`, `verification/sepolia-checks.md`,

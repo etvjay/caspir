@@ -1,6 +1,6 @@
 {
-  "quotedAtUtc": "2026-12-07T07:14:30.688Z",
-  "quoteMs": 2325,
+  "quotedAtUtc": "2026-12-07T08:51:35.125Z",
+  "quoteMs": 2632,
   "walletAddress": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
   "adminAddress": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
   "sessionKeyAddress": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
@@ -29,7 +29,7 @@
         "period": "day"
       }
     ],
-    "expiry": 1796714068
+    "expiry": 1796719892
   },
   "quote": {
     "lines": [
@@ -38,8 +38,8 @@
         "kind": "account",
         "payer": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
         "feeToken": "0x0000000000000000000000000000000000000000",
-        "value": "22172949002217294898n",
-        "needed": "23603407935968544856n",
+        "value": "22185448161179297748n",
+        "needed": "23615907094930547706n",
         "neededFromRelay": false,
         "legs": [
           {
@@ -60,7 +60,7 @@
           {
             "chainId": 42220,
             "token": "0x0000000000000000000000000000000000000000",
-            "amount": "23603407935968544856n",
+            "amount": "23615907094930547706n",
             "fromRelay": false
           }
         ]
@@ -73,8 +73,8 @@
         "token": "0x0000000000000000000000000000000000000000",
         "symbol": "CELO",
         "decimals": 18,
-        "balance": "30106517077497402272n",
-        "needed": "23603407935968544856n",
+        "balance": "29191353744497402272n",
+        "needed": "23615907094930547706n",
         "sufficient": true
       }
     ],

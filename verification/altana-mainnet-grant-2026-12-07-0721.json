@@ -1,0 +1,44 @@
+{
+  "grantedAtUtc": "2026-12-07T07:21:10.192Z",
+  "grantMs": 8717,
+  "walletAddress": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+  "adminAddress": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+  "sessionKey": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+  "status": "designed-only",
+  "liveGranted": false,
+  "keyId": null,
+  "keyHash": null,
+  "grantTransactionHash": null,
+  "grantTxTagCodes": null,
+  "grantTxAssignedTagSurvived": null,
+  "liveGrantError": "AltanaError unknown: Invalid auth item nonce, expected 1, got 0. Try again; the debug log has the whole failure.",
+  "permissions": {
+    "calls": [
+      {
+        "to": "0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94",
+        "signature": "close((uint256,uint64,address,uint64,uint256),(uint8,bytes32,bytes32),(uint8,bytes32,bytes32),(uint256[2],uint256[2][2],uint256[2],uint256[9]))"
+      },
+      {
+        "to": "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3"
+      },
+      {
+        "to": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "signature": "transfer(address,uint256)"
+      },
+      {
+        "to": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "signature": "approve(address,uint256)"
+      }
+    ],
+    "spend": [
+      {
+        "token": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+        "limit": "1000000",
+        "period": "day"
+      }
+    ]
+  },
+  "expiry": 1796714467,
+  "knownLimitation": "Session close() rule points at dead-fork settlement 0xA21DDc1f17dF41589BC6A5209292AED2dF61Cc94; a session-key close of the real mainnet settlement needs a fresh grant with the real settlement address once it deploys. Lender-EOA close is the fallback.",
+  "taggingException": "Grant txs are relay-submitted, not sent through the tagged client; the suffix may not survive. See grantTxTagCodes above."
+}

@@ -149,7 +149,9 @@ export function footer(opts) {
     '<nav class="ft-col" aria-label="Product"><h2 class="ft-h">Product</h2><ul>' +
     '<li><a href="#how">How it works</a></li>' +
     '<li><a href="#problem">The problem</a></li>' +
-    '<li><a href="#limits">Limits</a></li>' +
+    '<li><a href="' +
+    esc(base) +
+    '/docs/reference/limits.html">Limits</a></li>' +
     '<li><a href="#faq">FAQ</a></li>' +
     '<li><a href="' +
     esc(base) +
@@ -179,9 +181,8 @@ export function footer(opts) {
     note +
     "</p>" +
     '<ul class="ft-chips">' +
-    "<li>Sepolia testnet</li>" +
-    "<li>Fixture-only verifier</li>" +
-    "<li>Not independently audited</li>" +
+    "<li>Celo mainnet live</li>" +
+    "<li>Sepolia rehearsal</li>" +
     "<li>© " +
     year +
     "</li>" +

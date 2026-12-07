@@ -31,8 +31,9 @@
         <span id="brand-name"></span>
       </a>
       <div class="nav-links">
-        <a href="#product">Product</a>
-        <a href="#how">How it works</a>
+        <a href="#problem">Problem</a>
+        <a href="#features">Features</a>
+        <a href="#proof-strip">Proof</a>
         <a href="docs/">Docs</a>
       </div>
       <div class="nav-right">
@@ -45,8 +46,9 @@
       </div>
     </nav>
     <div class="nav-mobile" id="nav-mobile" hidden>
-      <a href="#product">Product</a>
-      <a href="#how">How it works</a>
+      <a href="#problem">Problem</a>
+      <a href="#features">Features</a>
+      <a href="#proof-strip">Proof</a>
       <a href="docs/">Docs</a>
       <a href="app/">Sign in</a>
     </div>
@@ -64,7 +66,7 @@
                with the identical pill (statusPill "ok" "Recorded"),
                so the fill is a no-op. Keep the two in sync. -->
           <span id="hero-status"><span class="pill st-ok"><span class="dot" aria-hidden="true"></span>Recorded</span></span>
-          <span>Recorded on Celo mainnet · agentId <span class="mono" id="hero-agent-id">10324</span></span>
+          <span>On Celo mainnet · agentId <span class="mono" id="hero-agent-id">10324</span></span>
         </p>
         <h1 id="hero-title">
           <span class="h-grey">Private documents. Public proof.</span>
@@ -101,6 +103,169 @@
           </div>
         </div>
         <p class="hero-note">The proof, the cap, the totals and the transaction hashes are public — the file is not.</p>
+      </div>
+    </section>
+
+    <!-- Problem: two bad choices. The pain is named once, then
+         answered in the same breath — the Mercury pattern. -->
+    <section class="section problem" id="problem" aria-labelledby="problem-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">The problem</p>
+            <h2 id="problem-title">Two bad choices</h2>
+          </div>
+        </div>
+        <div class="problem-grid">
+          <article class="card lift" data-reveal>
+            <p class="micro muted">Choice one</p>
+            <h3>Hand over everything</h3>
+            <p>Give the agent the private document and a broad wallet permission. It sees everything and can spend beyond the job.</p>
+          </article>
+          <article class="card lift" data-reveal>
+            <p class="micro muted">Choice two</p>
+            <h3>Do it by hand</h3>
+            <p>Keep the document and the permission, and do the job yourself. It is slow, it does not scale — and the agent economy never starts.</p>
+          </article>
+        </div>
+        <p class="problem-split">This splits the job three ways. The proof carries one fact about the document and nothing else. The delegate carries permission for exactly one close, capped and expiring, enforced on-chain. The settlement pays the exact agreed amount in local stablecoin and returns the excess.</p>
+      </div>
+    </section>
+
+    <!-- Statement: big text, greyed middle clause, like the picture. -->
+    <section class="statement" id="product" aria-label="What the agent sees">
+      <div class="wrap">
+        <p class="statement-text">
+          <span class="st-ink">The agent proves one fact</span>
+          <span class="st-grey"> about the document</span>
+          <span class="st-ink"> — and never sees the file.</span>
+        </p>
+        <!-- documentLine comes from config.js ZK_FRAMING (landing.js). -->
+        <p class="statement-support" id="statement-support"></p>
+      </div>
+    </section>
+
+    <!-- How it works: five stages. A leg is solid only because its
+         state was observed on Celo mainnet; each stage is labelled
+         Recorded and links its hash to Celoscan. -->
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">How it works</p>
+            <h2 id="how-title">One job, three checks, one payout</h2>
+          </div>
+          <p class="lede">Before the settlement pays, <span class="mono">close()</span> checks the proof, the binding and the current delegate. A close that fails any check reverts and nothing moves.</p>
+        </div>
+        <ol class="stages">
+          <li class="stage" data-reveal>
+            <p class="stage-num">1</p>
+            <h3>Private document</h3>
+            <p>The business keeps the invoice. Only a commitment to the document leaves the building — the file never appears on chain.</p>
+            <p class="stage-state" id="stage-private"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">2</p>
+            <h3>Groth16 proof</h3>
+            <!-- proofLine comes from config.js ZK_FRAMING (landing.js);
+                 it is not retyped here. -->
+            <p id="stage-proof-body"></p>
+            <p class="stage-note">Tampered signals fail; the real proof verifies live.</p>
+            <p class="stage-state" id="stage-proof"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">3</p>
+            <h3>Lender-signed quote</h3>
+            <p>The lender signs the exact advance, recipient and deadline (EIP-712). The quote is bound to the proof by its digest — change one and the close refuses.</p>
+            <p class="stage-state" id="stage-quote"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">4</p>
+            <h3>Scoped close</h3>
+            <p>The settlement verifies proof, binding and current delegate, pays the exact advance and returns the excess.</p>
+            <p class="stage-state" id="stage-close"></p>
+          </li>
+          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
+          <li class="stage" data-reveal>
+            <p class="stage-num">5</p>
+            <h3>Local payout</h3>
+            <p>The exact advance lands in local stablecoin and the excess USDT goes back to the lender. On mainnet the payout is real cNGN to the named recipient; the Sepolia rehearsal paid stand-in TNGN to a test address.</p>
+            <p class="stage-state" id="stage-payout"></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Features: four stories, one claim-heading + one mechanism
+         sentence each — the Mercury pattern. Invoice financing is
+         one use case; these are the general capability. -->
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">Features</p>
+            <h2 id="features-title">What it does</h2>
+          </div>
+        </div>
+        <div class="features-grid">
+          <article class="card lift" data-reveal>
+            <h3>Prove it without showing it</h3>
+            <p>A Groth16 proof carries one fact about the document and nothing else. The file never leaves the business; the proof is public and anyone can check it.</p>
+          </article>
+          <article class="card lift" data-reveal>
+            <h3>Scoped to the deal</h3>
+            <p>The settlement pays only the current delegate, only the exact advance, only before the deadline. Nothing else can move the money.</p>
+          </article>
+          <article class="card lift" data-reveal>
+            <h3>Settle in local money</h3>
+            <p>Textile FX converts the advance to cNGN at a firm quoted rate. The recipient is paid the exact agreed amount; the excess goes back to the lender.</p>
+          </article>
+          <article class="card lift" data-reveal>
+            <h3>Check every step</h3>
+            <p>Every transaction is tagged and linked to Celoscan. The proof, the cap, the totals and the hashes are public — the file is not.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech stack: Stripe's pattern — named components, one line
+         each, no code on the page. A deliberate deviation from most
+         institutional landings, because the proof mechanism is the
+         product. -->
+    <section class="section stack" id="stack" aria-labelledby="stack-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="tag">Tech stack</p>
+            <h2 id="stack-title">Built on open rails</h2>
+          </div>
+          <p class="lede">Five named components. Each one is a public standard, and each one is checkable from the footer.</p>
+        </div>
+        <ul class="stack-grid">
+          <li data-reveal>
+            <h3>Celo mainnet</h3>
+            <p>Settlement and identity live on Celo. Every transaction is tagged.</p>
+          </li>
+          <li data-reveal>
+            <h3>ERC-8004</h3>
+            <p>Agent identity, registered on chain. This agent is 10324.</p>
+          </li>
+          <li data-reveal>
+            <h3>Groth16</h3>
+            <p>The proof system behind the close: one fact, checked on chain before any money moves.</p>
+          </li>
+          <li data-reveal>
+            <h3>Textile FX</h3>
+            <p>The conversion rail: USDT to cNGN at a firm quoted rate.</p>
+          </li>
+          <li data-reveal>
+            <h3>EIP-712</h3>
+            <p>The lender's signature: the exact advance, recipient and deadline, bound to the proof.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -141,124 +306,16 @@
       </div>
     </section>
 
-    <!-- Statement: big text, greyed middle clause, like the picture. -->
-    <section class="statement" id="product" aria-label="What the agent sees">
-      <div class="wrap">
-        <p class="statement-text">
-          <span class="st-ink">The agent proves one fact</span>
-          <span class="st-grey"> about the document</span>
-          <span class="st-ink"> — and never sees the file.</span>
-        </p>
-        <!-- documentLine comes from config.js ZK_FRAMING (landing.js). -->
-        <p class="statement-support" id="statement-support"></p>
-      </div>
-    </section>
-
-    <!-- How it works: five stages. A leg is solid only because its
-         state was observed on Celo mainnet; each stage is labelled
-         Recorded and links its hash to Celoscan. The session
-         key is the one leg that was not observed — the mainnet grant
-         failed, so it is shown as failed, not designed-only. -->
-    <section class="section how" id="how" aria-labelledby="how-title">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <div>
-            <p class="tag">How it works</p>
-            <h2 id="how-title">One job, three checks, one payout</h2>
-          </div>
-          <p class="lede">Before the settlement pays, <span class="mono">close()</span> checks the proof, the binding and the current delegate. A close that fails any check reverts and nothing moves.</p>
-        </div>
-        <ol class="stages">
-          <li class="stage" data-reveal>
-            <p class="stage-num">1</p>
-            <h3>Private document</h3>
-            <p>The business keeps the invoice. Only a commitment to the document leaves the building — the file never appears on chain.</p>
-            <p class="stage-state" id="stage-private"></p>
-          </li>
-          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
-          <li class="stage" data-reveal>
-            <p class="stage-num">2</p>
-            <h3>Groth16 proof</h3>
-            <!-- proofLine comes from config.js ZK_FRAMING (landing.js);
-                 it is not retyped here. -->
-            <p id="stage-proof-body"></p>
-            <p class="stage-note">Tampered signals fail; the real proof verifies live.</p>
-            <p class="stage-state" id="stage-proof"></p>
-          </li>
-          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
-          <li class="stage" data-reveal>
-            <p class="stage-num">3</p>
-            <h3>Lender-signed quote</h3>
-            <p>The lender signs the exact advance, recipient and deadline (EIP-712). The quote is bound to the proof by its digest — change one and the close refuses.</p>
-            <p class="stage-state" id="stage-quote"></p>
-          </li>
-          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
-          <li class="stage" data-reveal>
-            <p class="stage-num">4</p>
-            <h3>Scoped close</h3>
-            <p>The settlement verifies proof, binding and current delegate, pays the exact advance and returns the excess. This close was executed by the lender EOA — the Altana session-key grant failed on mainnet, so no session key was live.</p>
-            <p class="stage-state" id="stage-close"></p>
-            <p class="stage-sub"><span class="conn-dashed" aria-hidden="true"></span><span id="stage-session"></span></p>
-          </li>
-          <li class="conn" aria-hidden="true"><span class="conn-pulse"></span></li>
-          <li class="stage" data-reveal>
-            <p class="stage-num">5</p>
-            <h3>Local payout</h3>
-            <p>The exact advance lands in local stablecoin and the excess USDT goes back to the lender. On mainnet the payout is real cNGN to the named recipient; the Sepolia rehearsal paid stand-in TNGN to a test address.</p>
-            <p class="stage-state" id="stage-payout"></p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Problem: two bad choices. -->
-    <section class="section problem" id="problem" aria-labelledby="problem-title">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <div>
-            <p class="tag">The problem</p>
-            <h2 id="problem-title">Two bad choices</h2>
-          </div>
-        </div>
-        <div class="problem-grid">
-          <article class="card lift" data-reveal>
-            <p class="micro muted">Choice one</p>
-            <h3>Hand over everything</h3>
-            <p>Give the agent the private document and a broad wallet permission. It sees everything and can spend beyond the job.</p>
-          </article>
-          <article class="card lift" data-reveal>
-            <p class="micro muted">Choice two</p>
-            <h3>Do it by hand</h3>
-            <p>Keep the document and the permission, and do the job yourself. It is slow, it does not scale — and the agent economy never starts.</p>
-          </article>
-        </div>
-        <p class="problem-split">This splits the job three ways. The proof carries one fact about the document and nothing else. The session key carries permission for exactly one action, capped and expiring, enforced on-chain. The settlement pays the exact agreed amount in local stablecoin and returns the excess.</p>
-      </div>
-    </section>
-
-    <!-- Limits: the six LIMITS from config.js, rendered by landing.js. -->
-    <section class="section limits" id="limits" aria-labelledby="limits-title">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <div>
-            <p class="tag">Limits</p>
-            <h2 id="limits-title">What is not claimed</h2>
-          </div>
-          <p class="lede">Six honest limits. They are the point of the page as much as the run is — a product that hides them is not checkable.</p>
-        </div>
-        <ul class="limits-grid" id="limits-grid"></ul>
-      </div>
-    </section>
-
-    <!-- FAQ: five honest Q&As. Accordion contract per components.md:
-         h3 > button with aria-expanded / aria-controls, .ans hidden
-         when closed. Keyboard: Enter/Space toggles; Tab walks. -->
+    <!-- FAQ: working answers only. Accordion contract per
+         components.md: h3 > button with aria-expanded /
+         aria-controls, .ans hidden when closed. Keyboard:
+         Enter/Space toggles; Tab walks. -->
     <section class="section faq" id="faq" aria-labelledby="faq-title">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <div>
             <p class="tag">FAQ</p>
-            <h2 id="faq-title">Asked honestly</h2>
+            <h2 id="faq-title">Questions</h2>
           </div>
         </div>
         <div class="faq-list" id="faq-list"></div>

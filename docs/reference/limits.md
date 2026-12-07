@@ -4,7 +4,7 @@ kicker: Reference
 description: The six honest limits of this build, in full — plus the funding-model note: the settlement contract has no rescue, so the pre-flight checks are the safety.
 ---
 
-These limits are not footnotes. They are the boundary of what this build proves, and they are rendered here from the same source the landing page and the app read — `ui/shared/config.js` — so the three surfaces can never disagree about them.
+These limits are not footnotes. They are the boundary of what this build proves, and they are rendered here from `ui/shared/config.js`, the record source. The landing page and the app do not carry them: product surfaces show only what works, and the limits live here, in the docs and the repo record.
 
 {{limits}}
 

@@ -440,6 +440,11 @@ test('executePayout refuses RECIPIENT-DEV (test/dev): settlement pays only its c
   const { terms, proof, lenderSignature, agentSignature } = await buildCloseArgs(RECIPIENT_DEV, nonce);
   await dealToken(CNGN, SETTLEMENT, CNGN_FUNDED);
   await dealToken(USDT, SETTLEMENT, USDT_FUNDED);
+  // Balance BEFORE the refused attempt: Task 5.1 legitimately pays
+  // RECIPIENT-DEV (test/dev) on its own fresh deployments, so the
+  // absolute-zero assertion this test used to carry is stale — what this
+  // test proves is that THIS refusal moves nothing.
+  const recipientDevBefore = await tokenBalance(CNGN, RECIPIENT_DEV);
   await assert.rejects(
     () =>
       executePayout({
@@ -453,6 +458,6 @@ test('executePayout refuses RECIPIENT-DEV (test/dev): settlement pays only its c
       }),
     /Denied|revert/i
   );
-  // Nothing moved: no payout to RECIPIENT-DEV happened.
-  assert.equal(await tokenBalance(CNGN, RECIPIENT_DEV), 0n, 'RECIPIENT-DEV received cNGN');
+  // Nothing moved: no payout to RECIPIENT-DEV happened from this refusal.
+  assert.equal(await tokenBalance(CNGN, RECIPIENT_DEV), recipientDevBefore, 'RECIPIENT-DEV balance moved on a refused payout');
 });

@@ -288,6 +288,12 @@ match a regenerated file).
 - The test suites include checks that this README and `SUBMISSION.md`
   agree with the ledger (`tests/submission.test.cjs` enforces that
   every submission claim traces to ledger evidence).
+- Proving runs client-side too: snarkjs ships browser builds, and the
+  same `fullProve`/`verify` calls run in a browser in ~3.1 s for
+  proving on this machine (see `verification/browser-proof.md`). The
+  page there is evidence tooling, local only — the DOM path has not
+  been executed (no headless browser on this machine), and the setup
+  is fixture-only.
 - Every claim has an entry in `evidence/LEDGER.md` with the command
   or tx hash that reproduces it, and every BLOCKED / UNVERIFIED item
   is listed there with its exact reason.

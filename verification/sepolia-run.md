@@ -70,9 +70,10 @@ comparison in S4 unintentionally minted a duplicate agentId **1253**
 (register `0x7e11bc06f14cc7adc769ceec83de283bb42700ec1e68f87c92e2aca942ab6b4f`,
 block 43335733; setAgentURI `0xf252c4a55afd5e504fe3bee7d7cf9e39b327cf64d3f266df367a0cb952b99439`,
 block 43335735; cost 0.04796691 CELO). Per Ruling 20 (coordinator,
-`progress.md`): 1253 is an ORPHAN — same owner (agent wallet) and same
-tokenURI as 1252, nothing points at it (no delegate source, settlement,
-or test). LEAVE IT: no cleanup tx. AgentId 1252 is untouched
+`progress.md`): 1253 is an ORPHAN — same owner (agent wallet) and the
+same tokenURI document as 1252 except the Sepolia registration entry
+names agentId 1253, nothing points at it (no delegate source,
+settlement, or test). LEAVE IT: no cleanup tx. AgentId 1252 is untouched
 (re-verified after the incident). **S5 and any filing must name 1252
 explicitly, never 1253.** (S4 report §7; `verification/sepolia-checks.md` §6.)
 
@@ -102,7 +103,7 @@ S4/S5 runs as recorded.
 | Authority — Altana session | **3/3 PASS** (test records the BLOCKED outcome) | Relay fee quote says the wallet CAN pay (0.455109640049648322 CELO + 1.042302 Sepolia USDC vs 3.9526 CELO + 20 USDC held); grant refused before any tx, deterministically, twice identically: `Invalid auth item nonce, expected 6, got 0` (S3; S4 re-run: expected 10, got 0 — the "expected" moved with the lender's tx count, as the wrong-chain-nonce diagnosis predicts). 0 CELO spent. Session DESIGNED-ONLY. | S3 report §3; S4 report §1 Authority; `verification/sepolia-altana.md`; `src/authority/SESSION.md` |
 | Payout (deployment) | **4/4 PASS** | Verifier code + live proof check; settlement code, delegate bound to Sepolia agent 1252, fresh tag/nonce unused, usdt/cngn config = real Sepolia USDT + TNGN stand-in; TNGN stand-in name/symbol/decimals + 100,000 minted to lender | S1b report §8; S4 report §1 Payout; `tests/sepolia-deploy.test.cjs` |
 | Recorded run | **5/5 PASS** | See §3 below | S5 report §1, §8; `verification/sepolia-run-trace.md` |
-| Full `npm test` | **53 pass / 16 fail / 1 skip (70 tests)** — NOT green | All 16 failures are fork-dead (`ECONNREFUSED 127.0.0.1:8545`, dead Anvil; 6 are the replacement-test cascade). No-regression VERIFIED by clean-checkout comparison against pre-Sepolia `a74b06a` (identical failure list). The 1 skip is by design (`authority.test.cjs` live probe, gated on `ALTANA_LIVE_PROBE=1`). | S4 report §2; `verification/sepolia-checks.md` §5 |
+| Full `npm test` | **53 pass / 16 fail / 1 skip (70 tests)** — NOT green | All 16 failures are fork-dead (`ECONNREFUSED 127.0.0.1:8545`, dead Anvil; 6 are the replacement-test cascade). No-regression VERIFIED by clean-checkout comparison against pre-Sepolia `a74b06a`: the clean-checkout run first failed 18 tests (the same 16 fork-dead + the 2 Sepolia identity tests failing on missing gitignored keys, `ENOENT /tmp/s4-clean/wallets/agent.key`); after the keys were copied, the identity tests passed 2/2 on the pre-Sepolia code and the 16 fork-dependent failures are identical, so the no-regression conclusion stands. The 1 skip is by design (`authority.test.cjs` live probe, gated on `ALTANA_LIVE_PROBE=1`). | S4 report §2 (as corrected by the S4 review fix loop, commit `7af93e4`); `verification/sepolia-checks.md` §5; raw traces `verification/s4-*.log` / `s4-*.txt` |
 
 Binding re-run txs (S4 authority re-run, run start block 43335442,
 fresh nonce `1796619429927`): denial (a) `0x7837d754…` block 43335450,
@@ -222,11 +223,11 @@ more 1 USDT run at these economics is affordable from the minted
 | S1b | DONE | Spec **PASS**, Quality **PASS**, no fix loop — `sepolia-task-S1b-review.md` |
 | S2 | DONE — PASS | Spec **PASS**, Quality **PASS**, no fix loop — `sepolia-task-S2-review.md` |
 | S3 | DONE — BLOCKED (relay nonce refusal) | Spec **PASS**, Quality **PASS**, no fix loop — `sepolia-task-S3-review.md` |
-| S4 | DONE — PASS on all four Sepolia suites | **Review PENDING at time of writing** (review brief dispatched; no `sepolia-task-S4-review.md` exists yet — checked 2026-12-07 ~06:20 WAT) |
-| S5 | DONE — PASS (recorded run settled) | **Review PENDING at time of writing** (review brief dispatched; no `sepolia-task-S5-review.md` exists yet — checked 2026-12-07 ~06:20 WAT) |
+| S4 | DONE — PASS on all four Sepolia suites | Spec **PASS**, Quality **PASS**, fix loop docs-only applied (commit `7af93e4`: precise no-regression wording — clean-checkout run first failed 18, not 16 — and 1253 tokenURI wording) — `sepolia-task-S4-review.md` (review landed during S6, commit `71414ca`) |
+| S5 | DONE — PASS (recorded run settled) | **Review PENDING at time of writing** (review brief dispatched; no `sepolia-task-S5-review.md` exists yet — checked 2026-12-07 ~06:25 WAT) |
 
-If the S4/S5 reviews later require corrections, they arrive as a
-follow-up task — this record must not be treated as reviewed for S4/S5.
+If the S5 review later requires corrections, they arrive as a
+follow-up task — this record must not be treated as reviewed for S5.
 
 ## 8. What is BLOCKED / UNVERIFIED
 
@@ -242,7 +243,8 @@ follow-up task — this record must not be treated as reviewed for S4/S5.
 - **Full suite — NOT green.** 53/70, all 16 failures fork-dead,
   no-regression verified (S4 report §2). A green full suite needs a
   live Anvil, which S4 was told not to restart.
-- **S4/S5 reviews — PENDING** (see §7).
+- **S4/S5 reviews — S4 DONE (Spec PASS, Quality PASS, fix loop applied,
+  commit `7af93e4`); S5 PENDING** (see §7).
 - **S2 sabotage RED-run tx hash — NOT RECORDED** (S2 report §7):
   cost reconciled via the lender balance delta; no state consumed.
 - **S5 RED-run "1 pass, 4 fail" summary line — NOT CAPTURED** (S5
@@ -262,8 +264,8 @@ follow-up task — this record must not be treated as reviewed for S4/S5.
 - S3 report: `…/sepolia-task-S3-report.md`
 - S4 report: `…/sepolia-task-S4-report.md`
 - S5 report: `…/sepolia-task-S5-report.md`
-- Reviews S1/S1b/S2/S3: `…/sepolia-task-S{1,1b,2,3}-review.md`
-  (S4/S5 reviews pending — see §7)
+- Reviews S1/S1b/S2/S3/S4: `…/sepolia-task-S{1,1b,2,3,4}-review.md`
+  (S5 review pending — see §7)
 - Records: `verification/sepolia-registration.md`,
   `verification/sepolia-funding.md`, `verification/sepolia-binding.md`,
   `verification/sepolia-altana.md`, `verification/sepolia-checks.md`,

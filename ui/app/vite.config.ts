@@ -25,7 +25,7 @@ function cspMeta(walletConnect: boolean): string {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self'",
+    "style-src 'self' 'sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='", // RainbowKit injects one inline <style> ([data-rk] vars, 2309 chars); allowed by hash only — verified live in the browser, no 'unsafe-inline'.
     "img-src 'self' data:",
     "font-src 'self'",
     `connect-src ${connect.join(" ")}`,

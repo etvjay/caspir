@@ -147,7 +147,73 @@ Checked 2026-12-07 00:57 WAT via Celo Sepolia Forno
 - Agent key `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17`: `0x0` (0 CELO)
 - Anvil account 0 `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`: `0x0` (0 CELO)
 
-No Sepolia grant was attempted. Do not attempt unfunded Sepolia txs.
+No Sepolia grant was attempted at that time. (Superseded by the S3
+attempt below — a Sepolia grant HAS now been attempted, with a funded
+quote, and was refused on the relay's auth-item nonce, not on funds.)
+
+## Sepolia attempt — task S3 (2026-12-07 ~06:07 WAT): BLOCKED on relay auth-item nonce
+
+First Sepolia grant attempt. Code: `src/authority/altana-sepolia.cjs`
+(Sepolia-only twin of `altana.cjs` — `CELO_SEPOLIA`, testnet relay,
+Sepolia settlement/USDT/TNGN, NO Textile reactor in the allowlist).
+Tests: `tests/sepolia-altana.test.cjs` (3/3 pass). Trace:
+`verification/sepolia-altana.md`. Celo Sepolia ONLY, testnet relay ONLY.
+
+Config verified from the installed SDK source
+(`node_modules/@altananetwork/sdk/dist/config.js`): `CELO_SEPOLIA`
+chainId `11142220`, KeyStore
+`0xCC3df52B6aD826781AAD86EcEB1459ed0b1Ae3F6`, KeyStoreController
+`0x54eAb49d805336DB8591BAAF9ac630D0A58Ad2cD`, public RPC
+`https://forno.celo-sepolia.celo-testnet.org`, relay
+`https://testnet-relay.altana.network` (`TESTNET_RELAY_URL`).
+KeyStore code verified on Sepolia before any write: 8,756 bytes
+(`cast code`, drpc Sepolia). Wallet = lender address
+`0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` (counterfactual, = admin).
+
+Relay fee quote FIRST (`client.quoteGrantSession` — nothing signed or
+sent), `complete: true`, and SUFFICIENT — this was NOT an
+insufficient_funds refusal:
+
+| Leg | Fee | Value / needed | Balances |
+|---|---|---|---|
+| account, chain 11142220, payer lender | 1,042,302 raw USDC (1.042302 USDC, Sepolia USDC `0x01C5C0122039549AD1493B8220cABEdD739BC44E`) | 0.455109640049648322 CELO | USDC 20 held vs 1.042302 needed (sufficient); CELO 3.952632025301927356 held vs 0.455109640049648322 needed (sufficient) |
+
+Grant attempted (admin = lender signer, session signer = agent key,
+cap exactly the advance `1,463,462,509` raw TNGN/day, allowlist
+settlement `close()` + Sepolia USDT `transfer` + TNGN `transfer`,
+expiry 24h) and REFUSED by the testnet relay before any transaction:
+
+> `AltanaError unknown: Invalid auth item nonce, expected 6, got 0. Try again; the debug log has the whole failure.`
+
+Retried identically once in-test: the IDENTICAL error returned, so
+the refusal is deterministic, not transient. Recorded as the BLOCKED
+outcome.
+
+Diagnosis (from SDK source + on-chain reads, not from the relay's
+wording alone): the lender EOA's nonce on Celo Sepolia is **6** (from
+the S1/S2 txs; still 6 after the failed attempts — no tx was sent),
+while the relay prepared the EIP-7702 authorization with nonce **0**.
+The lender's nonce on Celo mainnet is 0 (read-only check), matching
+the prepared nonce — the relay appears to have read the admin EOA's
+nonce on the wrong chain. The SDK exposes no nonce override for
+`grantSession` (no `nonce` in `GrantSessionOptions`), and its
+built-in `retryInvalidNonce` only matches `/InvalidNonce/i`, which
+`Invalid auth item nonce` does not match — so no automatic retry
+fired. The SDK's own `errors.js` notes this exact variant is "the
+EOA's nonce having moved on, which is a different cause with a
+different answer."
+
+Result: **no KeyStore registration, no session key, no funds moved, 0
+CELO spent** (lender/agent balances and nonces verified unchanged
+after the attempts; settlement TNGN still 0). The session stays
+**DESIGNED-ONLY on Sepolia as on mainnet**. The session-key close leg
+(brief req 4) does not apply — there is no live session to close
+with. No workaround was attempted (no mainnet relay, no fund-moving,
+no contract change, no different admin key — the admin is fixed as
+the lender key by the brief). Unblocking needs a relay/SDK-side fix
+for the auth-item nonce (or an Altana-side answer for an admin EOA
+whose Sepolia nonce is nonzero); that is outside this task and
+outside the brief's allowed moves.
 
 ## Fork note (Anvil restart)
 

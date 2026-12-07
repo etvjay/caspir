@@ -421,7 +421,7 @@ document.body.appendChild(calmToggle());
 
 // ---------------------------------------------------------------- footer
 mountFooter({
-  base: "..",
+  base: ".",
   productName: PRODUCT_NAME,
   tagline: PRODUCT_TAGLINE,
   evidence: [

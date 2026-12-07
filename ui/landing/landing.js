@@ -1,0 +1,421 @@
+// Landing page behaviour. Values come from ../shared/config.js —
+// never typed from memory. Chain data reaches the DOM via
+// textContent (or created elements), never innerHTML with data.
+// Constant markup (status pills, footer) comes from shared.js.
+//
+// The backdrop agent owns ../shared/scene.js and ../shared/live.js;
+// the motion agent owns ../shared/motion.js. All three are loaded
+// here by dynamic import so the page stays complete when any of them
+// is missing: the hero falls back to the static receipts row and the
+// proof strip keeps its labelled recorded figures.
+//
+// The real contracts (read from the agents' files, 2026-12-07):
+//   scene.js: initScene(el) -> boolean (false = static fallback shown)
+//   live.js:  initLive() -> boolean (mounts #live-panel and the strip
+//             into #proof-strip itself; true means the live strip is
+//             in, so the static fallback is removed, not duplicated)
+//   motion.js: initMotion() — it runs initNav() and initReveals()
+//             itself, so calling them again here would double-bind;
+//             it also owns the burger once it runs (see Nav below).
+
+import {
+  PRODUCT_NAME,
+  PRODUCT_TAGLINE,
+  CHAINS,
+  CONTRACTS,
+  WALLETS,
+  SEPOLIA_AGENT_ID,
+  EVIDENCE,
+  LIMITS,
+  ZK_FRAMING,
+} from "../shared/config.js";
+import {
+  statusPill,
+  themeButton,
+  calmToggle,
+  mountFooter,
+} from "../shared/shared.js";
+
+const explorer = CHAINS.sepolia.explorer;
+const txUrl = (hash) => explorer + "/tx/" + hash;
+const addrUrl = (addr) => explorer + "/address/" + addr;
+const shortHash = (hash) => hash.slice(0, 10) + "…";
+const shortAddr = (addr) => addr.slice(0, 6) + "…" + addr.slice(-4);
+
+function el(id) {
+  return document.getElementById(id);
+}
+function text(id, value) {
+  const node = el(id);
+  if (node) node.textContent = value;
+}
+// A link whose label is data, built with textContent only.
+function dataLink(href, label, mono) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.textContent = label;
+  if (mono) a.className = "mono";
+  return a;
+}
+function stateLine(host, pill, nodes) {
+  host.innerHTML = pill;
+  for (const node of nodes) host.appendChild(node);
+}
+function spanText(value) {
+  const s = document.createElement("span");
+  s.textContent = value;
+  return s;
+}
+
+// ---------------------------------------------------------------- brand
+// PRODUCT_NAME is the single source. The HTML carries no name at all:
+// landing.js writes it into the wordmark, the document title and the
+// brand link's label, so a rename is one change in config.js.
+text("brand-name", PRODUCT_NAME);
+document.title = PRODUCT_NAME + " — " + PRODUCT_TAGLINE;
+const brandLink = document.querySelector(".nav-brand");
+if (brandLink) brandLink.setAttribute("aria-label", PRODUCT_NAME + " — home");
+
+// ---------------------------------------------------------------- hero
+const heroStatus = el("hero-status");
+if (heroStatus) heroStatus.innerHTML = statusPill("ok", "Recorded");
+text("hero-agent-id", String(SEPOLIA_AGENT_ID));
+// zk framing (Jason, 2026-12-07): the privacy is zero-knowledge.
+// The headline sits above the fold, under the H1.
+text("hero-zk", ZK_FRAMING.headline);
+
+// Static fallback receipts row: recorded runs as pills with dots.
+// Shown when the scene is off; hidden once the scene mounts.
+const receipts = [
+  { label: "Recorded close", hash: EVIDENCE.recordedRun.closeTx },
+  { label: "Agent registered", hash: EVIDENCE.registration.registerTx },
+  { label: "Replacement close", hash: EVIDENCE.replacementClose.closeTx },
+];
+const receiptsRow = el("receipts-row");
+if (receiptsRow) {
+  for (const run of receipts) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = txUrl(run.hash);
+    const dot = document.createElement("span");
+    dot.className = "rdot";
+    dot.setAttribute("aria-hidden", "true");
+    a.appendChild(dot);
+    a.appendChild(spanText(run.label + " · " + shortHash(run.hash)));
+    a.setAttribute(
+      "aria-label",
+      run.label + ", transaction " + run.hash + ", Celo Sepolia",
+    );
+    li.appendChild(a);
+    receiptsRow.appendChild(li);
+  }
+}
+
+// ---------------------------------------------------------------- proof strip
+// Labelled recorded fallback. live.js replaces #proof-strip-body
+// with live Sepolia reads when it runs.
+const proofFacts = el("proof-facts");
+if (proofFacts) {
+  const facts = [
+    { label: "Advance paid", value: EVIDENCE.recordedRun.advanceDisplay, sub: "Exactly 80% of face" },
+    { label: "Close block", value: String(EVIDENCE.recordedRun.closeBlock), sub: "Celo Sepolia" },
+    { label: "Close tx", link: { href: txUrl(EVIDENCE.recordedRun.closeTx), label: shortHash(EVIDENCE.recordedRun.closeTx) }, sub: "Status 1 · lender EOA" },
+    { label: "Sepolia job spend", value: EVIDENCE.sepoliaSpendTotal, sub: "Testnet only" },
+  ];
+  for (const fact of facts) {
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "pf-label";
+    label.textContent = fact.label;
+    li.appendChild(label);
+    const value = document.createElement("span");
+    value.className = "pf-value" + (fact.link ? " mono" : "");
+    if (fact.link) value.appendChild(dataLink(fact.link.href, fact.link.label, true));
+    else value.textContent = fact.value;
+    li.appendChild(value);
+    const sub = document.createElement("span");
+    sub.className = "pf-sub";
+    sub.textContent = fact.sub;
+    li.appendChild(sub);
+    proofFacts.appendChild(li);
+  }
+}
+
+// ---------------------------------------------------------------- statement
+text("statement-support", ZK_FRAMING.documentLine);
+
+// ---------------------------------------------------------------- how it works
+text("stage-proof-body", ZK_FRAMING.proofLine);
+stateLine(el("stage-private"), statusPill("info", "Private"), [
+  spanText("Never leaves the business"),
+]);
+stateLine(el("stage-proof"), statusPill("ok", "Recorded"), [
+  dataLink(addrUrl(CONTRACTS.sepolia.verifier), "Verifier " + shortAddr(CONTRACTS.sepolia.verifier), true),
+]);
+stateLine(el("stage-quote"), statusPill("ok", "Recorded"), [
+  spanText("Digest "),
+  (() => {
+    const code = document.createElement("code");
+    code.className = "mono";
+    code.textContent = shortHash(EVIDENCE.recordedRun.quoteDigest);
+    return code;
+  })(),
+]);
+stateLine(el("stage-close"), statusPill("ok", "Recorded"), [
+  dataLink(txUrl(EVIDENCE.recordedRun.closeTx), "Close " + shortHash(EVIDENCE.recordedRun.closeTx), true),
+  spanText(" · block " + EVIDENCE.recordedRun.closeBlock),
+]);
+stateLine(el("stage-session"), statusPill("unknown", "Designed only"), [
+  spanText("Session key — not granted"),
+]);
+stateLine(el("stage-payout"), statusPill("ok", "Recorded — test recipient"), [
+  spanText(EVIDENCE.recordedRun.advanceDisplay + " to "),
+  dataLink(addrUrl(WALLETS.recipientDev), shortAddr(WALLETS.recipientDev), true),
+]);
+
+// ---------------------------------------------------------------- limits
+const limitsGrid = el("limits-grid");
+if (limitsGrid) {
+  for (const limit of LIMITS) {
+    const li = document.createElement("li");
+    li.setAttribute("data-reveal", "");
+    li.innerHTML = statusPill("warning", "Limit");
+    const h3 = document.createElement("h3");
+    h3.textContent = limit.title;
+    const p = document.createElement("p");
+    p.textContent = limit.body;
+    li.appendChild(h3);
+    li.appendChild(p);
+    limitsGrid.appendChild(li);
+  }
+}
+
+// ---------------------------------------------------------------- FAQ
+const faqs = [
+  {
+    q: "What does the proof not verify?",
+    a: "It does not verify that a real invoice is valid or collectible, or that a payroll ledger is genuine. It verifies that the attested document fits the bound. The attestation is the issuer's (or employer's) EdDSA-Poseidon signature; the proof shows the signature is over the committed document and the bound holds.",
+  },
+  {
+    q: "Is the verifier ready for real financing?",
+    a: "No. The Groth16 verifier is built from a fixture-only zkey — a single-operator setup, not a trusted setup. Never use it for real financing.",
+  },
+  {
+    q: "Does the Textile conversion run on Sepolia?",
+    a:
+      "No. Textile has no Celo Sepolia corridor, so the conversion is mainnet-only. The recorded Sepolia run settles in stand-in TNGN, not real cNGN. The latest live preview priced 1 USDT at " +
+      EVIDENCE.textilePreview.oneUsdtToCngn +
+      " cNGN (indicative only, fee " +
+      EVIDENCE.textilePreview.feeUsdt +
+      " USDT) — a preview, not a firm quote or a swap.",
+  },
+  {
+    q: "What happened with the Altana session key?",
+    a: "It is designed, not granted. The Sepolia relay refused deterministically on an auth-item nonce, and the mainnet grant needs about 20–22 CELO the wallets do not hold. The recorded closes were executed by the lender EOA, not a session key.",
+  },
+  {
+    q: "Who got paid in the recorded run?",
+    a:
+      "A team-generated test address (" +
+      shortAddr(WALLETS.recipientDev) +
+      ", RECIPIENT-DEV), not a named, consented, independent recipient. A payout to it does not satisfy an independent-user rule and must never be presented as one.",
+  },
+];
+const faqList = el("faq-list");
+if (faqList) {
+  const reduced =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  faqs.forEach((item, i) => {
+    const qa = document.createElement("div");
+    qa.className = "qa";
+    const h3 = document.createElement("h3");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "faq-a-" + i);
+    button.id = "faq-q-" + i;
+    const qText = document.createElement("span");
+    qText.textContent = item.q;
+    const chev = document.createElement("span");
+    chev.className = "chev";
+    chev.setAttribute("aria-hidden", "true");
+    chev.textContent = "⌄";
+    button.appendChild(qText);
+    button.appendChild(chev);
+    h3.appendChild(button);
+    const ans = document.createElement("div");
+    ans.className = "ans";
+    ans.id = "faq-a-" + i;
+    ans.setAttribute("role", "region");
+    ans.setAttribute("aria-labelledby", "faq-q-" + i);
+    ans.hidden = true;
+    const inner = document.createElement("div");
+    inner.className = "ans-inner";
+    const p = document.createElement("p");
+    p.textContent = item.a;
+    inner.appendChild(p);
+    ans.appendChild(inner);
+    qa.appendChild(h3);
+    qa.appendChild(ans);
+    faqList.appendChild(qa);
+    button.addEventListener("click", () => {
+      const open = qa.classList.contains("open");
+      if (open) {
+        qa.classList.remove("open");
+        button.setAttribute("aria-expanded", "false");
+        if (reduced || document.documentElement.hasAttribute("data-calm")) {
+          ans.hidden = true;
+        } else {
+          window.setTimeout(() => {
+            if (!qa.classList.contains("open")) ans.hidden = true;
+          }, 400);
+        }
+      } else {
+        ans.hidden = false;
+        // Force a frame so the grid-rows transition runs.
+        void ans.offsetHeight;
+        qa.classList.add("open");
+        button.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+}
+
+// ---------------------------------------------------------------- nav
+// Scroll hairline is always landing.js. The burger is owned by
+// motion.js initNav() once it runs (it toggles the panel via the
+// hidden attribute and closes on scroll/focusout); the fallback
+// below is installed only if motion fails to load, so the two never
+// double-toggle.
+const navWrap = el("nav-wrap");
+const onScroll = () => {
+  if (navWrap) navWrap.classList.toggle("scrolled", window.scrollY > 8);
+};
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+const burger = el("burger");
+const mobileNav = el("nav-mobile");
+let motionNav = false;
+function installBurgerFallback() {
+  if (!burger || !mobileNav || motionNav) return;
+  const setOpen = (open) => {
+    mobileNav.classList.toggle("open", open);
+    mobileNav.hidden = !open;
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  burger.addEventListener("click", () => {
+    setOpen(!mobileNav.classList.contains("open"));
+  });
+  mobileNav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mobileNav.classList.contains("open")) {
+      setOpen(false);
+      burger.focus();
+    }
+  });
+}
+
+// ---------------------------------------------------------------- theme + Calm water
+const themeSlot = el("theme-slot");
+if (themeSlot) themeSlot.appendChild(themeButton());
+document.body.appendChild(calmToggle());
+
+// ---------------------------------------------------------------- footer
+mountFooter({
+  base: "..",
+  productName: PRODUCT_NAME,
+  tagline: PRODUCT_TAGLINE,
+  evidence: [
+    { label: "Verifier contract", href: addrUrl(CONTRACTS.sepolia.verifier) },
+    { label: "Settlement contract", href: addrUrl(CONTRACTS.sepolia.settlement) },
+    {
+      label: "Recorded close · block " + EVIDENCE.recordedRun.closeBlock,
+      href: txUrl(EVIDENCE.recordedRun.closeTx),
+    },
+    {
+      label: "Agent registration · agentId " + SEPOLIA_AGENT_ID,
+      href: txUrl(EVIDENCE.registration.registerTx),
+    },
+    { label: "ERC-8004 registry", href: addrUrl(CONTRACTS.sepolia.registry) },
+  ],
+});
+
+// ---------------------------------------------------------------- scene + live (backdrop agent) + motion
+const frame = el("hero-frame");
+const params = new URLSearchParams(window.location.search);
+const sceneOff = () =>
+  params.get("scene") === "0" ||
+  document.documentElement.hasAttribute("data-calm");
+let sceneLoaded = false;
+
+async function loadScene() {
+  if (!frame) return;
+  if (sceneOff()) {
+    frame.classList.add("no-scene");
+    return;
+  }
+  if (sceneLoaded) {
+    frame.classList.remove("no-scene");
+    return;
+  }
+  try {
+    const scene = await import("../shared/scene.js");
+    const mount = scene.initScene || scene.mountHeroScene || scene.default;
+    if (typeof mount !== "function") throw new Error("scene.js: no mount export");
+    const ok = await mount(el("hero-scene"));
+    if (ok === false) {
+      // initScene showed its own static fallback inside #hero-scene;
+      // the frame-level receipts row is this page's fallback instead.
+      frame.classList.add("no-scene");
+      return;
+    }
+    sceneLoaded = true;
+    frame.classList.remove("no-scene");
+    frame.classList.add("scene-on");
+  } catch (e) {
+    frame.classList.add("no-scene");
+  }
+}
+
+async function loadLive() {
+  try {
+    const live = await import("../shared/live.js");
+    if (typeof live.initLive === "function") {
+      if (live.initLive()) {
+        // The live strip is in: drop the static recorded fallback so
+        // the figures are not shown twice.
+        const fallback = el("proof-strip-body");
+        if (fallback) fallback.remove();
+      }
+    }
+  } catch (e) {
+    /* live panel stays empty; the recorded fallback remains */
+  }
+}
+
+document.addEventListener("wl:calm", (event) => {
+  if (!frame) return;
+  if (event.detail && event.detail.calm) frame.classList.add("no-scene");
+  else loadScene();
+});
+
+loadScene();
+loadLive();
+
+try {
+  const motion = await import("../shared/motion.js");
+  if (typeof motion.initMotion === "function") {
+    // initMotion() runs initNav() and initReveals() itself; calling
+    // them again would double-bind the burger and the reveals.
+    await motion.initMotion();
+    motionNav = true;
+  }
+} catch (e) {
+  /* motion.js is the motion agent's file; the page is complete without it */
+}
+if (!motionNav) installBurgerFallback();

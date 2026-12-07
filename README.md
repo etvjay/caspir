@@ -259,7 +259,7 @@ wallet.
 | Altana session grant (KeyStore registration) | ~22.76 CELO (relay quote, varies 22.73–22.76; ≈ $1.11 at ~$0.0486/CELO) | Lender wallet `0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78` | Relay refusal `insufficient_funds`, 2026-12-07 00:56 WAT, `src/authority/SESSION.md` |
 | Gas buffer across registrations, deployments, swaps, and payouts | ~7 CELO | Same lender wallet | Estimate, not a quote |
 | **Recommended total to send** | **~30 CELO (≈ $1.46)** | **Lender wallet above** | 23 for Altana + ~7 buffer |
-| Advance funds (USDT for the Textile conversion) | 10 USDT → ~14,635 cNGN; 100 USDT → ~146,355 cNGN at the recorded preview rate (1,463.55 cNGN/USDT) | Taker wallet `0xC964aDd6Bd284CFF20A9dB6643e3eE65377092cd` | Live RFQ preview, `src/payout/PAYOUT.md` |
+| Advance funds (USDT for the Textile conversion) — **RUN SIZE 1 USDT** (Jason's yes 2026-12-07 04:36 WAT) | **1 USDT → ~1,463.46 cNGN** at the live 04:35 WAT preview (1,463.462509 cNGN/USDT, fee 0.000199 USDT); 100 USDT preview → ~146,355 cNGN retained as historical evidence | Taker wallet `0xC964aDd6Bd284CFF20A9dB6643e3eE65377092cd` | Live RFQ preview, `src/payout/PAYOUT.md` |
 
 The taker also needs CELO for gas on the firm-quote and swap txs,
 and the firm quote needs a ~12h proof-of-control signature at run

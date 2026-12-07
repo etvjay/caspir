@@ -55,6 +55,13 @@ Both tokens are 6 decimals. Taker fee on Celo: 2 bps, baked into the rate.
   is a snapshot, not a lock.
 - Below the $1 corridor floor (`sellAmount: "1"`): the API answers
   `{"status":"no_quote","reason":"no_valid_quote"}` (HTTP 200).
+- 1 USDT preview, 2026-12-07 ~03:35 UTC (04:35 WAT): sellAmount 1,000,000
+  → buyAmount 1,463,462,509 raw = **1,463.462509 cNGN**, fee 199 raw =
+  0.000199 USDT, rate **1,463.462509 cNGN/USDT**. **RUN SIZE** (Jason's yes
+  2026-12-07 04:36 WAT): the funded run converts 1 USDT; advance = the
+  firm-quote cNGN for 1 USDT (≈1,463.46 at this preview), face = advance /
+  0.8 (≈1,829.33 cNGN). Above the $1 corridor floor (sellAmount 1 raw →
+  no_quote).
 
 ## Firm quote: BLOCKED (Jason-only)
 

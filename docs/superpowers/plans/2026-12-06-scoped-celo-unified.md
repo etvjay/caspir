@@ -358,6 +358,8 @@ git add src/contracts test/PerQuoteBinding.t.sol && git commit -m "feat: enforce
 
 ## Phase 4 — Settlement via Textile FX + attribution
 
+> Amendment 2026-12-07 04:36 WAT (Jason's yes): funded-run size is **1 USDT** — advance = the firm-quote cNGN for 1 USDT (≈1,463.46 cNGN at the live 04:35 WAT preview, rate 1,463.462509 cNGN/USDT, fee 0.000199 USDT), face = advance / 0.8 (≈1,829.33 cNGN). The 100 USDT figures elsewhere in this plan and in `src/payout/PAYOUT.md` are historical preview/test economics, not the run size. Taker needs 1 USDT + CELO for gas; the Altana session cap is set from the advance at run time.
+
 **Exit criteria:** (1) `InvoiceCloseCelo.sol` pays the exact cNGN advance and returns excess USDT in the same flow, reverting when converted cNGN < advance; (2) Textile RFQ preview → firm-quote flow scripted (firm quote needs the taker wallet at run time — Jason-only); (3) a full settlement executes on the Anvil fork with Anvil test accounts: Textile swap via the session key, then `close()`; (4) every counted tx carries the ERC-8021 tag in top-level calldata and decodes back; (5) the CELO→USDC Uniswap control leg passes as a test and is recorded as control-only. **Status: not started.**
 
 **Jason-only:** taker wallet + proof-of-control signature for a firm Textile quote at run time; any mainnet tx + funds; the final tag code (depends on the entry repo name).

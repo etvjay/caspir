@@ -95,6 +95,54 @@ Anvil accounts 1/2/1, issuer fixture, business 7, maxInput
 deadline check, no Accept/delegate check — do not treat a close on this
 deployment as fully bound until the Task 3.2 redeploy.
 
+## Redeployment — Task 3.2 binding build (2026-12-07 ~01:35 WAT)
+
+After the binding checks landed (`04d6100`), the settlement was
+redeployed with the new code and the delegate source wired in the same
+run. The 01:15 WAT deployment above (Task 4.1 code, unbound) is
+superseded — it still has code on the fork, but it is NOT the bound
+deployment.
+
+| Field | Value |
+|---|---|
+| Contract | `InvoiceCloseCelo` (`src/contracts/InvoiceCloseCelo.sol`, Task 3.2 binding build) |
+| Address | `0x0c626FC4A447b01554518550e30600136864640B` |
+| Create tx | `0x4b5c7e3fb9c0ef900bde1d5e9570635aa860fb78a35a55a205292cc6d85a7dd8` |
+| Create block | 84700588 |
+| Create gas used | 1,046,504 |
+| Deployed code | 3,461 bytes (`eth_getCode` non-empty, verified) |
+| setDelegateSource tx | `0x4a33343dfc2ce6885c08fc731a291011f32f80457d2ac0cad31d8f09e4191fb3` (from governed `0x70997970C51812dc3A010C7d01b50e0d17dc79C8`, block 84700589, status 1, gas 69,840; `DelegateSourceSet` event emitted) |
+| Network | Anvil fork of Celo mainnet, `http://127.0.0.1:8545` |
+| Chain ID | 42220 |
+| Deployer | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` (Anvil default test account 0) |
+| Status | 1 (success) |
+| Verifier | `0x7Cf4be31f546c04787886358b9486ca3d62B9acf` (unchanged) |
+| Delegate source | registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, agentId `10310` |
+| Anvil | PID 1817 |
+
+On-fork verification (cast, 01:35 WAT):
+
+- `currentDelegate()` → `0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17` (the
+  registered agent wallet).
+- `delegateRegistry()` → `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`;
+  `delegateAgentId()` → `10310`.
+- `financed(<tag>)` / `usedQuote(<nonce>)` fresh (new deployment).
+
+Command (from repo root):
+
+```bash
+export PATH="$HOME/.foundry/bin:$PATH"
+AGENT_ID=10310 \
+forge script src/contracts/Deployment.s.sol:DeployInvoiceCloseCelo \
+  --rpc-url http://127.0.0.1:8545 --unlocked \
+  --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast
+```
+
+This is the deployment Task 5.1's negative control must run against.
+It is still NOT a fully bound close in the submission sense: the guards
+are proven by `test/PerQuoteBinding.t.sol` (6/6), but the recorded
+replacement trace is Task 5.1's job.
+
 ## Fixture-only zkey — NOT a trusted setup
 
 The verifier was built from a fixture-only zkey (single-operator setup).

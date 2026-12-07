@@ -44,12 +44,12 @@ function loadSdk() {
 }
 
 // --- Addresses (verified, see wallets/ALTANA.md and src/contracts) ---
-const SETTLEMENT_CONTRACT = '0x33E45b187da34826aBCEDA1039231Be46f1b05Af'; // InvoiceCloseCelo (fork)
+const SETTLEMENT_CONTRACT = '0x0c626FC4A447b01554518550e30600136864640B'; // InvoiceCloseCelo, Task 3.2 binding build (fork; supersedes 0x33E45b…)
 const TEXTILE_REACTOR = '0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3'; // Textile LimitOrderReactor
 const USDT = '0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e';
 const CNGN = '0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f';
 const KEYSTORE = '0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c';
-const AGENT_ADDRESS = '0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17'; // ERC-8004 agentId 10308
+const AGENT_ADDRESS = '0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17'; // ERC-8004 agentId 10310 (current fork)
 
 const CLOSE_SIGNATURE =
   'close((uint256,uint64,address,uint64,uint256),(uint8,bytes32,bytes32),(uint8,bytes32,bytes32),(uint256[2],uint256[2][2],uint256[2],uint256[9]))';

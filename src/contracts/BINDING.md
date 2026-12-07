@@ -13,7 +13,7 @@ An Altana `CallPermission` carries only `{to, signature}` (plus, for
 spending, a per-token per-day cap). It can say:
 
 - "the session key may call `close()` (selector `0x187ec212`) on the
-  settlement contract `0x33E45b…`",
+  settlement contract `0x0c626F…` (Task 3.2 binding build)",
 - "the session key may call the Textile LimitOrderReactor",
 - "the session key may call `transfer`/`approve` on USDT, up to exactly
   the advance per day".

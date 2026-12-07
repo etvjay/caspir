@@ -75,7 +75,7 @@ unfunded — the relay refuses, and no retry changes that.
 | Parameter | Value |
 |---|---|
 | Spend cap | Exactly the advance amount, per token per day (test: 100 USDT = `100_000_000`, 6 decimals). No open-ended cap. Set from the lender quote at run time. |
-| Allowlist (calls only) | Settlement contract `close` (`0x33E45b187da34826aBCEDA1039231Be46f1b05Af`, selector `0x187ec212`) + Textile LimitOrderReactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3` (to-only) + USDT `transfer`/`approve` (`0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`) ONLY |
+| Allowlist (calls only) | Settlement contract `close` (`0x0c626FC4A447b01554518550e30600136864640B` — Task 3.2 binding build; the Task 4.1 address `0x33E45b187da34826aBCEDA1039231Be46f1b05Af` is superseded, see `src/contracts/DEPLOYMENT.md` — selector `0x187ec212`) + Textile LimitOrderReactor `0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3` (to-only) + USDT `transfer`/`approve` (`0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e`) ONLY |
 | Expiry | 24h from grant |
 | Revocation | One step (`revokeSession`); see below |
 

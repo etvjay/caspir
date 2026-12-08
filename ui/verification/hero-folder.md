@@ -69,6 +69,8 @@ Date: 2026-12-08 ~09:35 WAT. Jason: "place this inside the card instead. Remove 
 
 ## Ship
 
-- Master `ce513c4` ("feat(ui): hero card shows Jason's folder image, no
+- Master `1ab3e1e` ("feat(ui): hero card shows Jason's folder image, no
   overlay — live panel and receipts below in flow"), `origin/main` +
-  `origin/master`; gh-pages `7518a19`.
+  `origin/master`; gh-pages `7518a19`. (The master commit was amended
+  once before push to fill in these hashes; its pre-amend hash was
+  `ce513c4`, which the gh-pages commit message still cites.)

@@ -65,7 +65,8 @@ Date: 2026-12-08 ~09:35 WAT. Jason: "place this inside the card instead. Remove 
   `hero-folder-mobile.png`, `hero-folder-mobile-full.png` (this folder).
 - Live (curl, after Pages deploy): `/`, `landing.css`,
   `assets/hero-folder.webp` (200, 152,924 bytes), `/app/`, `/docs/`
-  all 200; live index references `assets/hero-folder.webp`.
+  all 200; live index references `assets/hero-folder.webp` (1 mention,
+  0 mentions of `hero-scene`); the old `assets/hero-scene.png` is 404.
 
 ## Ship
 

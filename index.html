@@ -88,17 +88,12 @@
           <a class="btn outline" href="docs/">Read the docs</a>
         </p>
 
-        <!-- Hero card: white frame (32px) around the scene card (24px).
-             #hero-scene is the backdrop agent's canvas mount;
-             #live-panel is the backdrop agent's live-proof panel.
-             The receipts row is the static fallback, shown when the
-             scene is off (?scene=0, Calm water, reduced motion, or
-             the scene module failing to load). Heights are reserved
-             so the fallback swap does not shift layout (CLS-safe). -->
+        <!-- Hero card: the folder image, clean, with nothing
+             overlaid on it. The live panel sits below it in flow,
+             then the receipts row. No scene canvas, no beads. -->
         <div class="hero-frame" id="hero-frame">
           <div class="hero-card">
-            <img class="hero-photo" src="assets/hero-scene.png" alt="" aria-hidden="true">
-            <div id="hero-scene" aria-hidden="true"></div>
+            <img class="hero-folder" src="assets/hero-folder.webp" alt="Manila folder holding a private document" width="1600" height="1600">
             <div id="live-panel"></div>
             <div class="receipts" id="receipts" aria-label="Recorded runs">
               <p class="micro muted">Recorded runs — Celo mainnet</p>

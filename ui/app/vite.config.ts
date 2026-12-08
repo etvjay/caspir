@@ -36,13 +36,32 @@ function cspMeta(walletConnect: boolean): string {
     // blob: — worker creation is blocked and fullProve hangs with no
     // error. Surfaced 2026-12-07 as 4 blocked blob-worker errors.
     "worker-src 'self' blob:",
-    "style-src 'self' 'sha256-digGk6H6raFg2+m4OcOSDWeN38nmFsnOhvmQFGrkZAo='", // RainbowKit injects one inline <style> ([data-rk] vars, 2309 chars); allowed by hash only — verified live in the browser, no 'unsafe-inline'.
+    // RainbowKit injects inline <style> elements at runtime and the
+    // browser checks each one against this hash list (D3's method:
+    // measured live in the browser, not assumed). The hashes below
+    // are the CURRENT ones — the unslop theme change (ink/off-white
+    // accent instead of RainbowKit's default blue) changed the
+    // [data-rk] variable style, so D3's hash no longer matched and
+    // the Connect button and modal rendered unstyled on every route.
+    // Re-measure in the browser if the RainbowKit theme changes:
+    //   light [data-rk] vars (2271 chars, lightTheme accent #1C1C1C)
+    //   dark  [data-rk] vars (2359 chars, darkTheme accent #F2F2F2)
+    //   modal scroll-lock (.with-scroll-bars-hidden, 775 chars,
+    //     injected when the Connect modal opens, either theme)
+    //   empty style (sha256 of "", transiently inserted by
+    //     RainbowKit when the theme switches; allows only an
+    //     empty style element, nothing else)
+    "style-src 'self' 'sha256-UXUM2hmFaqKjVRe7tkFmgP3BF0w88GigsfrBo5poPU8=' 'sha256-GFO8xdvIc9cCuq6hI+eN6AO6coeSOwlOOA+sxnPWLAU=' 'sha256-nzTgYzXYDNe6BAHiiI7NNlfK8n/auuOAhh2t92YvuXo=' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",
     "img-src 'self' data:",
     "font-src 'self'",
     `connect-src ${connect.join(" ")}`,
     "object-src 'none'",
     "base-uri 'self'",
-    "frame-ancestors 'none'",
+    // NOTE: no frame-ancestors here. It is a header-only directive and
+    // is ignored when delivered via <meta> (CSP spec), and GitHub Pages
+    // sends no CSP header, so it was never enforced — only a console
+    // warning on every load (D8). The landing dropped it for the same
+    // reason; the app follows so the console stays clean.
   ].join("; ");
   return `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 }

@@ -116,6 +116,10 @@ export function NewDeal() {
   const [sigError, setSigError] = useState<string | null>(null);
   const [delegate, setDelegate] = useState<string | null>(null);
   const [delegateError, setDelegateError] = useState<string | null>(null);
+  // A failed post-proof chain read (below) must not fail the proof:
+  // the proof already verified locally. The failure is recorded
+  // here so the proof card can say the digest could not be checked.
+  const [chainCheckError, setChainCheckError] = useState<string | null>(null);
   const [fundingTx, setFundingTx] = useState<Hex | null>(null);
   const [closeTx, setCloseTx] = useState<Hex | null>(null);
   const [readback, setReadback] = useState<{ financed: boolean; used: boolean; recipientCngn: bigint | null; settlementCngn: bigint | null; settlementUsdt: bigint | null } | null>(null);
@@ -231,20 +235,31 @@ export function NewDeal() {
       recordDeal({ tag: result.tag, quoteDigest: digest, status: "proved" });
       // Live checks before any signature: digest matches the chain's
       // own quoteDigest(), the tag is unused, the nonce is unused.
-      const [chainDigest, tagUsed, nonceUsed, del] = await Promise.all([
-        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "quoteDigest", args: [t] }),
-        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(result.tag)] }),
-        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "usedQuote", args: [n] }),
-        mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "currentDelegate" }),
-      ]);
-      setDigestMatchesChain(chainDigest.toLowerCase() === digest.toLowerCase());
-      setDelegate(del);
-      if (tagUsed) {
+      // These reads are in their own try/catch: the proof already
+      // verified locally, so a failed read must NOT fail the proof
+      // leg (it did before — an unreachable RPC turned a valid proof
+      // into "Failed"). A read failure blocks the quote leg instead,
+      // and the proof card says the digest could not be checked.
+      try {
+        const [chainDigest, tagUsed, nonceUsed, del] = await Promise.all([
+          mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "quoteDigest", args: [t] }),
+          mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "financed", args: [BigInt(result.tag)] }),
+          mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "usedQuote", args: [n] }),
+          mainnet.readContract({ address: mainnetContracts.settlement, abi: SETTLEMENT_ABI, functionName: "currentDelegate" }),
+        ]);
+        setDigestMatchesChain(chainDigest.toLowerCase() === digest.toLowerCase());
+        setDelegate(del);
+        if (tagUsed) {
+          setLegs((l) => ({ ...l, quote: "blocked" }));
+          setSigError("This invoice tag is already financed on chain. Change the invoice id and start again.");
+        } else if (nonceUsed) {
+          setLegs((l) => ({ ...l, quote: "blocked" }));
+          setSigError("This quote nonce is already used. Start again for a fresh nonce.");
+        }
+      } catch (e) {
+        setChainCheckError(e instanceof Error ? e.message.split("\n")[0] : "Chain read failed");
         setLegs((l) => ({ ...l, quote: "blocked" }));
-        setSigError("This invoice tag is already financed on chain. Change the invoice id and start again.");
-      } else if (nonceUsed) {
-        setLegs((l) => ({ ...l, quote: "blocked" }));
-        setSigError("This quote nonce is already used. Start again for a fresh nonce.");
+        setSigError("The proof is valid, but the chain reads failed, so the quote digest could not be checked against the settlement. Do not sign until the reads succeed.");
       }
     } catch (e) {
       setLegs((l) => ({ ...l, proof: "failed" }));
@@ -828,7 +843,7 @@ export function NewDeal() {
               <dl className="kv" style={{ marginTop: 12 }}>
                 <dt>Tag</dt><dd>{proveResult.tag}</dd>
                 <dt>Quote digest</dt><dd>{quoteDigest ?? "—"}</dd>
-                <dt>Digest matches chain</dt><dd>{digestMatchesChain === null ? "checking…" : digestMatchesChain ? "yes — quoteDigest() agrees" : "NO — do not sign"}</dd>
+                <dt>Digest matches chain</dt><dd>{digestMatchesChain === null ? (chainCheckError ? `could not be read — ${chainCheckError}` : "checking…") : digestMatchesChain ? "yes — quoteDigest() agrees" : "NO — do not sign"}</dd>
                 <dt>Public signals</dt><dd>{proveResult.publicSignals.join(", ")}</dd>
               </dl>
               <details className="adv" style={{ marginTop: 12 }}>

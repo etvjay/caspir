@@ -96,7 +96,10 @@ p { margin: 0; }
 }
 .appbar .spacer { flex: 1; }
 .appbar .wallet-slot { display: flex; flex-shrink: 0; }
-.menu-btn { display: none; }
+/* The menu button is desktop-hidden. It must beat .icon-btn's
+   display (same file, later rule, equal specificity would win):
+   qualify it with .appbar here and in the mobile rule below. */
+.appbar .menu-btn { display: none; }
 
 /* D4: at phone widths the appbar wraps — the warning pill drops to a
    second row (via the ::after line break) instead of pushing the
@@ -293,7 +296,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     background: var(--float); box-shadow: var(--shadow-lg);
   }
   .sidebar.open { transform: none; visibility: visible; transition: transform var(--tide) var(--foam-ease), visibility 0s; }
-  .menu-btn { display: inline-grid; }
+  .appbar .menu-btn { display: inline-grid; }
   .page { padding: 20px 16px; }
   .appbar { padding: 12px 16px; }
   .grid.two, .grid.three { grid-template-columns: 1fr; }

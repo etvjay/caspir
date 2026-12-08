@@ -175,6 +175,12 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
 
+    # .nojekyll: GitHub Pages runs Jekyll by default, which consumes the
+    # docs' Markdown twins (they carry front matter) as pages instead of
+    # serving them as files — every "View as Markdown" link 404d live.
+    # An empty .nojekyll at the site root disables Jekyll entirely.
+    (OUT / ".nojekyll").touch()
+
     # Landing -> publish root (HTML + CSS + JS, refs remapped).
     for name, kind in (("index.html", "html"), ("landing.css", "html"),
                        ("landing.js", "js-imports")):

@@ -117,7 +117,14 @@ export function Home() {
       done: Boolean(verifierCode.value) && Boolean(settlementCode.value),
       failed: verifierCode.error !== null || settlementCode.error !== null,
       title: "Contracts reachable",
-      sub: `Verifier ${shortAddress(mainnetContracts.verifier)} and settlement ${shortAddress(mainnetContracts.settlement)} both return code.`,
+      // The sub must follow the read, like the sibling steps: it
+      // used to claim "both return code" even when the read had
+      // failed and the pill said Unverified.
+      sub: verifierCode.value && settlementCode.value
+        ? `Verifier ${shortAddress(mainnetContracts.verifier)} and settlement ${shortAddress(mainnetContracts.settlement)} both return code.`
+        : verifierCode.error || settlementCode.error
+          ? `Could not read the contracts: ${verifierCode.error ?? settlementCode.error}`
+          : "Waiting for the contract reads.",
     },
     {
       done: delegate.value !== undefined && delegate.value?.toLowerCase() === WALLETS.agent.toLowerCase(),

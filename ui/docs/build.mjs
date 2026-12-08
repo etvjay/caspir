@@ -494,7 +494,7 @@ function navHtml(page) {
   const up = "../".repeat(page.slug === "index" ? 0 : page.slug.split("/").length - 1);
   const app = relToRoot(page.slug, `ui/app/${APP_HASH}`);
   return `<header class="nav-wrap"><nav class="nav" aria-label="Main">
-<a class="logo" href="${r("index.html")}" aria-label="${esc(PRODUCT_NAME)} docs home"><span class="logo-disc" aria-hidden="true"><img src="${up}../../shared/brand/caspir-mark-64.png" alt="" width="28" height="28"></span><span class="logo-name">${esc(PRODUCT_NAME)}</span><span class="logo-sub">Docs</span></a>
+<a class="logo" href="${r("index.html")}" aria-label="${esc(PRODUCT_NAME)} docs home"><span class="logo-disc" aria-hidden="true"><img src="${up}../../shared/brand/favicon-180.png" alt="" width="28" height="28"></span><span class="logo-name">${esc(PRODUCT_NAME)}</span><span class="logo-sub">Docs</span></a>
 <div class="nav-links">
 <a href="${r("get-started/quickstart.html")}">Quickstart</a>
 <a href="${r("guide/the-loop.html")}">The loop</a>
@@ -514,7 +514,10 @@ function sidebarHtml(page) {
       const current = p.slug === page.slug ? ` aria-current="page"` : "";
       return `<li><a href="${relTo(page.slug, `${p.slug}.html`)}"${current}>${esc(title)}</a></li>`;
     }).join("");
-    return `<h2 class="side-h">${esc(g.section)}</h2><ul>${items}</ul>`;
+    // Section labels are <p>, not headings: the sidebar sits before the
+    // page h1 in the DOM, so h2s here would precede the page title in the
+    // heading order. Styling is class-based, so the look does not change.
+    return `<p class="side-h">${esc(g.section)}</p><ul>${items}</ul>`;
   }).join("");
   return `<button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-nav">Docs menu</button>
 <nav class="side" id="side-nav" aria-label="Docs"><div class="side-nav">${groups}</div></nav>`;
@@ -558,6 +561,7 @@ function renderPage(page, ctx) {
 <link rel="icon" type="image/x-icon" href="${up}../../shared/brand/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="${up}../../shared/brand/favicon-180.png">
 <link rel="stylesheet" href="${up}../../shared/tokens.css">
+<link rel="stylesheet" href="${up}../../shared/fonts.css">
 <link rel="stylesheet" href="${up}../docs.css">
 <script src="${up}../../shared/boot.js"></script>
 </head>
@@ -661,6 +665,9 @@ walk(CONTENT);
 writeFileSync(join(DOCS, "search-index.json"), `${JSON.stringify(indexEntries, null, 2)}\n`);
 
 // llms.txt (llmstxt.org format): H1, blockquote, sections of links to the twins.
+// Links are publish-relative: the publish tree flattens content/ into
+// docs/, so a served llms.txt sits next to <slug>.md, not content/<slug>.md
+// (the old content/ prefix 404d all seven links on the live site).
 const llms = [
   `# ${PRODUCT_NAME}`,
   `> ${PRODUCT_TAGLINE}`,
@@ -677,7 +684,7 @@ const llms = [
     "",
     ...g.pages.map((p) => {
       const page = pages.find((x) => x.slug === p.slug);
-      return `- [${page.fm.title}](content/${p.slug}.md): ${page.fm.description ?? ""}`;
+      return `- [${page.fm.title}](${p.slug}.md): ${page.fm.description ?? ""}`;
     }),
     "",
   ]).flat(),

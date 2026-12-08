@@ -13,7 +13,11 @@
 //   eth_call     financed(runTag)  -> the recorded run's tag is consumed
 //   eth_call     usedQuote(runNonce) -> the recorded run's nonce is used
 //   eth_call     balanceOf(settlement) on cNGN and on USDT
-//   eth_call     balanceOf(recipient) on cNGN
+//   eth_call     balanceOf(recipient) on cNGN, at the close block
+// The recipient read is pinned to the close block, not latest: the
+// recipient has since spent the payout, so a latest read would sit
+// pending forever on a settled run. The close-block balance is the
+// fact the leg verifies — the payout landed in the recorded close.
 // The run tag / nonce are the mainnet run's
 // (verification/mainnet-close.json); they live in config.js as
 // MAINNET_EVIDENCE.close.tag / .nonce. Selectors below were verified
@@ -42,9 +46,10 @@
 //   proof   settled when the verifier has code; warning when it has none
 //   quote   settled when usedQuote(runNonce) is true
 //   close   settled when financed(runTag) is true
-//   payout  settled when the recipient's cNGN balance is >= the recorded
-//           advance (1,463,719,612 raw). The recipient gained exactly the
-//           advance, so the live balance is shown next to the recorded
+//   payout  settled when the recipient's cNGN balance at the close
+//           block is >= the recorded advance (1,463,719,612 raw).
+//           The recipient gained exactly the advance, so the live
+//           balance at that block is shown next to the recorded
 //           advance figure, not in place of it.
 // After each refresh this module dispatches
 //   `window.dispatchEvent(new CustomEvent("live-legs",
@@ -70,6 +75,9 @@ import {
 // nonce live in config.js as MAINNET_EVIDENCE.close.tag / .nonce.
 const RUN_TAG = BigInt(MAINNET_EVIDENCE.close.tag);
 const RUN_NONCE = BigInt(MAINNET_EVIDENCE.close.nonce);
+// The close block, as hex, for the pinned recipient-balance read.
+const CLOSE_BLOCK = MAINNET_EVIDENCE.close.closeBlock;
+const CLOSE_BLOCK_HEX = "0x" + CLOSE_BLOCK.toString(16);
 
 const RPC_URL = CHAINS.mainnet.rpc;
 const EXPLORER = CHAINS.mainnet.explorer;
@@ -137,7 +145,7 @@ function rpcCalls() {
     { key: "usedQuote", method: "eth_call", params: [{ to: SETTLEMENT, data: SEL_USED_QUOTE + pad32(RUN_NONCE) }, "latest"] },
     { key: "settlementCngn", method: "eth_call", params: [{ to: CNGN, data: SEL_BALANCE_OF + addressArg(SETTLEMENT) }, "latest"] },
     { key: "settlementUsdt", method: "eth_call", params: [{ to: USDT, data: SEL_BALANCE_OF + addressArg(SETTLEMENT) }, "latest"] },
-    { key: "recipientCngn", method: "eth_call", params: [{ to: CNGN, data: SEL_BALANCE_OF + addressArg(RECIPIENT) }, "latest"] },
+    { key: "recipientCngn", method: "eth_call", params: [{ to: CNGN, data: SEL_BALANCE_OF + addressArg(RECIPIENT) }, CLOSE_BLOCK_HEX] },
   ];
 }
 
@@ -245,6 +253,14 @@ function el(tag, className, text) {
 function shortHex(value, head, tail) {
   if (typeof value !== "string" || value.length <= head + tail) return value;
   return value.slice(0, head) + "…" + value.slice(-tail);
+}
+
+// Short decimal (the quote nonce is 77 digits; the full number would
+// overflow the panel — see the quote note, which prints this).
+function shortNum(value, head, tail) {
+  const s = String(value);
+  if (s.length <= head + tail) return s;
+  return s.slice(0, head) + "…" + s.slice(-tail);
 }
 
 function explorerTx(hash) {
@@ -381,6 +397,7 @@ function buildPanel(root) {
     note.style.fontSize = "12px";
     note.style.color = "var(--ink3)";
     note.style.textAlign = "right";
+    note.style.overflowWrap = "anywhere";
     right.appendChild(note);
     row.appendChild(right);
     legsList.appendChild(row);
@@ -395,7 +412,7 @@ function buildPanel(root) {
   figures.style.display = "grid";
   figures.style.gap = "6px";
   figures.style.fontSize = "13px";
-  const recordedLabel = el("div", "live-recorded-label", MAINNET_EVIDENCE.close.label + " — Celo mainnet");
+  const recordedLabel = el("div", "live-recorded-label", MAINNET_EVIDENCE.close.label);
   recordedLabel.style.fontSize = "12px";
   recordedLabel.style.color = "var(--ink3)";
   figures.appendChild(recordedLabel);
@@ -455,7 +472,7 @@ function renderPanel(result) {
           : "Read failed — retrying",
     quote:
       legs.quote === "settled"
-        ? "Quote consumed · nonce " + RUN_NONCE.toString()
+        ? "Quote consumed · nonce " + shortNum(RUN_NONCE, 8, 4)
         : legs.quote === "pending"
           ? "Quote not yet consumed"
           : "Read failed — retrying",
@@ -467,9 +484,9 @@ function renderPanel(result) {
           : "Read failed — retrying",
     payout:
       legs.payout === "settled"
-        ? "Recipient holds " + formatCngn(recipient) + " cNGN"
+        ? "Recipient held " + formatCngn(recipient) + " cNGN at close block " + CLOSE_BLOCK
         : legs.payout === "pending"
-          ? "Recipient holds " + (recipient === null ? "—" : formatCngn(recipient) + " cNGN")
+          ? "Recipient held " + (recipient === null ? "—" : formatCngn(recipient) + " cNGN") + " at close block " + CLOSE_BLOCK
           : "Read failed — retrying",
   };
   for (const meta of LEG_META) {
@@ -549,7 +566,11 @@ function buildStrip(root) {
   label.style.fontSize = "12px";
   label.style.color = "var(--ink2)";
   strip.appendChild(label);
-  root.appendChild(strip);
+  // Inside the section's .wrap, so the strip sits in the page column
+  // with every other section (D9: appending to the section itself
+  // left it full-bleed, its first item clipped at the viewport edge).
+  const wrap = root.querySelector(".wrap");
+  (wrap || root).appendChild(strip);
 }
 
 // ------------------------------------------------------------ refresh

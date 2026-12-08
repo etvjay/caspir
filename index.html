@@ -12,8 +12,11 @@
   <meta name="description" content="Hand an agent one job — not the document, not the wallet. It proves one fact about a private document, acts under one scoped key, and you are paid in local money. Recorded on Celo mainnet.">
   <!-- Strict CSP: no inline script, no CDN, no style attributes.
        The only network origins besides this site are the Celo mainnet
-       (Forno) and Celo Sepolia RPCs. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://forno.celo.org https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
+       (Forno) and Celo Sepolia RPCs. frame-ancestors is intentionally
+       absent: the directive is ignored in a <meta> element, and
+       GitHub Pages sends no CSP header, so it was never enforced —
+       keeping it only logged a console warning on every load. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://forno.celo.org https://celo-sepolia.drpc.org; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <script src="shared/boot.js"></script>
   <link rel="stylesheet" href="shared/fonts.css">
   <link rel="stylesheet" href="shared/tokens.css">

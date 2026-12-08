@@ -3,14 +3,14 @@
 // textContent (or created elements), never innerHTML with data.
 // Constant markup (status pills, footer) comes from shared.js.
 //
-// The backdrop agent owns ../shared/scene.js and ../shared/live.js;
-// the motion agent owns ../shared/motion.js. All three are loaded
-// here by dynamic import so the page stays complete when any of them
-// is missing: the hero falls back to the static receipts row and the
-// proof strip keeps its labelled recorded figures.
+// The backdrop agent owns ../shared/live.js; the motion agent owns
+// ../shared/motion.js. Both are loaded here by dynamic import so the
+// page stays complete when either is missing: the hero falls back to
+// the static receipts row and the proof strip keeps its labelled
+// recorded figures. There is no scene canvas in the hero card any
+// more: the folder image is the picture, with nothing overlaid.
 //
 // The real contracts (read from the agents' files, 2026-12-07):
-//   scene.js: initScene(el) -> boolean (false = static fallback shown)
 //   live.js:  initLive() -> boolean (mounts #live-panel and the strip
 //             into #proof-strip itself; true means the live strip is
 //             in, so the static fallback is removed, not duplicated)
@@ -37,7 +37,6 @@ import {
 import {
   statusPill,
   themeButton,
-  calmToggle,
   mountFooter,
 } from "../shared/shared.js";
 
@@ -97,9 +96,9 @@ text("hero-agent-id", String(MAINNET_AGENT_ID));
 // is a layout no-op (see .hero-proof above).
 text("hero-zk", ZK_FRAMING.headline);
 
-// Static fallback receipts row: recorded runs as pills with dots.
-// Shown when the scene is off; hidden once the scene mounts. Mainnet
-// first; the Sepolia rehearsal close is the last pill, labelled so.
+// Static receipts row: recorded runs as pills with dots, below the
+// live panel in the hero card. Mainnet first; the Sepolia rehearsal
+// close is the last pill, labelled so.
 const receipts = [
   { label: "Recorded close", hash: MAINNET_EVIDENCE.close.closeTx, url: txUrl, network: "Celo mainnet" },
   { label: "Agent registered", hash: MAINNET_EVIDENCE.registration.setAgentUriTx, url: txUrl, network: "Celo mainnet" },
@@ -385,10 +384,9 @@ function installBurgerFallback() {
   });
 }
 
-// ---------------------------------------------------------------- theme + Calm water
+// ---------------------------------------------------------------- theme
 const themeSlot = el("theme-slot");
 if (themeSlot) themeSlot.appendChild(themeButton());
-document.body.appendChild(calmToggle());
 
 // ---------------------------------------------------------------- footer
 mountFooter({
@@ -414,40 +412,7 @@ mountFooter({
   ],
 });
 
-// ---------------------------------------------------------------- scene + live (backdrop agent) + motion
-const frame = el("hero-frame");
-let sceneLoaded = false;
-
-async function loadScene() {
-  if (!frame) return;
-  // No gate here: scene.js initScene enforces ?scene=0, Calm water,
-  // prefers-reduced-motion and Save-Data itself, and shows the static
-  // backdrop when the scene is not allowed — so the card is never
-  // empty white. The frame-level receipts row is this page's
-  // fallback content alongside it.
-  if (sceneLoaded) {
-    frame.classList.remove("no-scene");
-    return;
-  }
-  try {
-    const scene = await import("../shared/scene.js");
-    const mount = scene.initScene || scene.mountHeroScene || scene.default;
-    if (typeof mount !== "function") throw new Error("scene.js: no mount export");
-    const ok = await mount(el("hero-scene"));
-    if (ok === false) {
-      // initScene showed its own static fallback inside #hero-scene;
-      // the frame-level receipts row is this page's fallback instead.
-      frame.classList.add("no-scene");
-      return;
-    }
-    sceneLoaded = true;
-    frame.classList.remove("no-scene");
-    frame.classList.add("scene-on");
-  } catch (e) {
-    frame.classList.add("no-scene");
-  }
-}
-
+// ---------------------------------------------------------------- live (backdrop agent) + motion
 async function loadLive() {
   try {
     const live = await import("../shared/live.js");
@@ -464,13 +429,6 @@ async function loadLive() {
   }
 }
 
-document.addEventListener("wl:calm", (event) => {
-  if (!frame) return;
-  if (event.detail && event.detail.calm) frame.classList.add("no-scene");
-  else loadScene();
-});
-
-loadScene();
 loadLive();
 
 try {

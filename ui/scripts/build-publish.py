@@ -188,10 +188,12 @@ def main():
                        ("landing.js", "js-imports")):
         copy_text_with_remap(UI / "landing" / name, OUT / name, kind)
 
-    # Landing assets (hero photo). Sidecar JSONs from generation are
-    # metadata, not site files, so they are not published.
+    # Landing assets (hero folder image). Sidecar JSONs from generation are
+    # metadata, not site files, so they are not published. The lossless
+    # source PNG is kept in the repo as the master but not published —
+    # the WebP is the served file.
     shutil.copytree(UI / "landing" / "assets", OUT / "assets",
-                    ignore=shutil.ignore_patterns("*.json"))
+                    ignore=shutil.ignore_patterns("*.json", "media-generation-*.png"))
 
     # Shared + vendor: verbatim (siblings in both layouts, so their
     # ../vendor/ and ./config.js references resolve unchanged).

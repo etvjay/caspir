@@ -1,0 +1,39 @@
+{
+  "settlement": "0x9c2f66f57a0f9317a249c9e0c9ed06d9b6c64616",
+  "payout": "0x60fca230712c9b6aeedb96245d192198fc41ca9e",
+  "deployTxHash": "0x39835f832dbb882a7a640cbf9a6d69e10b226b253210f74e3bbb28a2e8fb613d",
+  "deployBlock": 84810936,
+  "deployGasUsed": "1090192",
+  "deployCostWei": "219128592000000000",
+  "setDelegateSourceTxHash": "0xc91bd72bf10b637036097b52e5a0f8161660b004996d9d89c033ebd9d7d3e61e",
+  "setDelegateSourceBlock": 84810938,
+  "setDelegateSourceGasUsed": "73480",
+  "setDelegateSourceCostWei": "14769480000000000",
+  "config": {
+    "governed": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+    "payout": "0x60fCa230712C9b6aEeDB96245d192198Fc41ca9e",
+    "lenderSigner": "0x9Be6a6f6f4429429Dd40148FC84D369F88f96F78",
+    "verifier": "0x6de72d84A3b6F8E9E053D4B97790613aa0FD4a01",
+    "usdt": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+    "cngn": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
+    "issuerX": "14055244305785228081133285362552340461524792130245357136176820361743972525916",
+    "issuerY": "303932848471108007452083691844520979836913019261148595334393175411257875235",
+    "business": "7",
+    "maxInput": "1000000000"
+  },
+  "delegate": "0xfae2217eD9EE42d12Ba27B75d796908dD8FaAA17",
+  "delegateAgentId": "10324",
+  "tagChecks": {
+    "deploy": [
+      "celo_b836e07bbac8",
+      "celo_b4f5e7ee7c29"
+    ],
+    "setDelegateSource": [
+      "celo_b836e07bbac8",
+      "celo_b4f5e7ee7c29"
+    ]
+  },
+  "fixtureOnlyZkey": true,
+  "noRescueFunction": true,
+  "deployedAtUtc": "2026-12-08T06:34:55.551Z"
+}

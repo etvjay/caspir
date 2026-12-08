@@ -6,6 +6,7 @@ the source layout:
 
   publish/index.html        <- ui/landing/index.html (refs remapped)
   publish/landing.css|js    <- ui/landing/
+  publish/assets/           <- ui/landing/assets/ (hero photo, no sidecars)
   publish/shared/           <- ui/shared/ (verbatim)
   publish/vendor/           <- ui/vendor/ (verbatim)
   publish/app/              <- ui/app/dist/ (verbatim, except the
@@ -59,6 +60,7 @@ def publish_target(repo_rel: str) -> str | None:
     if repo_rel in REPO_TO_PUBLISH:
         return REPO_TO_PUBLISH[repo_rel]
     for prefix, pub_prefix in (
+        ("ui/landing/assets/", "assets/"),
         ("ui/shared/", "shared/"),
         ("ui/vendor/", "vendor/"),
         ("ui/app/dist/", "app/"),
@@ -185,6 +187,11 @@ def main():
     for name, kind in (("index.html", "html"), ("landing.css", "html"),
                        ("landing.js", "js-imports")):
         copy_text_with_remap(UI / "landing" / name, OUT / name, kind)
+
+    # Landing assets (hero photo). Sidecar JSONs from generation are
+    # metadata, not site files, so they are not published.
+    shutil.copytree(UI / "landing" / "assets", OUT / "assets",
+                    ignore=shutil.ignore_patterns("*.json"))
 
     # Shared + vendor: verbatim (siblings in both layouts, so their
     # ../vendor/ and ./config.js references resolve unchanged).

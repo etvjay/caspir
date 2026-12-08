@@ -181,10 +181,9 @@ kbd {
 .side { position: sticky; top: 118px; }
 .side-nav { padding-top: 8px; }
 .side-h {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink2);
   margin: 24px 0 8px;
 }
@@ -288,16 +287,15 @@ code.hash { background: var(--card); border: 1px solid var(--line); border-radiu
 .callout p:last-child { margin-bottom: 0; }
 .callout-label {
   display: inline-block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   border-radius: 999px;
   padding: 3px 10px;
   margin-bottom: 10px;
 }
 .callout.note { border-left-color: var(--blue); }
-.callout.note .callout-label { color: var(--blue); background: var(--card); border: 1px solid var(--line); }
+.callout.note .callout-label { color: var(--blue-ink); background: var(--card); border: 1px solid var(--line); }
 .callout.warning { border-left-color: var(--amber); }
 .callout.warning .callout-label { color: var(--amber-ink); background: var(--card); border: 1px solid var(--line); }
 .callout.critical { border: 1px solid var(--red-ink); border-left-width: 3px; }
@@ -429,10 +427,9 @@ code.hash { background: var(--card); border: 1px solid var(--line); border-radiu
 .pn-next { text-align: right; }
 .micro {
   display: block;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink2);
   margin-bottom: 4px;
 }
@@ -442,10 +439,9 @@ code.hash { background: var(--card); border: 1px solid var(--line); border-radiu
 /* ---- TOC ---- */
 .toc { position: sticky; top: 118px; }
 .toc h2 {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink2);
   margin: 8px 0;
 }
@@ -565,10 +561,9 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
 .search-box { padding: 20px; }
 .search-box label {
   display: block;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink2);
   margin-bottom: 8px;
 }
@@ -648,5 +643,5 @@ html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after {
   .logo-sub { display: none; }
   .ft-panel { border-radius: 36px 36px 0 0; padding-top: 56px; }
   .ft-grid { flex-direction: column; gap: 32px; margin-top: 48px; }
-  .calm { right: 10px; bottom: 10px; }
+  .calm { position: static; display: block; margin: 16px auto 24px; }
 }

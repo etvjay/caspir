@@ -26,8 +26,9 @@
   --dark: #161618; --dark2: #232326; --on-dark: #F2F2F2; --on-dark2: #A6A6A6; --dark-line: rgba(255, 255, 255, .09); --dark-edge: rgba(255, 255, 255, .1);
   --emph: #232327; --emph-edge: rgba(255, 255, 255, .18);
   --primary: #F2F2F2; --primary-hi: #FFFFFF; --on-primary: #141414;
-  /* -ink: coloured small text on this theme's surfaces (AA). On dark the vivid pops already pass. */
-  --red-ink: #FF6B57; --green-ink: #2BD566; --amber-ink: #FFB020; --teal-ink: #12C2CF;
+  /* -ink: coloured small text on this theme's surfaces (AA). Blue is the
+     exception: --blue fails on dark, so --blue-ink carries the text role. */
+  --red-ink: #FF6B57; --green-ink: #2BD566; --amber-ink: #FFB020; --teal-ink: #12C2CF; --blue-ink: #7FA8FF;
   --focus: #F2F2F2; --scrim: #000000; --ring-soft: rgba(255, 255, 255, .1);
   --shadow-lg: 0 30px 60px -24px rgba(0, 0, 0, .75), 0 12px 24px -12px rgba(0, 0, 0, .5);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -14px rgba(0, 0, 0, .6);
@@ -41,7 +42,7 @@
   --dark: #1C1C1C; --dark2: #262626; --on-dark: #F2F2F2; --on-dark2: #A6A6A6; --dark-line: rgba(255, 255, 255, .09); --dark-edge: transparent;
   --emph: #1C1C1C; --emph-edge: transparent;
   --primary: #1C1C1C; --primary-hi: #141414; --on-primary: #F2F2F2;
-  --red-ink: #C4301A; --green-ink: #187A43; --amber-ink: #9A5B00; --teal-ink: #0B7A84;
+  --red-ink: #C4301A; --green-ink: #187A43; --amber-ink: #9A5B00; --teal-ink: #0B7A84; --blue-ink: #0040C8;
   --focus: #0052FF; --scrim: #141414; --ring-soft: rgba(20, 20, 20, .07);
   --shadow-lg: 0 30px 60px -24px rgba(0, 0, 0, .38), 0 12px 24px -12px rgba(0, 0, 0, .18);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 20px -14px rgba(0, 0, 0, .18);
@@ -176,7 +177,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .pill {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 5px 12px; border-radius: 999px;
-  font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: 12px; font-weight: 500; letter-spacing: 0;
   background: var(--surface); border: 1px solid var(--line); color: var(--ink2);
   white-space: nowrap;
 }
@@ -196,7 +197,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .st-ok { color: var(--green-ink); }
 .st-warning { color: var(--amber-ink); }
 .st-critical { color: var(--red-ink); }
-.st-info { color: var(--blue); }
+.st-info { color: var(--blue-ink); }
 :root[data-theme="dark"] .st-info { color: var(--on-dark); }
 
 .chip {
@@ -207,7 +208,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   white-space: nowrap;
 }
 .micro {
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.01em;
 }
 .micro.muted { color: var(--ink2); }
 
@@ -227,7 +228,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .section-head .tag {
   display: inline-block; padding: 5px 12px; border-radius: 999px;
   background: var(--surface); color: var(--red-ink);
-  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.01em;
   margin-bottom: 16px;
 }
 .section-head h2 { font-size: clamp(32px, 4vw, 48px); }
@@ -300,4 +301,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .section-head { flex-direction: column; align-items: flex-start; gap: 12px; }
   .ft-grid { grid-template-columns: 1fr; gap: 32px; }
   .ft-panel { border-radius: 36px 36px 0 0; padding-top: 64px; }
+}
+
+/* On small screens the fixed Calm water button floats over the content it
+   is meant to calm, so it joins the page flow below the footer instead. */
+@media (max-width: 640px) {
+  .calm { position: static; display: block; margin: 16px auto 24px; }
 }

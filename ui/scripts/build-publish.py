@@ -199,8 +199,9 @@ def main():
     remaining = sum(
         p.read_text(encoding="utf-8").count("../landing/")
         for p in OUT.glob("app/assets/*.js"))
-    assert replaced == 2 and remaining == 0, (
-        f"expected exactly 2 '../landing/' in dist, replaced {replaced}, "
+    assert replaced == 1 and remaining == 0, (
+        f"expected exactly 1 '../landing/' in dist (the sidebar Landing "
+        f"href — the prose no longer prints the path), replaced {replaced}, "
         f"remaining {remaining}")
     # "../docs/" is correct as-is from publish/app/ -> publish/docs/.
 

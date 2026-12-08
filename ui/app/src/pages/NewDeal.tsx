@@ -46,7 +46,6 @@ import {
   type PreviewQuote,
 } from "../lib/textile";
 import { newDealId, upsertDeal, type StoredDeal } from "../lib/deals";
-import { setAppLegs } from "../components/Backdrop";
 import { Pill, type PillStatus } from "../components/Pill";
 import { PageHead } from "../components/Shell";
 import { TxRunner, type PreparedStep } from "../components/TxRunner";
@@ -143,16 +142,6 @@ export function NewDeal() {
 
   const isLender = isConnected && address?.toLowerCase() === WALLETS.lender.toLowerCase();
   const isDelegate = isConnected && delegate !== null && address?.toLowerCase() === delegate.toLowerCase();
-
-  // Backdrop beads follow the legs: settled only on a confirmed fact.
-  useEffect(() => {
-    setAppLegs({
-      proof: legs.proof === "done" ? "settled" : legs.proof === "failed" ? "warning" : "pending",
-      quote: legs.quote === "done" ? "settled" : legs.quote === "failed" ? "warning" : "pending",
-      close: legs.close === "done" ? "settled" : legs.close === "failed" ? "warning" : "pending",
-      payout: legs.close === "done" ? "settled" : "pending",
-    });
-  }, [legs]);
 
   const parsed = useMemo(() => {
     try {

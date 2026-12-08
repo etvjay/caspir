@@ -6,7 +6,6 @@
 // and writes go through the visitor's wallet, simulated first.
 import { useEffect, useState, type ReactNode } from "react";
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from "../../../shared/config.js";
-import { Backdrop } from "./Backdrop";
 import { Pill } from "./Pill";
 import { WalletWidget } from "./WalletWidget";
 
@@ -72,7 +71,6 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
   return (
     <div className="shell">
-      <Backdrop />
       <aside className={`sidebar ${navOpen ? "open" : ""}`} aria-label="Main navigation">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true"><img src="caspir-mark-light-64.png" alt="" width="22" height="22" /></span>
@@ -92,7 +90,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         </nav>
         <div className="side-foot">
           <span>
-            Docs live at <a href="../docs/">../docs/</a> · landing at <a href="../landing/">../landing/</a>
+            <a href="../docs/">Docs</a> · <a href="../landing/">Landing</a>
           </span>
           <span>Celo mainnet · live</span>
         </div>

@@ -569,7 +569,7 @@ ${sidebarHtml(page)}
 <main class="doc" id="doc"><article>
 <header class="doc-head">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${relTo(page.slug, "index.html")}">Docs</a><span aria-hidden="true"> / </span><span>${esc(page.section)}</span></nav>
-<h1><span class="g">${esc(page.fm.kicker ?? page.section)}</span>${esc(page.fm.title)}</h1>
+<h1>${page.slug === "index" ? "" : `<span class="g">${esc(page.fm.kicker ?? page.section)}</span>`}${esc(page.fm.title)}</h1>
 ${page.fm.description ? `<p class="lead">${esc(page.fm.description)}</p>` : ""}
 </header>
 ${page.html}

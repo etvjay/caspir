@@ -35,7 +35,7 @@ function Check({ done, failed, title, sub }: { done: boolean; failed?: boolean; 
         <div className="sub">{sub}</div>
       </div>
       <span style={{ marginLeft: "auto" }}>
-        <Pill status={done ? "ok" : failed ? "critical" : "unknown"}>{done ? "Done" : failed ? "Unverified" : "Waiting"}</Pill>
+        <Pill status={done ? "ok" : failed ? "warning" : "unknown"}>{done ? "Done" : failed ? "Unverified" : "Waiting"}</Pill>
       </span>
     </div>
   );
@@ -148,7 +148,6 @@ export function Home() {
         section="Home"
         title={`${PRODUCT_NAME}: ${PRODUCT_TAGLINE}`}
         lede={PRODUCT_LEDE}
-        tools={<Pill status="ok">Celo mainnet · Live</Pill>}
       />
 
       <div className="grid" style={{ marginBottom: 16 }}>
@@ -174,8 +173,7 @@ export function Home() {
         </section>
       </div>
 
-      <div className="grid two" style={{ marginBottom: 16 }}>
-        <section className="card" aria-label="Recorded mainnet run">
+      <section className="card" aria-label="Recorded mainnet run" style={{ marginBottom: 16 }}>
           <div className="micro">Recorded — Celo mainnet</div>
           <h3 style={{ marginTop: 6 }}>The recorded run settled</h3>
           <p className="muted" style={{ fontSize: 13.5 }}>
@@ -196,12 +194,9 @@ export function Home() {
           </dl>
         </section>
 
-      </div>
-
       <section className="card" aria-label="Celo mainnet, live" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <h3>Celo mainnet — live</h3>
-          <Pill status="ok">Celo mainnet · Live</Pill>
         </div>
         <p className="muted" style={{ fontSize: 13.5, marginTop: 6 }}>
           Writes go through the visitor's wallet, simulated first — every step in a new deal is simulated against

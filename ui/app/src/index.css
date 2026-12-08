@@ -26,6 +26,9 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
   outline-offset: 3px;
   border-radius: 8px;
 }
+/* A programmatically focused page title is not an interactive target:
+   move focus there for screen readers, but draw no ring around it. */
+[tabindex="-1"]:focus { outline: none; }
 
 h1, h2, h3 { font-weight: 500; letter-spacing: -0.045em; margin: 0; }
 h1 { font-size: 34px; line-height: 1.1; }
@@ -34,27 +37,10 @@ h3 { font-size: 17px; }
 p { margin: 0; }
 .mono { font-family: var(--mono); font-size: 13px; }
 .muted { color: var(--ink2); }
-.micro { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); }
+.micro { font-size: 12px; font-weight: 500; letter-spacing: 0.01em; color: var(--ink2); }
 .lede { color: var(--ink2); font-size: 15.5px; max-width: 62ch; }
 .g { color: var(--ink3); }
 .two-tone .g { display: block; }
-
-/* ---------------------------------------------------------- backdrop */
-.app-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.app-backdrop .hero-scene-canvas { position: absolute; inset: 0; }
-.app-backdrop .scene-receipts {
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  max-width: min(92vw, 720px);
-  opacity: 0.9;
-}
 
 /* -------------------------------------------------------------- shell */
 .shell {
@@ -184,26 +170,23 @@ p { margin: 0; }
 .pill {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 4px 11px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-  border: 1px solid var(--line2); background: var(--float); color: var(--ink2);
+  font-size: 12px; font-weight: 500; letter-spacing: 0;
+  border: 1px solid var(--line); background: var(--float); color: var(--ink2);
   white-space: nowrap;
 }
 .pill .shape { width: 9px; height: 9px; flex-shrink: 0; }
-.pill.ok { color: var(--green-ink); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
-.pill.ok .shape { border-radius: 50%; background: var(--green); animation: breathe 2.4s var(--foam-ease) infinite; }
-.pill.info { color: var(--teal-ink); border-color: color-mix(in srgb, var(--teal) 45%, transparent); }
+.pill.ok { color: var(--green-ink); }
+.pill.ok .shape { border-radius: 50%; background: var(--green); }
+.pill.info { color: var(--teal-ink); }
 .pill.info .shape { background: var(--teal); transform: rotate(45deg); border-radius: 2px; }
-.pill.pending { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 45%, transparent); }
-.pill.pending .shape { border-radius: 50%; background: var(--blue); animation: pulse-ring 1.8s var(--foam-ease) infinite; }
-.pill.warning { color: var(--amber-ink); border-color: color-mix(in srgb, var(--amber) 50%, transparent); }
+.pill.pending { color: var(--blue-ink); }
+.pill.pending .shape { border-radius: 50%; background: var(--blue); }
+.pill.warning { color: var(--amber-ink); }
 .pill.warning .shape { background: var(--amber); clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
-.pill.critical { color: var(--red-ink); border-color: color-mix(in srgb, var(--red) 50%, transparent); }
-.pill.critical .shape { background: var(--red); animation: blink 1s steps(2, start) infinite; }
+.pill.critical { color: var(--red-ink); }
+.pill.critical .shape { background: var(--red); }
 .pill.unknown { color: var(--ink2); border-style: dashed; }
 .pill.unknown .shape { border: 1.5px dashed var(--ink2); border-radius: 50%; background: transparent; }
-@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 45%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-@keyframes blink { 50% { opacity: 0.25; } }
 
 /* -------------------------------------------------------------- fields */
 .field { display: grid; gap: 6px; margin-bottom: 14px; }
@@ -241,12 +224,12 @@ details.adv summary::marker { color: var(--ink2); }
   background: var(--float); border: 1.5px solid var(--line2); color: var(--ink2);
 }
 .timeline li.done .tl-disc { background: var(--green); border-color: var(--green); color: var(--white); }
-.timeline li.current .tl-disc { border-color: var(--blue); color: var(--blue); animation: pulse-ring 1.8s var(--foam-ease) infinite; }
+.timeline li.current .tl-disc { border-color: var(--blue); color: var(--blue); }
 .timeline li.failed .tl-disc { background: var(--red-fill); border-color: var(--red-fill); color: var(--white); }
 .tl-title { font-weight: 500; font-size: 15px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .tl-body { color: var(--ink2); font-size: 13.5px; margin-top: 3px; max-width: 64ch; }
-.tl-by { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2); border: 1px solid var(--line2); border-radius: 999px; padding: 2px 8px; }
-.tl-by.auto { color: var(--green-ink); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+.tl-by { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--ink2); border: 1px solid var(--line2); border-radius: 999px; padding: 2px 8px; }
+.tl-by.auto { color: var(--green-ink); }
 
 /* ----------------------------------------------------------- progress */
 .progress { height: 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
@@ -264,7 +247,7 @@ details.adv summary::marker { color: var(--ink2); }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tbl th, .tbl td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink2); }
+.tbl th { font-size: 12.5px; font-weight: 600; color: var(--ink2); }
 .tbl tr:last-child td { border-bottom: none; }
 .tbl td.mono { font-size: 12px; }
 
@@ -294,7 +277,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   border: 1.5px solid var(--line2); color: var(--ink2); background: var(--float);
 }
 .check.done .disc { background: var(--green); border-color: var(--green); color: var(--white); }
-.check.failed .disc { background: var(--red-fill); border-color: var(--red-fill); color: var(--white); }
+.check.failed .disc { background: var(--amber); border-color: var(--amber); color: var(--on-light); }
 .check .body { font-size: 14px; }
 .check .body .sub { font-size: 12.5px; color: var(--ink2); margin-top: 2px; overflow-wrap: anywhere; }
 
@@ -304,10 +287,12 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .sidebar {
     position: fixed; z-index: 30; left: 0; top: 0; bottom: 0; width: 264px;
     transform: translateX(-105%);
-    transition: transform var(--tide) var(--foam-ease);
+    /* Hidden, not just off-canvas: closed-menu links must leave the tab order. */
+    visibility: hidden;
+    transition: transform var(--tide) var(--foam-ease), visibility 0s linear var(--tide);
     background: var(--float); box-shadow: var(--shadow-lg);
   }
-  .sidebar.open { transform: none; }
+  .sidebar.open { transform: none; visibility: visible; transition: transform var(--tide) var(--foam-ease), visibility 0s; }
   .menu-btn { display: inline-grid; }
   .page { padding: 20px 16px; }
   .appbar { padding: 12px 16px; }

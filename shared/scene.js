@@ -16,10 +16,12 @@
 // DPR is capped at 1.75, and at 1 on phones (<= 860 px). The loop pauses
 // when the hero is off screen (IntersectionObserver).
 //
-// Static fallback: when the scene is not allowed, the card shows a
-// static token gradient plus a receipts row (recorded runs as pills with
-// colour dots, linking to Celoscan Sepolia) — never pins stacked in a
-// corner, never an empty card. Until the first frame places, the canvas
+// Static fallback: when the scene is not allowed, the card shows the
+// same backdrop drawn once as a static SVG — ledger lines, the bead
+// path and the four blue beads, from the same geometry the canvas
+// uses — never a gradient, never an empty card. The landing page's
+// own receipts row (recorded runs, Celo mainnet) is the fallback
+// content shown with it. Until the first frame places, the canvas
 // stays faded in over --tide.
 //
 // Calm-water contract (motion.js now exists and is canonical):
@@ -48,13 +50,6 @@
 // Colours come from the tokens (ui/shared/tokens.css) via
 // getComputedStyle — no colour literals in this file. Canvas translucency
 // uses ctx.globalAlpha, never alpha colour strings.
-
-import {
-  CHAINS,
-  CONTRACTS,
-  EVIDENCE,
-  SEPOLIA_AGENT_ID,
-} from "./config.js";
 
 export const LEGS = ["proof", "quote", "close", "payout"];
 
@@ -150,84 +145,115 @@ function readTokens() {
   };
 }
 
-function shortHex(value, head, tail) {
-  if (typeof value !== "string" || value.length <= head + tail) return value;
-  return value.slice(0, head) + "…" + value.slice(-tail);
-}
-
-function txUrl(hash) {
-  return CHAINS.sepolia.explorer + "/tx/" + hash;
-}
-
 // ------------------------------------------------------- static fallback
+//
+// The same backdrop, drawn once as a static SVG — no canvas, no loop.
+// Coordinates are percentages of the container (no viewBox, so user
+// units are pixels and radii stay circular at any size), computed from
+// the same fractions and curve the canvas uses, so the static card and
+// the live card show the same picture.
 
-const RECEIPTS = [
-  { label: "Recorded run · close", hash: EVIDENCE.recordedRun.closeTx, block: EVIDENCE.recordedRun.closeBlock },
-  { label: "Replacement close", hash: EVIDENCE.replacementClose.closeTx, block: EVIDENCE.replacementClose.closeBlock },
-  { label: "Funding", hash: EVIDENCE.recordedRun.fundingTx, block: EVIDENCE.recordedRun.fundingBlock },
-  { label: "Registration · agent " + SEPOLIA_AGENT_ID, hash: EVIDENCE.registration.registerTx, block: EVIDENCE.registration.registerBlock },
-];
+function beadYFrac(xFrac) {
+  return 0.26 + Math.sin(xFrac * Math.PI * 1.1 - 0.3) * 0.03;
+}
+
+function pct(n) {
+  return (n * 100).toFixed(2) + "%";
+}
+
+function staticBackdropSvg(tokens) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "scene-static");
+  svg.setAttribute("data-scene-fallback", "");
+  svg.setAttribute("aria-hidden", "true");
+  const mk = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+  // Ledger lines: the same seven rows the canvas draws.
+  for (let i = 0; i < 7; i += 1) {
+    const y = pct(0.12 + i * 0.11);
+    svg.appendChild(
+      mk("line", {
+        x1: "0",
+        y1: y,
+        x2: "100%",
+        y2: y,
+        stroke: tokens.ink,
+        "stroke-width": "1",
+        opacity: i % 2 === 0 ? "0.16" : "0.1",
+      }),
+    );
+  }
+  // Bead path: sample the same quadratic curve the canvas draws
+  // (moveTo p0, then quadraticCurveTo(p[i-1], mid) per segment).
+  const w = state.root ? state.root.getBoundingClientRect().width : 1200;
+  const fx = (w <= MOBILE_MAX_WIDTH ? BEAD_X_MOBILE : BEAD_X_DESKTOP).slice();
+  const pts = fx.map((f) => ({ x: f, y: beadYFrac(f) }));
+  const quad = (p0, c, p1, t) => {
+    const u = 1 - t;
+    return {
+      x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x,
+      y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y,
+    };
+  };
+  const samples = [pts[0]];
+  let start = pts[0];
+  for (let i = 1; i < pts.length; i += 1) {
+    const mid = { x: (pts[i - 1].x + pts[i].x) / 2, y: (pts[i - 1].y + pts[i].y) / 2 };
+    for (const t of [0.25, 0.5, 0.75]) samples.push(quad(start, pts[i - 1], mid, t));
+    samples.push(mid);
+    start = mid;
+  }
+  samples.push(pts[pts.length - 1]);
+  svg.appendChild(
+    mk("polyline", {
+      points: samples.map((p) => pct(p.x) + "," + pct(p.y)).join(" "),
+      fill: "none",
+      stroke: tokens.ink2,
+      "stroke-width": "1.5",
+      opacity: "0.22",
+    }),
+  );
+  // Beads: halo, core, ring — blue, waiting (no live data in fallback).
+  for (const p of pts) {
+    const g = mk("g", {});
+    g.appendChild(
+      mk("circle", { cx: pct(p.x), cy: pct(p.y), r: "16", fill: tokens.blue, opacity: "0.14" }),
+    );
+    g.appendChild(
+      mk("circle", { cx: pct(p.x), cy: pct(p.y), r: "7", fill: tokens.blue, opacity: "0.8" }),
+    );
+    g.appendChild(
+      mk("circle", {
+        cx: pct(p.x),
+        cy: pct(p.y),
+        r: "11",
+        fill: "none",
+        stroke: tokens.blue,
+        "stroke-width": "1",
+        opacity: "0.4",
+      }),
+    );
+    svg.appendChild(g);
+  }
+  return svg;
+}
 
 function showStaticFallback(root) {
   if (state.fallback) return;
   state.fallback = true;
   root.classList.add("no-scene");
-  // Static gradient built from tokens only (light-first page).
-  root.style.background =
-    "linear-gradient(155deg, var(--surface) 0%, var(--card) 55%, var(--float) 100%)";
-  const row = document.createElement("div");
-  row.className = "scene-receipts";
-  row.setAttribute("data-scene-fallback", "");
-  row.style.display = "flex";
-  row.style.flexWrap = "wrap";
-  row.style.gap = "8px";
-  row.style.alignItems = "center";
-  row.style.padding = "12px 16px";
-  const caption = document.createElement("span");
-  caption.textContent = "Recorded runs — Celo Sepolia";
-  caption.style.fontFamily = "var(--sans)";
-  caption.style.fontSize = "12px";
-  caption.style.color = "var(--ink2)";
-  caption.style.marginRight = "4px";
-  row.appendChild(caption);
-  for (const receipt of RECEIPTS) {
-    const pill = document.createElement("a");
-    pill.href = txUrl(receipt.hash);
-    pill.target = "_blank";
-    pill.rel = "noreferrer";
-    pill.className = "scene-receipt";
-    pill.style.display = "inline-flex";
-    pill.style.alignItems = "center";
-    pill.style.gap = "6px";
-    pill.style.padding = "5px 11px";
-    pill.style.borderRadius = "999px";
-    pill.style.border = "1px solid var(--line)";
-    pill.style.background = "var(--float)";
-    pill.style.color = "var(--ink2)";
-    pill.style.fontFamily = "var(--mono)";
-    pill.style.fontSize = "12px";
-    pill.style.textDecoration = "none";
-    pill.title = receipt.label + " · block " + receipt.block;
-    const dot = document.createElement("span");
-    dot.style.width = "8px";
-    dot.style.height = "8px";
-    dot.style.borderRadius = "50%";
-    dot.style.background = "var(--green)";
-    dot.style.flexShrink = "0";
-    pill.appendChild(dot);
-    const text = document.createElement("span");
-    text.textContent = receipt.label + " · " + shortHex(receipt.hash, 8, 4);
-    pill.appendChild(text);
-    row.appendChild(pill);
-  }
-  root.appendChild(row);
+  if (!state.tokens) state.tokens = readTokens();
+  root.appendChild(staticBackdropSvg(state.tokens));
 }
 
 function clearStaticFallback(root) {
-  const row = root.querySelector("[data-scene-fallback]");
-  if (row) row.remove();
+  const node = root.querySelector("[data-scene-fallback]");
+  if (node) node.remove();
   root.classList.remove("no-scene");
-  root.style.background = "";
   state.fallback = false;
 }
 
@@ -274,9 +300,12 @@ function beadX(i) {
 }
 
 function beadY(x) {
-  // A gentle curve the beads sit on, low in the card, clear of the
-  // headline and the live panel.
-  return state.height * 0.74 + Math.sin((x / state.width) * Math.PI * 1.1 - 0.3) * state.height * 0.05;
+  // A gentle curve the beads sit on, high in the card: the live panel
+  // occupies the bottom of the card (desktop) and the whole width
+  // below the scene (phones), so a low bead path ends up behind it.
+  // 0.26 keeps every bead clear of the panel on desktop (panel top
+  // sits at ~0.34 of the card) and inside the scene band on phones.
+  return state.height * 0.26 + Math.sin((x / state.width) * Math.PI * 1.1 - 0.3) * state.height * 0.03;
 }
 
 function legColor(leg) {
@@ -305,7 +334,7 @@ function drawFrame(now) {
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.globalAlpha = i % 2 === 0 ? 0.09 : 0.05;
+    ctx.globalAlpha = i % 2 === 0 ? 0.16 : 0.1;
     ctx.strokeStyle = tokens.ink;
     ctx.stroke();
   }
@@ -321,7 +350,7 @@ function drawFrame(now) {
     ctx.quadraticCurveTo(points[i - 1].x, points[i - 1].y, midX, midY);
   }
   ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
-  ctx.globalAlpha = 0.14;
+  ctx.globalAlpha = 0.22;
   ctx.strokeStyle = tokens.ink2;
   ctx.lineWidth = 1.5;
   ctx.stroke();
@@ -339,19 +368,19 @@ function drawFrame(now) {
     const color = legColor(leg);
     // Glow.
     ctx.beginPath();
-    ctx.arc(x, y, 13 + shimmer * 9, 0, Math.PI * 2);
+    ctx.arc(x, y, 16 + shimmer * 8, 0, Math.PI * 2);
     ctx.globalAlpha = settled ? 0.16 : 0.07 + shimmer * 0.22;
     ctx.fillStyle = color;
     ctx.fill();
     // Core.
     ctx.beginPath();
-    ctx.arc(x, y, 5, 0, Math.PI * 2);
-    ctx.globalAlpha = settled ? 1 : 0.55 + shimmer * 0.45;
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.globalAlpha = settled ? 1 : 0.8 + shimmer * 0.2;
     ctx.fillStyle = color;
     ctx.fill();
     // Ring.
     ctx.beginPath();
-    ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+    ctx.arc(x, y, 11, 0, Math.PI * 2);
     ctx.globalAlpha = settled ? 0.5 : 0.25 + shimmer * 0.4;
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;

@@ -40,6 +40,9 @@
 }
 #hero-scene { position: absolute; inset: 0; }
 #hero-scene canvas { width: 100%; height: 100%; }
+/* Static fallback backdrop (scene.js): fills the scene area when the
+   canvas is off. No viewBox, so its radii stay circular at any size. */
+.scene-static { position: absolute; inset: 0; width: 100%; height: 100%; }
 #live-panel { position: absolute; right: 24px; bottom: 24px; width: min(360px, calc(100% - 48px)); z-index: 2; }
 #live-panel:empty { display: none; }
 /* Static fallback: hidden until the scene is off. */
@@ -55,7 +58,11 @@
 }
 .receipts-row a:hover { transform: translateY(-2px); }
 .receipts-row .rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
-.hero-frame.no-scene #hero-scene, .hero-frame.no-scene #live-panel { display: none; }
+/* Scene off: hide the canvas (the static SVG stays) and the live
+   panel; the receipts row is the fallback content. #hero-scene itself
+   stays visible so the static backdrop shows. */
+.hero-frame.no-scene #hero-scene canvas { display: none; }
+.hero-frame.no-scene #live-panel { display: none; }
 .hero-frame.no-scene .receipts { display: block; }
 .hero-note { margin-top: 20px; font-size: 13.5px; color: var(--ink2); }
 
@@ -180,4 +187,16 @@
   .proof-facts { grid-template-columns: 1fr; }
   .statement { padding: 80px 0; }
   .close-bar { border-radius: 24px; }
+}
+
+/* Hero card stack (<= 860px, the same width scene.js uses for its
+   mobile bead positions): on a phone the live panel is too tall to
+   overlay the scene — it covered 81% of the card and hid all four
+   beads. On narrow screens the card stacks instead: a scene band on
+   top, the live panel below it in flow. */
+@media (max-width: 860px) {
+  .hero-card { height: auto; }
+  #hero-scene { position: relative; inset: auto; height: 300px; }
+  #live-panel { position: static; width: auto; margin: 12px; }
+  .hero-frame.no-scene .receipts { position: static; margin: 12px; }
 }

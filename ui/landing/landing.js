@@ -416,18 +416,15 @@ mountFooter({
 
 // ---------------------------------------------------------------- scene + live (backdrop agent) + motion
 const frame = el("hero-frame");
-const params = new URLSearchParams(window.location.search);
-const sceneOff = () =>
-  params.get("scene") === "0" ||
-  document.documentElement.hasAttribute("data-calm");
 let sceneLoaded = false;
 
 async function loadScene() {
   if (!frame) return;
-  if (sceneOff()) {
-    frame.classList.add("no-scene");
-    return;
-  }
+  // No gate here: scene.js initScene enforces ?scene=0, Calm water,
+  // prefers-reduced-motion and Save-Data itself, and shows the static
+  // backdrop when the scene is not allowed — so the card is never
+  // empty white. The frame-level receipts row is this page's
+  // fallback content alongside it.
   if (sceneLoaded) {
     frame.classList.remove("no-scene");
     return;
